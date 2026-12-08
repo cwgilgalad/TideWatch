@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidewatch — scan results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D10}
+a{color:#4C8DFF}a:hover{color:#7AAAFF}
+</style>
+</helmet>
+<div style="max-width: 1440px; margin: 0 auto; min-height: 1000px; background: #0B0D10; color: #E8ECF2; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45; font-feature-settings: 'tnum' 1, 'cv11' 1; display: flex; flex-direction: column">
+
+  <header style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 10px 20px; background: #0E1114; border-bottom: 1px solid #232A33">
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l4-6 4 4 5-8 3 5 4-3"></path><path d="M2 20h20" stroke="#2E3743"></path></svg>
+      <span>Tidewatch</span>
+    </div>
+    <nav aria-label="Mode" style="display: flex; gap: 2px; padding: 3px; background: #161A20; border: 1px solid #232A33; border-radius: 8px">
+      <button type="button" aria-pressed="true" style="font: inherit; font-weight: 600; color: #E8ECF2; background: #232A33; border: 0; border-radius: 6px; padding: 6px 14px; min-height: 32px">Scan</button>
+      <button type="button" aria-pressed="false" style="font: inherit; font-weight: 500; color: #A3ADBB; background: transparent; border: 0; border-radius: 6px; padding: 6px 14px; min-height: 32px">Watchlist</button>
+      <button type="button" aria-pressed="false" style="font: inherit; font-weight: 500; color: #A3ADBB; background: transparent; border: 0; border-radius: 6px; padding: 6px 14px; min-height: 32px">Explore</button>
+    </nav>
+    <div style="flex: 1 1 220px; max-width: 360px; display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; background: #111418; border: 1px solid #232A33; border-radius: 8px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#808A99" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+      <label for="q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search a symbol</label>
+      <input id="q" type="text" placeholder="Search a symbol to explore" style="flex: 1; min-width: 0; font: inherit; color: #E8ECF2; background: transparent; border: 0; outline: none">
+      <kbd style="font: 500 11px Inter, sans-serif; color: #A3ADBB; border: 1px solid #2E3743; border-radius: 4px; padding: 1px 5px">Ctrl K</kbd>
+    </div>
+    <div style="flex: 1 1 0; min-width: 0"></div>
+    <div style="display: flex; align-items: center; gap: 8px; padding: 5px 10px; border: 1px solid #3A3220; background: #1C1810; border-radius: 999px; color: #F0C26A; font-size: 12px; font-weight: 500">
+      <span style="width: 7px; height: 7px; border-radius: 999px; background: #F0B43C"></span>
+      Demo data · synthetic, offline
+    </div>
+    <span style="color: #A3ADBB; font-size: 12px">v1.18</span>
+    <button type="button" aria-label="Settings" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: transparent; border: 1px solid #232A33; border-radius: 8px; color: #A3ADBB">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+    </button>
+  </header>
+
+  <div style="display: flex; flex-wrap: wrap; align-items: stretch; flex: 1">
+
+    <aside aria-label="Scan setup" style="flex: 1 1 236px; max-width: 248px; box-sizing: border-box; padding: 18px 18px 20px; background: #0E1114; border-right: 1px solid #232A33; display: flex; flex-direction: column; gap: 18px">
+      <h2 style="margin: 0; font-size: 14px; font-weight: 600">Scan setup</h2>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="uni" style="font-size: 12px; font-weight: 500; color: #A3ADBB">Universe</label>
+        <select id="uni" style="font: inherit; color: #E8ECF2; background: #161A20; border: 1px solid #2E3743; border-radius: 6px; height: 36px; padding: 0 8px">
+          <option>Large-cap sample · 104</option>
+          <option>Dow 30</option>
+          <option>Penny stocks · under $5, liquid</option>
+          <option>Custom list</option>
+        </select>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; font-weight: 500; color: #A3ADBB">Price band</span>
+        <div role="group" aria-label="Price band" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; padding: 3px; background: #161A20; border: 1px solid #232A33; border-radius: 8px">
+          <button type="button" aria-pressed="true" style="font: inherit; font-size: 12px; font-weight: 600; color: #E8ECF2; background: #2E3743; border: 0; border-radius: 6px; min-height: 30px">All</button>
+          <button type="button" aria-pressed="false" style="font: inherit; font-size: 12px; color: #A3ADBB; background: transparent; border: 0; border-radius: 6px; min-height: 30px">&lt; $5</button>
+          <button type="button" aria-pressed="false" style="font: inherit; font-size: 12px; color: #A3ADBB; background: transparent; border: 0; border-radius: 6px; min-height: 30px">$5–50</button>
+          <button type="button" aria-pressed="false" style="font: inherit; font-size: 12px; color: #A3ADBB; background: transparent; border: 0; border-radius: 6px; min-height: 30px">$50+</button>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <label for="liq" style="font-size: 12px; font-weight: 500; color: #A3ADBB">Minimum liquidity</label>
+        <select id="liq" style="font: inherit; color: #E8ECF2; background: #161A20; border: 1px solid #2E3743; border-radius: 6px; height: 36px; padding: 0 8px">
+          <option>$1M a day or more</option>
+          <option>$250K a day or more</option>
+          <option>Any</option>
+        </select>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; font-weight: 500; color: #A3ADBB">Stage</span>
+        <div role="group" aria-label="Stage" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; background: #161A20; border: 1px solid #232A33; border-radius: 8px">
+          <button type="button" aria-pressed="true" style="font: inherit; font-size: 12px; font-weight: 600; color: #E8ECF2; background: #2E3743; border: 0; border-radius: 6px; min-height: 30px">Any</button>
+          <button type="button" aria-pressed="false" style="font: inherit; font-size: 12px; color: #A3ADBB; background: transparent; border: 0; border-radius: 6px; min-height: 30px">Near W5</button>
+          <button type="button" aria-pressed="false" style="font: inherit; font-size: 12px; color: #A3ADBB; background: transparent; border: 0; border-radius: 6px; min-height: 30px">W5 done</button>
+        </div>
+      </div>
+
+      <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 6px">
+        <legend style="padding: 0; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #A3ADBB">Bias</legend>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px">
+          <label style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; min-height: 32px; box-sizing: border-box; border: 1px solid #1F4D36; background: #10291D; color: #3FCF8E; border-radius: 999px; font-size: 12px; font-weight: 600"><input type="checkbox" checked="" style="margin: 0; accent-color: #3FCF8E">Bullish</label>
+          <label style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; min-height: 32px; box-sizing: border-box; border: 1px solid #5A2427; background: #33161A; color: #F2555A; border-radius: 999px; font-size: 12px; font-weight: 600"><input type="checkbox" checked="" style="margin: 0; accent-color: #F2555A">Bearish</label>
+          <label style="display: flex; align-items: center; gap: 6px; padding: 6px 10px; min-height: 32px; box-sizing: border-box; border: 1px solid #2E3743; color: #A3ADBB; border-radius: 999px; font-size: 12px"><input type="checkbox" style="margin: 0">No setup</label>
+        </div>
+      </fieldset>
+
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; font-weight: 500; color: #A3ADBB">Wave degree</span>
+        <div role="group" aria-label="Wave degree" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; background: #161A20; border: 1px solid #232A33; border-radius: 8px">
+          <button type="button" aria-pressed="false" style="font: inherit; font-size: 12px; color: #A3ADBB; background: transparent; border: 0; border-radius: 6px; min-height: 30px">Minor</button>
+          <button type="button" aria-pressed="true" style="font: inherit; font-size: 12px; font-weight: 600; color: #E8ECF2; background: #2E3743; border: 0; border-radius: 6px; min-height: 30px">Intermed.</button>
+          <button type="button" aria-pressed="false" style="font: inherit; font-size: 12px; color: #A3ADBB; background: transparent; border: 0; border-radius: 6px; min-height: 30px">Primary</button>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: #A3ADBB">About 6% swings, scaled to each stock’s own volatility.</p>
+      </div>
+
+      <details style="border-top: 1px solid #232A33; padding-top: 12px">
+        <summary style="cursor: pointer; font-size: 12px; font-weight: 500; color: #A3ADBB; min-height: 24px">More options — sub-wave depth, date window</summary>
+      </details>
+
+      <div style="flex: 1 1 auto"></div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <button type="button" style="font: inherit; font-size: 14px; font-weight: 600; color: #FFFFFF; background: #2B66E0; border: 0; border-radius: 8px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px">
+          Run scan
+          <kbd style="font: 500 11px Inter, sans-serif; color: #DCE6FF; border: 1px solid #5B8BEA; border-radius: 4px; padding: 1px 5px">Ctrl ↵</kbd>
+        </button>
+        <div style="padding: 10px 12px; background: #111418; border: 1px solid #232A33; border-radius: 8px; display: flex; flex-direction: column; gap: 4px">
+          <span style="font-size: 12px; color: #A3ADBB">Data source</span>
+          <span style="font-weight: 600">Demo — synthetic, offline</span>
+          <a href="#" style="font-size: 12px">Switch to Twelve Data for live prices</a>
+        </div>
+      </div>
+    </aside>
+
+    <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 18px 20px 24px; display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px">
+        <h1 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Setups</h1>
+        <span style="color: #A3ADBB">11 of 24 scanned · Large-cap sample · as of the last close</span>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <span style="display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border: 1px solid #2E3743; border-radius: 999px; font-size: 12px">Bullish<button type="button" aria-label="Remove Bullish filter" style="display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; background: transparent; border: 0; color: #A3ADBB; padding: 0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span>
+        <span style="display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border: 1px solid #2E3743; border-radius: 999px; font-size: 12px">Bearish<button type="button" aria-label="Remove Bearish filter" style="display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; background: transparent; border: 0; color: #A3ADBB; padding: 0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span>
+        <span style="display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border: 1px solid #2E3743; border-radius: 999px; font-size: 12px">Liquidity ≥ $1M<button type="button" aria-label="Remove liquidity filter" style="display: flex; width: 20px; height: 20px; align-items: center; justify-content: center; background: transparent; border: 0; color: #A3ADBB; padding: 0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></span>
+        <span style="color: #A3ADBB; font-size: 12px">13 hidden by filters · <a href="#">show all</a></span>
+        <div style="flex: 1 1 0"></div>
+        <div role="group" aria-label="View" style="display: flex; gap: 2px; padding: 3px; background: #161A20; border: 1px solid #232A33; border-radius: 8px">
+          <button type="button" aria-pressed="true" style="font: inherit; font-size: 12px; font-weight: 600; color: #E8ECF2; background: #2E3743; border: 0; border-radius: 6px; padding: 4px 12px; min-height: 28px">Table</button>
+          <button type="button" aria-pressed="false" style="font: inherit; font-size: 12px; color: #A3ADBB; background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; min-height: 28px">Cards</button>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto; border: 1px solid #232A33; border-radius: 10px; background: #111418">
+        <div role="table" aria-label="Setups" style="min-width: 780px; font-size: 13px">
+          <div role="row" style="display: grid; grid-template-columns: minmax(120px, 1.4fr) 72px 66px minmax(104px, 1fr) 96px 84px 50px minmax(100px, 1fr) 94px; color: #A3ADBB; font-size: 12px; font-weight: 500; border-bottom: 1px solid #232A33">
+            <div role="columnheader" style="padding: 10px 8px; text-align: left">Symbol</div>
+            <div role="columnheader" style="padding: 10px 8px; text-align: right">Last</div>
+            <div role="columnheader" style="padding: 10px 8px; text-align: right">Day</div>
+            <div role="columnheader" style="padding: 10px 8px; text-align: left">Stage</div>
+            <div role="columnheader" style="padding: 10px 8px; text-align: left">Bias</div>
+            <div role="columnheader" style="padding: 10px 8px; text-align: left">Fit</div>
+            <div role="columnheader" style="padding: 10px 8px; text-align: right">R : R</div>
+            <div role="columnheader" style="padding: 10px 8px; text-align: left">Track record</div>
+            <div role="columnheader" style="padding: 10px 8px; text-align: left">Count</div>
+          </div>
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="11">
+            <div role="row" style="{{r.rowStyle}}">
+              <div role="cell" style="padding: 9px 8px; min-width: 0">
+                <div style="font-weight: 600">{{r.sym}}</div>
+                <div style="font-size: 12px; color: #A3ADBB; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</div>
+              </div>
+              <div role="cell" style="padding: 9px 8px; text-align: right; font-weight: 500; align-self: center">{{r.last}}</div>
+              <div role="cell" style="{{r.dayStyle}}">{{r.day}}</div>
+              <div role="cell" style="padding: 9px 8px; color: #C9D0DA; align-self: center">{{r.stage}}</div>
+              <div role="cell" style="padding: 9px 8px; align-self: center"><span style="{{r.biasStyle}}">{{r.glyph}} {{r.bias}}</span></div>
+              <div role="cell" style="padding: 9px 8px; align-self: center">
+                <div style="display: flex; align-items: center; gap: 8px">
+                  <div style="width: 40px; height: 4px; border-radius: 2px; background: #232A33; overflow: hidden"><div style="{{r.fitBar}}"></div></div>
+                  <span style="font-weight: 500">{{r.fit}}</span>
+                </div>
+              </div>
+              <div role="cell" style="padding: 9px 8px; text-align: right; font-weight: 600; align-self: center">{{r.rr}}</div>
+              <div role="cell" style="padding: 9px 8px; color: #C9D0DA; white-space: nowrap; align-self: center">{{r.track}}</div>
+              <div role="cell" style="padding: 9px 8px; align-self: center">
+                <svg width="80" height="24" viewBox="0 0 88 24" aria-hidden="true"><polyline points="{{r.pts}}" fill="none" stroke="#5B6575" stroke-width="1.2"></polyline><polyline points="{{r.wave}}" fill="none" stroke="{{accent}}" stroke-width="1.4"></polyline></svg>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 12px; color: #A3ADBB; max-width: 880px">Track record is how that setup type actually did when walked forward on 40 US stocks, 2021–26: the share that reached its target before its stop, then the average result in units of risk (R). Fit is a pattern score, not a probability.</p>
+    </main>
+
+    <section aria-label="GOOGL setup detail" style="flex: 1 1 372px; max-width: 396px; box-sizing: border-box; padding: 18px 20px 24px; background: #0E1114; border-left: 1px solid #232A33; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; align-items: flex-start; gap: 12px">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 22px; font-weight: 700">GOOGL</span><span style="color: #A3ADBB">Alphabet</span></div>
+          <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-size: 20px; font-weight: 600">$236.49</span><span style="color: #3FCF8E; font-weight: 500">▲ +0.72%</span></div>
+        </div>
+        <button type="button" aria-label="Close detail" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; background: transparent; border: 1px solid #232A33; border-radius: 8px; color: #A3ADBB"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <span style="padding: 3px 10px; border-radius: 999px; background: #10291D; color: #3FCF8E; font-size: 12px; font-weight: 600">▲ Bullish</span>
+        <span style="padding: 3px 10px; border-radius: 999px; background: #1E242C; color: #C9D0DA; font-size: 12px; font-weight: 500">Approaching wave 5</span>
+        <span style="padding: 3px 10px; border-radius: 999px; background: #1E242C; color: #C9D0DA; font-size: 12px; font-weight: 500">Fit 77 · strong</span>
+      </div>
+
+      <figure style="margin: 0; padding: 10px 10px 6px; background: #111418; border: 1px solid #232A33; border-radius: 10px">
+        <svg viewBox="0 0 400 210" width="100%" role="img" aria-label="Price with waves 0 to 4 labelled and a dashed projection to the 259.97 wave-5 target">
+          <line x1="6" x2="342" y1="183.6" y2="183.6" stroke="#1C2129" stroke-width="1"></line><text x="396" y="187.1" text-anchor="end" font-size="10" fill="#808A99" font-family="Inter, sans-serif">$160</text>
+          <line x1="6" x2="342" y1="151.9" y2="151.9" stroke="#1C2129" stroke-width="1"></line><text x="396" y="155.4" text-anchor="end" font-size="10" fill="#808A99" font-family="Inter, sans-serif">$180</text>
+          <line x1="6" x2="342" y1="120.1" y2="120.1" stroke="#1C2129" stroke-width="1"></line><text x="396" y="123.6" text-anchor="end" font-size="10" fill="#808A99" font-family="Inter, sans-serif">$200</text>
+          <line x1="6" x2="342" y1="88.3" y2="88.3" stroke="#1C2129" stroke-width="1"></line><text x="396" y="91.8" text-anchor="end" font-size="10" fill="#808A99" font-family="Inter, sans-serif">$220</text>
+          <line x1="6" x2="342" y1="56.5" y2="56.5" stroke="#1C2129" stroke-width="1"></line><text x="396" y="60.0" text-anchor="end" font-size="10" fill="#808A99" font-family="Inter, sans-serif">$240</text>
+          <line x1="6" x2="342" y1="24.7" y2="24.7" stroke="#1C2129" stroke-width="1"></line><text x="396" y="28.2" text-anchor="end" font-size="10" fill="#808A99" font-family="Inter, sans-serif">$260</text>
+          <line x1="6" x2="342" y1="24.8" y2="24.8" stroke="#3FCF8E" stroke-width="1" stroke-dasharray="4 3"></line>
+          <line x1="6" x2="342" y1="85.6" y2="85.6" stroke="#F2555A" stroke-width="1" stroke-dasharray="4 3"></line>
+          <line x1="6" x2="342" y1="119.9" y2="119.9" stroke="#A33A3E" stroke-width="1" stroke-dasharray="1 3"></line>
+          <polyline points="6,178.2 9.5,174.2 13,169.3 16.5,174.1 20,161 23.5,163.2 26.9,166 30.4,159.2 33.9,159.1 37.4,166.3 40.9,158.7 44.4,150.9 47.9,153.6 51.4,156.4 54.9,145.5 58.4,142.1 61.9,141.6 65.3,134.7 68.8,143.3 72.3,143 75.8,133.8 79.3,137.6 82.8,132.9 86.3,127.8 89.8,131.4 93.3,119.9 96.8,128.2 100.3,130.2 103.7,128.1 107.2,129.9 110.7,138.4 114.2,139.5 117.7,140 121.2,145.8 124.7,139.7 128.2,133.1 131.7,136.5 135.2,123.8 138.7,119.7 142.1,123.3 145.6,118.1 149.1,106.7 152.6,114 156.1,113.4 159.6,103.1 163.1,99.9 166.6,102.6 170.1,94.6 173.6,86.9 177.1,89.7 180.5,85.8 184,76.8 187.5,90.1 191,81 194.5,70.6 198,78.2 201.5,64.8 205,60.1 208.5,62.9 212,60.2 215.5,50.6 218.9,65.4 222.4,62 225.9,57.9 229.4,78.2 232.9,75.1 236.4,71.8 239.9,80.7 243.4,83 246.9,77.8 250.4,77.5 253.9,80.9 257.3,79.2 260.8,71.9 264.3,69.6 267.8,73.9 271.3,67.7 274.8,62.1 274.8,62.1" fill="none" stroke="#8B95A5" stroke-width="1.3" stroke-linejoin="round"></polyline>
+          <polyline points="6,178.2 93.3,119.9 122.9,149.1 215.5,50.6 241.6,85.6" fill="none" stroke="{{accent}}" stroke-width="1.8" stroke-linejoin="round"></polyline>
+          <polyline points="274.8,62.1 342,24.8" fill="none" stroke="#3FCF8E" stroke-width="1.6" stroke-dasharray="5 4"></polyline>
+          <circle cx="342" cy="24.8" r="4" fill="#0E1114" stroke="#3FCF8E" stroke-width="1.6"></circle>
+          <text x="334" y="15.8" text-anchor="end" font-size="11" font-weight="700" fill="#3FCF8E" font-family="Inter, sans-serif">5?</text>
+          <circle cx="6" cy="178.2" r="3.5" fill="#0E1114" stroke="{{accent}}" stroke-width="1.6"></circle><text x="12" y="192.2" text-anchor="middle" font-size="11" font-weight="700" fill="#E8ECF2" font-family="Inter, sans-serif">0</text>
+          <circle cx="93.3" cy="119.9" r="3.5" fill="#0E1114" stroke="{{accent}}" stroke-width="1.6"></circle><text x="93.3" y="112.9" text-anchor="middle" font-size="11" font-weight="700" fill="#E8ECF2" font-family="Inter, sans-serif">1</text>
+          <circle cx="122.9" cy="149.1" r="3.5" fill="#0E1114" stroke="{{accent}}" stroke-width="1.6"></circle><text x="122.9" y="163.1" text-anchor="middle" font-size="11" font-weight="700" fill="#E8ECF2" font-family="Inter, sans-serif">2</text>
+          <circle cx="215.5" cy="50.6" r="3.5" fill="#0E1114" stroke="{{accent}}" stroke-width="1.6"></circle><text x="215.5" y="43.6" text-anchor="middle" font-size="11" font-weight="700" fill="#E8ECF2" font-family="Inter, sans-serif">3</text>
+          <circle cx="241.6" cy="85.6" r="3.5" fill="#0E1114" stroke="{{accent}}" stroke-width="1.6"></circle><text x="241.6" y="99.6" text-anchor="middle" font-size="11" font-weight="700" fill="#E8ECF2" font-family="Inter, sans-serif">4</text>
+        </svg>
+        <figcaption style="display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 6px 4px 2px; font-size: 12px; color: #A3ADBB">
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; border-top: 2px dashed #3FCF8E"></span>Target</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; border-top: 2px dashed #F2555A"></span>Stop</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; border-top: 2px dotted #A33A3E"></span>Count invalid</span>
+          <span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; border-top: 2px solid {{accent}}"></span>Wave count</span>
+        </figcaption>
+      </figure>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h3 style="margin: 0; font-size: 13px; font-weight: 600">Trade plan</h3>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0; border: 1px solid #232A33; border-radius: 10px; overflow: hidden; background: #111418">
+          <div style="padding: 9px 12px; border-bottom: 1px solid #1C2129"><div style="font-weight: 500">Target</div><div style="font-size: 12px; color: #A3ADBB">Wave 5 = 0.618 × wave 3</div></div>
+          <div style="padding: 9px 8px; border-bottom: 1px solid #1C2129; text-align: right; font-weight: 600">$259.97</div>
+          <div style="padding: 9px 12px; border-bottom: 1px solid #1C2129; text-align: right; color: #3FCF8E">+9.9%</div>
+          <div style="padding: 9px 12px; border-bottom: 1px solid #1C2129"><div style="font-weight: 500">Last</div><div style="font-size: 12px; color: #A3ADBB">Entry reference</div></div>
+          <div style="padding: 9px 8px; border-bottom: 1px solid #1C2129; text-align: right; font-weight: 600">$236.49</div>
+          <div style="padding: 9px 12px; border-bottom: 1px solid #1C2129; text-align: right; color: #A3ADBB">—</div>
+          <div style="padding: 9px 12px; border-bottom: 1px solid #1C2129"><div style="font-weight: 500">Stop</div><div style="font-size: 12px; color: #A3ADBB">The wave-4 low</div></div>
+          <div style="padding: 9px 8px; border-bottom: 1px solid #1C2129; text-align: right; font-weight: 600">$221.70</div>
+          <div style="padding: 9px 12px; border-bottom: 1px solid #1C2129; text-align: right; color: #F2555A">−6.3%</div>
+          <div style="padding: 9px 12px"><div style="font-weight: 500">Count invalid</div><div style="font-size: 12px; color: #A3ADBB">Wave 4 enters wave-1 territory</div></div>
+          <div style="padding: 9px 8px; text-align: right; font-weight: 600">$200.12</div>
+          <div style="padding: 9px 12px; text-align: right; color: #F2555A">−15.4%</div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: #A3ADBB"><span>Reward : risk <b style="color: #E8ECF2">1.59</b></span><span>2–4 channel target <b style="color: #E8ECF2">$263.66</b></span></div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <div style="padding: 10px 12px; background: #111418; border: 1px solid #232A33; border-radius: 10px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-weight: 600">Rules <span style="color: #3FCF8E">4 / 4</span></span>
+          <span style="font-size: 12px; color: #C9D0DA">✓ Wave 2 above the origin</span>
+          <span style="font-size: 12px; color: #C9D0DA">✓ Wave 3 ≥ wave 1</span>
+          <span style="font-size: 12px; color: #C9D0DA">✓ Wave 4 clear of wave 1</span>
+          <span style="font-size: 12px; color: #C9D0DA">✓ Turned into wave 5</span>
+        </div>
+        <div style="padding: 10px 12px; background: #111418; border: 1px solid #232A33; border-radius: 10px; display: flex; flex-direction: column; gap: 6px">
+          <span style="font-weight: 600">Guidelines <span style="color: #C9D0DA">3 / 4</span></span>
+          <span style="font-size: 12px; color: #C9D0DA">● Wave 3 the longest</span>
+          <span style="font-size: 12px; color: #C9D0DA">● Wave 2 ≈ 0.5–0.618</span>
+          <span style="font-size: 12px; color: #C9D0DA">● Wave 4 ≈ 0.382</span>
+          <span style="font-size: 12px; color: #A3ADBB">○ No alternation</span>
+        </div>
+      </div>
+
+      <div style="padding: 10px 12px; background: #111418; border: 1px solid #232A33; border-radius: 10px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-weight: 600">Momentum</span>
+        <span style="font-size: 12px; color: #C9D0DA">RSI 72.7 at the wave-3 high, 63.7 now. No divergence yet: price is still under the wave-3 high.</span>
+      </div>
+
+      <div style="padding: 12px; background: #161A20; border: 1px solid #2E3743; border-radius: 10px; display: flex; flex-direction: column; gap: 4px">
+        <span style="font-weight: 600">Track record of this setup type</span>
+        <span style="font-size: 12px; color: #C9D0DA">Approaching-wave-5 longs reached target before stop <b style="color: #E8ECF2">48%</b> of the time, averaging <b style="color: #F2555A">−0.07R</b> (298 setups, walk-forward on 40 US stocks, 2021–26).</span>
+        <span style="font-size: 12px; color: #A3ADBB">A hypothesis to test, not a trade instruction.</span>
+      </div>
+
+      <div style="display: flex; gap: 8px">
+        <button type="button" style="flex: 1; font: inherit; font-weight: 600; color: #E8ECF2; background: #161A20; border: 1px solid #2E3743; border-radius: 8px; min-height: 40px">Open in Explore</button>
+        <button type="button" style="flex: 1; font: inherit; font-weight: 600; color: #E8ECF2; background: #161A20; border: 1px solid #2E3743; border-radius: 8px; min-height: 40px">Add to watchlist</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4C8DFF","options":["#4C8DFF","#2DD4BF","#A78BFA","#F0B43C"]},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#4C8DFF';
+    const DATA = {"rows":[{"sym":"GOOGL","name":"Alphabet","last":"$236.49","day":"+0.72%","up":true,"stage":"Approaching W5","bull":true,"bias":"Bullish","fit":77,"rr":"1.59","stop":"$221.70","target":"$259.97","track":"48% · −0.07R","sel":true,"pts":"1,22 2.7,21 4.4,21.3 6,19.6 7.7,20.1 9.4,18.5 11.1,20.1 12.7,18.4 14.4,18.1 16.1,17.8 17.8,16.3 19.4,15.8 21.1,16.5 22.8,15.8 24.5,15.6 26.1,13.9 27.8,14.7 29.5,13.6 31.2,14.5 32.8,13.9 34.5,15.8 36.2,15.4 37.9,16.9 39.5,14.7 41.2,15.5 42.9,12.5 44.6,13.4 46.2,11.8 47.9,11.9 49.6,11.1 51.3,9.7 52.9,10.4 54.6,7.7 56.3,8.3 58,6.1 59.6,7.4 61.3,5.1 63,5.3 64.7,3.5 66.3,4.3 68,2 69.7,4.1 71.4,3.1 73,6 74.7,5.3 76.4,7.5 78.1,6.3 79.7,6.4 81.4,6.5 83.1,4.8 84.8,5.6 86.4,4.2 87,3.8","wave":"1,22 28.9,12.9 38.4,17.4 68,2 76.4,7.5"},{"sym":"BA","name":"Boeing","last":"$296.49","day":"+0.85%","up":true,"stage":"Approaching W5","bull":true,"bias":"Bullish","fit":71,"rr":"1.34","stop":"$270.94","target":"$330.66","track":"48% · −0.07R","sel":false,"pts":"1,22 2.8,20.3 4.5,20.9 6.3,19.2 8,19.7 9.8,18.5 11.5,18.9 13.3,17.6 15,18.1 16.8,16.3 18.6,16.8 20.3,15.5 22.1,16.7 23.8,15.2 25.6,15.7 27.3,14.3 29.1,14.8 30.8,14.2 32.6,14 34.3,14.9 36.1,15.3 37.9,16.9 39.6,16.4 41.4,17.4 43.1,15.3 44.9,14.6 46.6,11.7 48.4,11.6 50.1,10.3 51.9,11.6 53.7,9.4 55.4,8.3 57.2,6.9 58.9,6.8 60.7,5.1 62.4,6.6 64.2,4.4 65.9,4.5 67.7,3.3 69.4,3.8 71.2,2.6 73,4.1 74.7,4.2 76.5,5.6 78.2,7 80,5.2 81.7,4.7 83.5,4 85.2,4.2 87,2.8","wave":"1,22 32,13.4 42,17.8 70.6,2 78.2,7"},{"sym":"AMD","name":"Advanced Micro Devices","last":"$24.09","day":"−1.30%","up":false,"stage":"Approaching W5","bull":false,"bias":"Bearish","fit":72,"rr":"1.42","stop":"$30.89","target":"$14.48","track":"37% · −0.28R","sel":false,"pts":"1,2 2.7,3.4 4.3,4.7 6,4.6 7.6,5.6 9.3,5.5 10.9,6 12.6,7.9 14.2,9 15.9,8.7 17.5,8.8 19.2,9.9 20.8,10.3 22.5,10.3 24.2,9.3 25.8,9.2 27.5,8.5 29.1,8.4 30.8,7.9 32.4,7.1 34.1,7.4 35.7,6.9 37.4,6.9 39,8 40.7,9.6 42.3,12 44,12.5 45.7,15 47.3,17.1 49,18.2 50.6,19.6 52.3,20.9 53.9,22 55.6,21 57.2,20 58.9,19.4 60.5,19 62.2,19 63.8,18.5 65.5,17.7 67.2,17.4 68.8,16.7 70.5,16.1 72.1,16.8 73.8,17.3 75.4,17.6 77.1,18.1 78.7,18.3 80.4,19.3 82,19.3 83.7,19.4 85.3,19.7 87,20.3","wave":"1,2 20.2,10.8 38,5.8 53.9,22 70.5,16.1"},{"sym":"NFLX","name":"Netflix","last":"$94.21","day":"+1.40%","up":true,"stage":"W5 complete","bull":true,"bias":"Bullish","fit":91,"rr":"0.67","stop":"$66.38","target":"$112.78","track":"59% · +0.19R","sel":false,"pts":"1,2 2.9,3.3 4.8,5.2 6.8,5.6 8.7,7.9 10.6,7.8 12.5,9.2 14.5,10 16.4,9.8 18.3,9.5 20.2,8.5 22.2,7.7 24.1,7.7 26,6.5 27.9,6.1 29.8,7.2 31.8,9.8 33.7,10.3 35.6,13.5 37.5,14.9 39.5,16.2 41.4,17.6 43.3,17.8 45.2,17.3 47.2,17.2 49.1,16.3 51,15.2 52.9,15 54.9,13.9 56.8,13.8 58.7,15.2 60.6,16.5 62.5,17.5 64.5,18.8 66.4,20 68.3,20.8 70.2,21.3 72.2,22 74.1,20.9 76,19.9 77.9,19.7 79.9,18.7 81.8,18.4 83.7,18.2 85.6,17.3 87,16.9","wave":"1,2 15,10.5 27.7,5.7 41.9,18.7 57.1,13.6 72.2,22"},{"sym":"MSFT","name":"Microsoft","last":"$96.60","day":"+1.42%","up":true,"stage":"W5 complete","bull":true,"bias":"Bullish","fit":88,"rr":"0.60","stop":"$65.39","target":"$115.40","track":"59% · +0.19R","sel":false,"pts":"1,2 2.8,3.5 4.6,4.6 6.4,5.3 8.2,6.9 10,7.4 11.8,7.6 13.6,8.5 15.4,8.8 17.2,7.8 19,8.1 20.8,7.9 22.7,7.5 24.5,7.6 26.3,7 28.1,6.3 29.9,7.9 31.7,9.9 33.5,11.3 35.3,14.6 37.1,15.1 38.9,16.7 40.7,17.7 42.5,18.4 44.3,17.9 46.1,16.8 47.9,16.6 49.7,15.9 51.5,15.1 53.3,15.4 55.1,14.7 56.9,15.6 58.7,16.6 60.5,17.3 62.3,18 64.1,19 66,19.7 67.8,20.7 69.6,21.3 71.4,22 73.2,21.3 75,20.1 76.8,20 78.6,19.7 80.4,19 82.2,18.5 84,18.1 85.8,17.6 87,17.1","wave":"1,2 14.8,9.2 28.4,5.8 42.2,18.7 56,14.1 71.4,22"},{"sym":"DIS","name":"Walt Disney","last":"$39.35","day":"+1.57%","up":true,"stage":"W5 complete","bull":true,"bias":"Bullish","fit":88,"rr":"0.74","stop":"$27.33","target":"$48.22","track":"59% · +0.19R","sel":false,"pts":"1,2 2.7,2.9 4.4,3.9 6.1,4.4 7.8,5.4 9.5,6.4 11.2,6.4 12.9,7.5 14.6,8.9 16.3,9.4 18,8.6 19.7,8.4 21.4,8.7 23.1,8.2 24.8,7.5 26.5,7.6 28.2,7.3 30,6.4 31.7,6.1 33.4,8 35.1,10.8 36.8,13 38.5,14.8 40.2,15.6 41.9,16.5 43.6,17.6 45.3,17.7 47,17.4 48.7,16.9 50.4,16.3 52.1,16 53.8,15.3 55.5,15.4 57.2,14.9 58.9,15 60.6,16.4 62.3,17 64,17.2 65.7,18.6 67.4,19.4 69.1,19.9 70.8,20.6 72.5,21.2 74.2,21.1 75.9,20.4 77.6,20.2 79.3,19.9 81,19.1 82.7,18.8 84.4,18.8 86.1,18.3 87,17.7","wave":"1,2 16.3,9.4 31.7,6.1 44.7,18.5 58.6,14.6 73.4,22"},{"sym":"AMZN","name":"Amazon","last":"$230.33","day":"−1.39%","up":false,"stage":"W5 complete","bull":false,"bias":"Bearish","fit":87,"rr":"0.85","stop":"$253.43","target":"$210.68","track":"64% · +0.17R","sel":false,"pts":"1,22 2.8,21 4.6,19.6 6.5,18.8 8.3,17.8 10.1,16.9 11.9,16.6 13.8,16.3 15.6,15.4 17.4,14.9 19.2,15.6 21,15.8 22.9,16.1 24.7,15.9 26.5,15.7 28.3,16.7 30.2,17 32,17.4 33.8,17.3 35.6,17.5 37.4,16.9 39.3,16.5 41.1,14.2 42.9,12.8 44.7,11.6 46.6,10.8 48.4,9.4 50.2,9.4 52,8.3 53.8,6.7 55.7,5.5 57.5,7 59.3,8 61.1,9 62.9,8 64.8,7.2 66.6,7.2 68.4,7.6 70.2,6.8 72.1,4.7 73.9,3.9 75.7,4 77.5,2.9 79.3,3.2 81.2,3 83,3 84.8,4.6 86.6,5.5 87,6.1","wave":"1,22 17.8,14.7 36.7,18.5 55.7,5.5 61.5,9.6 80.4,2"},{"sym":"AAPL","name":"Apple","last":"$79.32","day":"+1.12%","up":true,"stage":"W5 complete","bull":true,"bias":"Bullish","fit":86,"rr":"0.65","stop":"$50.92","target":"$97.83","track":"59% · +0.19R","sel":false,"pts":"1,2 2.7,3.6 4.4,4.7 6.1,5.5 7.7,6.6 9.4,7.3 11.1,7.3 12.8,8.6 14.5,8.7 16.2,8.6 17.9,8 19.5,8.6 21.2,8.1 22.9,7.2 24.6,6.8 26.3,6.7 28,6.4 29.7,8.7 31.4,10.3 33,11.4 34.7,13.2 36.4,14.9 38.1,16 39.8,17.3 41.5,19.2 43.2,19.9 44.8,19.1 46.5,18.4 48.2,18.1 49.9,17.5 51.6,16.9 53.3,16.4 55,16.1 56.6,15.5 58.3,15.4 60,16.2 61.7,17.4 63.4,18.4 65.1,18.7 66.8,19.3 68.5,20.1 70.1,20.3 71.8,21.1 73.5,21.7 75.2,21.3 76.9,20.6 78.6,20.1 80.3,19.2 81.9,19.3 83.6,18.7 85.3,18.1 87,17.8","wave":"1,2 15.1,9.3 28.5,6 43.2,19.9 58.1,15.1 74.1,22"},{"sym":"XOM","name":"Exxon Mobil","last":"$61.85","day":"+1.08%","up":true,"stage":"W5 complete","bull":true,"bias":"Bullish","fit":85,"rr":"0.91","stop":"$31.84","target":"$89.07","track":"59% · +0.19R","sel":false,"pts":"1,2 2.9,3.3 4.8,4.9 6.7,5 8.5,5.8 10.4,6.9 12.3,7.4 14.2,8.3 16.1,8.5 18,8.2 19.9,7.7 21.8,7.6 23.6,7 25.5,6.9 27.4,6.8 29.3,6.3 31.2,8.4 33.1,10 35,11.2 36.9,13 38.7,14.1 40.6,16.2 42.5,17.6 44.4,18.9 46.3,18.2 48.2,17.2 50.1,16.7 52,16 53.8,15.6 55.7,15.5 57.6,15 59.5,14.8 61.4,15.9 63.3,17 65.2,18.7 67.1,19.4 68.9,20.3 70.8,20.9 72.7,21.4 74.6,21.6 76.5,20.6 78.4,20.5 80.3,19.5 82.1,18.8 84,18.6 85.9,18.3 87,18","wave":"1,2 15.6,9 29.8,5.8 44.4,18.9 60.3,14.4 74.1,22"},{"sym":"TSLA","name":"Tesla","last":"$97.83","day":"−1.15%","up":false,"stage":"Wave 2 → 3","bull":true,"bias":"Bullish","fit":45,"rr":"—","stop":"—","target":"—","track":"no levels","sel":false,"pts":"1,22 2.3,20 3.6,18.3 4.9,18.7 6.2,19.1 7.5,19.5 8.8,19.9 10.1,17.3 11.4,14.9 12.7,15.5 14,16.3 15.3,15.1 16.6,13.8 17.9,12.6 19.2,14.3 20.5,15.6 21.8,14.7 23.2,13.7 24.5,12.5 25.8,11.8 27.1,12.3 28.4,12.4 29.7,12.9 31,11.9 32.3,10.5 33.6,9.1 34.9,9.7 36.2,10.5 37.5,9.8 38.8,8.6 40.1,7.6 41.4,6.6 42.7,8 44,9.2 45.3,10.3 46.6,9.4 47.9,8.5 49.2,7.4 50.5,6.4 51.8,7.3 53.1,8.3 54.4,6.8 55.7,5.2 57,3.7 58.3,4.4 59.6,5.1 60.9,4.5 62.2,3.6 63.5,3 64.8,2 66.2,3 67.5,3.9 68.8,5.1 70.1,6.2 71.4,5.4 72.7,4.5 74,6.2 75.3,7.5 76.6,9 77.9,8.7 79.2,8.3 80.5,7.9 81.8,7.5 83.1,8.3 84.4,9.5 85.7,10.2 87,11.2","wave":""},{"sym":"META","name":"Meta Platforms","last":"$69.52","day":"−1.51%","up":false,"stage":"Wave 2 → 3","bull":true,"bias":"Bullish","fit":45,"rr":"—","stop":"—","target":"—","track":"no levels","sel":false,"pts":"1,22 2.2,21 3.4,19.7 4.6,18.7 5.8,17.6 7,18.4 8.2,18.8 9.4,19.3 10.6,17.9 11.8,16.9 12.9,15.6 14.1,14.5 15.3,14.9 16.5,15.2 17.7,15.9 18.9,16.4 20.1,14.3 21.3,12.5 22.5,14.4 23.7,16 24.9,14 26.1,12 27.3,12.1 28.5,12.8 29.7,13.2 30.9,13.9 32.1,12 33.3,10.4 34.4,8.5 35.6,9.1 36.8,9.5 38,10 39.2,10.5 40.4,9.5 41.6,8.2 42.8,7.3 44,6.3 45.2,7.1 46.4,8.1 47.6,9.2 48.8,10.3 50,8.5 51.2,6.7 52.4,7.2 53.6,7.6 54.8,8.1 55.9,8.5 57.1,6.8 58.3,5.2 59.5,4 60.7,4.7 61.9,5.5 63.1,4.5 64.3,3.6 65.5,2.9 66.7,2 67.9,3.6 69.1,5.3 70.3,6.8 71.5,6.4 72.7,6.1 73.9,5.4 75.1,4.9 76.3,6.7 77.4,8 78.6,9.7 79.8,11.1 81,10.8 82.2,10.2 83.4,9.8 84.6,9.4 85.8,11.3 87,12.7","wave":""}]};
+    const rows = DATA.rows.map((r) => ({
+      ...r,
+      glyph: r.bull ? '▲' : '▼',
+      rowStyle: 'display: grid; grid-template-columns: minmax(120px, 1.4fr) 72px 66px minmax(104px, 1fr) 96px 84px 50px minmax(100px, 1fr) 94px; border-bottom: 1px solid #1C2129; ' + (r.sel ? 'background: #14213A' : ''),
+      dayStyle: 'padding: 9px 8px; text-align: right; align-self: center; color: ' + (r.up ? '#3FCF8E' : '#F2555A'),
+      biasStyle: 'display: inline-flex; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; ' +
+        (r.bull ? 'background: #10291D; color: #3FCF8E' : 'background: #33161A; color: #F2555A'),
+      fitBar: 'height: 4px; width: ' + r.fit + '%; background: ' + (r.fit >= 65 ? accent : '#808A99'),
+    }));
+    return { accent, rows };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tidewatch — phone results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0D10}
+a{color:#4C8DFF}a:hover{color:#7AAAFF}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0D10; color: #E8ECF2; font-family: Inter, system-ui, sans-serif; font-size: 13px; line-height: 1.45; font-feature-settings: 'tnum' 1, 'cv11' 1; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l4-6 4 4 5-8 3 5 4-3"></path><path d="M2 20h20" stroke="#2E3743"></path></svg>
+    <span style="font-size: 16px; font-weight: 700; letter-spacing: -0.01em">Tidewatch</span>
+    <div style="flex: 1"></div>
+    <span style="display: flex; align-items: center; gap: 6px; padding: 4px 9px; border: 1px solid #3A3220; background: #1C1810; border-radius: 999px; color: #F0C26A; font-size: 12px; font-weight: 500"><span style="width: 6px; height: 6px; border-radius: 999px; background: #F0B43C"></span>Demo</span>
+    <button type="button" aria-label="Search a symbol" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; background: transparent; border: 1px solid #232A33; border-radius: 10px; color: #A3ADBB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+  </header>
+
+  <nav aria-label="Mode" style="margin: 0 16px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 3px; background: #161A20; border: 1px solid #232A33; border-radius: 10px">
+    <button type="button" aria-pressed="true" style="font: inherit; font-weight: 600; color: #E8ECF2; background: #2E3743; border: 0; border-radius: 8px; min-height: 38px">Scan</button>
+    <button type="button" aria-pressed="false" style="font: inherit; font-weight: 500; color: #A3ADBB; background: transparent; border: 0; border-radius: 8px; min-height: 38px">Watchlist</button>
+    <button type="button" aria-pressed="false" style="font: inherit; font-weight: 500; color: #A3ADBB; background: transparent; border: 0; border-radius: 8px; min-height: 38px">Explore</button>
+  </nav>
+
+  <div style="display: flex; align-items: baseline; gap: 10px; padding: 16px 16px 8px">
+    <h1 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Setups</h1>
+    <span style="color: #A3ADBB">11 of 24 · Large-cap sample</span>
+  </div>
+
+  <div style="display: flex; gap: 8px; padding: 0 16px 12px; overflow: hidden">
+    <button type="button" style="flex: none; display: flex; align-items: center; gap: 6px; font: inherit; font-size: 12px; font-weight: 600; color: #E8ECF2; background: #161A20; border: 1px solid #2E3743; border-radius: 999px; padding: 0 12px; min-height: 34px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>Filters · 3</button>
+    <span style="flex: none; display: flex; align-items: center; padding: 0 12px; min-height: 34px; box-sizing: border-box; border: 1px solid #1F4D36; background: #10291D; color: #3FCF8E; border-radius: 999px; font-size: 12px; font-weight: 600">Bullish</span>
+    <span style="flex: none; display: flex; align-items: center; padding: 0 12px; min-height: 34px; box-sizing: border-box; border: 1px solid #5A2427; background: #33161A; color: #F2555A; border-radius: 999px; font-size: 12px; font-weight: 600">Bearish</span>
+    <span style="flex: none; display: flex; align-items: center; padding: 0 12px; min-height: 34px; box-sizing: border-box; border: 1px solid #2E3743; color: #C9D0DA; border-radius: 999px; font-size: 12px">≥ $1M a day</span>
+  </div>
+
+  <div style="flex: 1; min-height: 0; overflow: hidden; border-top: 1px solid #1C2129">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+      <a href="PhoneDetail.dc.html" style="{{r.rowStyle}}">
+        <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1">
+          <div style="display: flex; align-items: baseline; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{r.sym}}</span><span style="font-weight: 500">{{r.last}}</span><span style="{{r.dayStyle}}">{{r.day}}</span></div>
+          <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="{{r.biasStyle}}">{{r.glyph}} {{r.bias}}</span><span style="color: #A3ADBB; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.stage}} · fit {{r.fit}}</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none">
+          <svg width="76" height="22" viewBox="0 0 88 24" aria-hidden="true"><polyline points="{{r.pts}}" fill="none" stroke="#5B6575" stroke-width="1.2"></polyline><polyline points="{{r.wave}}" fill="none" stroke="{{accent}}" stroke-width="1.5"></polyline></svg>
+          <span style="font-size: 12px; color: #A3ADBB">R:R <b style="color: #E8ECF2; font-weight: 600">{{r.rr}}</b></span>
+        </div>
+      </a>
+    </sc-for>
+  </div>
+
+  <div style="padding: 12px 16px 18px; background: #0E1114; border-top: 1px solid #232A33; display: flex; flex-direction: column; gap: 8px">
+    <button type="button" style="font: inherit; font-size: 15px; font-weight: 600; color: #FFFFFF; background: #2B66E0; border: 0; border-radius: 12px; min-height: 48px">Run scan</button>
+    <span style="text-align: center; font-size: 12px; color: #A3ADBB">Demo data · switch source in Settings for live prices</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#4C8DFF","options":["#4C8DFF","#2DD4BF","#A78BFA","#F0B43C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const accent = this.props.accent ?? '#4C8DFF';
+    const DATA = [
+      {"sym":"GOOGL","last":"$236.49","day":"+0.72%","up":true,"stage":"Approaching W5","bull":true,"bias":"Bullish","fit":77,"rr":"1.59","sel":true,"pts":"1,22 4.4,21.3 7.7,20.1 11.1,20.1 14.4,18.1 17.8,16.3 21.1,16.5 24.5,15.6 27.8,14.7 31.2,14.5 34.5,15.8 37.9,16.9 41.2,15.5 44.6,13.4 47.9,11.9 51.3,9.7 54.6,7.7 58,6.1 61.3,5.1 64.7,3.5 68,2 71.4,3.1 74.7,5.3 78.1,6.3 81.4,6.5 84.8,5.6 87,3.8","wave":"1,22 28.9,12.9 38.4,17.4 68,2 76.4,7.5"},
+      {"sym":"BA","last":"$296.49","day":"+0.85%","up":true,"stage":"Approaching W5","bull":true,"bias":"Bullish","fit":71,"rr":"1.34","sel":false,"pts":"1,22 4.5,20.9 8,19.7 11.5,18.9 15,18.1 18.6,16.8 22.1,16.7 25.6,15.7 29.1,14.8 32.6,14 36.1,15.3 39.6,16.4 43.1,15.3 46.6,11.7 50.1,10.3 53.7,9.4 57.2,6.9 60.7,5.1 64.2,4.4 67.7,3.3 71.2,2.6 74.7,4.2 78.2,7 81.7,4.7 85.2,4.2 87,2.8","wave":"1,22 32,13.4 42,17.8 70.6,2 78.2,7"},
+      {"sym":"AMD","last":"$24.09","day":"−1.30%","up":false,"stage":"Approaching W5","bull":false,"bias":"Bearish","fit":72,"rr":"1.42","sel":false,"pts":"1,2 4.3,4.7 7.6,5.6 10.9,6 14.2,9 17.5,8.8 20.8,10.3 24.2,9.3 27.5,8.5 30.8,7.9 34.1,7.4 37.4,6.9 40.7,9.6 44,12.5 47.3,17.1 50.6,19.6 53.9,22 57.2,20 60.5,19 63.8,18.5 67.2,17.4 70.5,16.1 73.8,17.3 77.1,18.1 80.4,19.3 83.7,19.4 87,20.3","wave":"1,2 20.2,10.8 38,5.8 53.9,22 70.5,16.1"},
+      {"sym":"NFLX","last":"$94.21","day":"+1.40%","up":true,"stage":"W5 complete","bull":true,"bias":"Bullish","fit":91,"rr":"0.67","sel":false,"pts":"1,2 4.8,5.2 8.7,7.9 12.5,9.2 16.4,9.8 20.2,8.5 24.1,7.7 27.9,6.1 31.8,9.8 35.6,13.5 39.5,16.2 43.3,17.8 47.2,17.2 51,15.2 54.9,13.9 58.7,15.2 62.5,17.5 66.4,20 70.2,21.3 74.1,20.9 77.9,19.7 81.8,18.4 85.6,17.3 87,16.9","wave":"1,2 15,10.5 27.7,5.7 41.9,18.7 57.1,13.6 72.2,22"},
+      {"sym":"AMZN","last":"$230.33","day":"−1.39%","up":false,"stage":"W5 complete","bull":false,"bias":"Bearish","fit":87,"rr":"0.85","sel":false,"pts":"1,22 4.6,19.6 8.3,17.8 11.9,16.6 15.6,15.4 19.2,15.6 22.9,16.1 26.5,15.7 30.2,17 33.8,17.3 37.4,16.9 41.1,14.2 44.7,11.6 48.4,9.4 52,8.3 55.7,5.5 59.3,8 62.9,8 66.6,7.2 70.2,6.8 73.9,3.9 77.5,2.9 81.2,3 84.8,4.6 87,6.1","wave":"1,22 17.8,14.7 36.7,18.5 55.7,5.5 61.5,9.6 80.4,2"},
+      {"sym":"XOM","last":"$61.85","day":"+1.08%","up":true,"stage":"W5 complete","bull":true,"bias":"Bullish","fit":85,"rr":"0.91","sel":false,"pts":"1,2 4.8,4.9 8.5,5.8 12.3,7.4 16.1,8.5 19.9,7.7 23.6,7 27.4,6.8 31.2,8.4 35,11.2 38.7,14.1 42.5,17.6 46.3,18.2 50.1,16.7 53.8,15.6 57.6,15 61.4,15.9 65.2,18.7 68.9,20.3 72.7,21.4 76.5,20.6 80.3,19.5 84,18.6 87,18","wave":"1,2 15.6,9 29.8,5.8 44.4,18.9 60.3,14.4 74.1,22"},
+      {"sym":"TSLA","last":"$97.83","day":"−1.15%","up":false,"stage":"Wave 2 → 3","bull":true,"bias":"Bullish","fit":45,"rr":"—","sel":false,"pts":"1,22 3.6,18.3 6.2,19.1 8.8,19.9 11.4,14.9 14,16.3 16.6,13.8 19.2,14.3 21.8,14.7 24.5,12.5 27.1,12.3 29.7,12.9 32.3,10.5 34.9,9.7 37.5,9.8 40.1,7.6 42.7,8 45.3,10.3 47.9,8.5 50.5,6.4 53.1,8.3 55.7,5.2 58.3,4.4 60.9,4.5 63.5,3 66.2,3 68.8,5.1 71.4,5.4 74,6.2 76.6,9 79.2,8.3 81.8,7.5 84.4,9.5 87,11.2","wave":""}
+    ];
+    const rows = DATA.map((r) => ({
+      ...r,
+      glyph: r.bull ? '▲' : '▼',
+      rowStyle: 'display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 64px; box-sizing: border-box; text-decoration: none; color: #E8ECF2; border-bottom: 1px solid #1C2129; ' + (r.sel ? 'background: #14213A' : ''),
+      dayStyle: 'font-size: 12px; color: ' + (r.up ? '#3FCF8E' : '#F2555A'),
+      biasStyle: 'flex: none; display: inline-flex; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; ' + (r.bull ? 'background: #10291D; color: #3FCF8E' : 'background: #33161A; color: #F2555A'),
+    }));
+    return { accent, rows };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Line endings, declared rather than left to each clone's core.autocrlf. Without this, whether a
+# file lands LF or CRLF depends on the machine that cloned it, which is how a diff comes to show
+# every line of a file nobody touched.
+* text=auto
+
+*.cs      text diff=csharp
+*.csproj  text
+*.sln     text
+*.ps1     text
+*.md      text
+*.json    text
+*.html    text diff=html
+*.css     text
+*.js      text
+
+*.png     binary
+*.ico     binary
+*.zip     binary
+
+# Git hooks have no extension, so `* text=auto` above hands them CRLF on a Windows checkout and
+# the shebang becomes "bad interpreter". Git Bash tolerates it; nothing else does. Pin them.
+.githooks/* text eol=lf
+
+# ---------------------------------------------------------------- generated, not written --------
+# GitHub computes its language bar from BYTES, so a single large generated file can make a repo
+# report itself as something it isn't. Fixture data is emitted by the test harness, not authored.
+TW/smoke/fuzz_fixtures.json  linguist-generated=true
+
+# Extracted views of the HTML app, kept only as a porting aid and regenerable at any time. Already
+# git-ignored; listed here so that if one is ever committed deliberately it still reads as derived.
+_extracted.js         linguist-generated=true
+_extracted_body.html  linguist-generated=true

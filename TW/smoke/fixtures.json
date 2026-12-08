@@ -1,0 +1,2610 @@
+[
+ {
+  "sym": "AAPL",
+  "seriesLen": 307,
+  "priceFirst": 186.16425048559904,
+  "priceLast": 79.31523177771489,
+  "priceMid": 71.46194868497476,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 186.16425048559904,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 50,
+    "price": 136.99907614879479,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 98,
+    "price": 159.20284171583734,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 150,
+    "price": 65.31777809019852,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 203,
+    "price": 97.828968930701,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 260,
+    "price": 50.92061001849578,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 306,
+    "price": 79.31523177771489,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "complete",
+  "signal": "BUY",
+  "strength": "moderate",
+  "evidenceSetup": "complete long",
+  "confidence": 0.8583978395329628,
+  "wavePosition": "End of impulse wave 5 (down)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "AMGN",
+  "seriesLen": 334,
+  "priceFirst": 55.16391448676586,
+  "priceLast": 68.62774248642368,
+  "priceMid": 82.8058820841288,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 55.16391448676586,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 52,
+    "price": 68.54883816054178,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 68,
+    "price": 62.10613203315274,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 120,
+    "price": 81.65636944036302,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 133,
+    "price": 73.9344323921634,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 188,
+    "price": 88.29099074434446,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 247,
+    "price": 73.36950695862413,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 281,
+    "price": 82.1984921632861,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 333,
+    "price": 68.62774248642368,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave advance (stale)",
+  "tentative": false,
+  "subwaveGroups": 12,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "AMZN",
+  "seriesLen": 237,
+  "priceFirst": 140.21249413490295,
+  "priceLast": 230.32799287177647,
+  "priceMid": 185.03688873908885,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 140.21249413490295,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 46,
+    "price": 181.3717247585252,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 98,
+    "price": 159.94537670857403,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 150,
+    "price": 233.5370517135077,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 166,
+    "price": 210.67869726172643,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 218,
+    "price": 253.42561805716477,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 236,
+    "price": 230.32799287177647,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "complete",
+  "signal": "SELL",
+  "strength": "moderate",
+  "evidenceSetup": "complete short",
+  "confidence": 0.8682360417486306,
+  "wavePosition": "End of impulse wave 5 (up)",
+  "tentative": false,
+  "subwaveGroups": 16,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "AXP",
+  "seriesLen": 103,
+  "priceFirst": 163.6714070662856,
+  "priceLast": 142.93285230488414,
+  "priceMid": 129.5232449877736,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 163.6714070662856,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 55,
+    "price": 125.49301182775778,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 102,
+    "price": 142.93285230488414,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "SELL",
+  "strength": "strong",
+  "evidenceSetup": "wave2 short",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead (down) · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "BA",
+  "seriesLen": 148,
+  "priceFirst": 178.86683214455843,
+  "priceLast": 296.4942011338507,
+  "priceMid": 226.46254228717365,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 178.86683214455843,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 53,
+    "price": 231.35293856663486,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 70,
+    "price": 204.92633401545598,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 119,
+    "price": 301.56404603661355,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 132,
+    "price": 270.9363824312054,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 147,
+    "price": 296.4942011338507,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "approaching",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "approaching long",
+  "confidence": 0.7075182420785052,
+  "wavePosition": "Waves 1–4 in place — wave 5 up likely ahead",
+  "tentative": false,
+  "subwaveGroups": 8,
+  "w5target": 330.65848846028075,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 extended (≥ wave 1)",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   },
+   {
+    "name": "Price turning into wave 5",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "CAT",
+  "seriesLen": 155,
+  "priceFirst": 89.75161612033844,
+  "priceLast": 135.62180450587752,
+  "priceMid": 109.6505459840293,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 89.75161612033844,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 50,
+    "price": 110.80050147959152,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 66,
+    "price": 99.37699687631707,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 121,
+    "price": 134.16036060658573,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 140,
+    "price": 123.7842571027817,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 154,
+    "price": 135.62180450587752,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "approaching",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "approaching long",
+  "confidence": 0.7044190920627802,
+  "wavePosition": "Waves 1–4 in place — wave 5 up likely ahead",
+  "tentative": false,
+  "subwaveGroups": 8,
+  "w5target": 145.28037588808772,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 extended (≥ wave 1)",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   },
+   {
+    "name": "Price turning into wave 5",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "CRM",
+  "seriesLen": 302,
+  "priceFirst": 48.110858239233494,
+  "priceLast": 58.877205216399034,
+  "priceMid": 68.17763367043153,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 48.110858239233494,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 51,
+    "price": 59.30885434704008,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 67,
+    "price": 53.89413013347242,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 121,
+    "price": 70.71303577219992,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 136,
+    "price": 65.62670165500799,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 185,
+    "price": 77.09287815538744,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 237,
+    "price": 65.69107338863877,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 250,
+    "price": 72.01600240433518,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 301,
+    "price": 58.877205216399034,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave advance (stale)",
+  "tentative": false,
+  "subwaveGroups": 12,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "CSCO",
+  "seriesLen": 394,
+  "priceFirst": 153.42998195439577,
+  "priceLast": 95.26311143524093,
+  "priceMid": 75.72008126991759,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 153.42998195439577,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 58,
+    "price": 107.76823876176663,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 110,
+    "price": 131.44019461930782,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 157,
+    "price": 43.20343186632938,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 201,
+    "price": 78.53139094095332,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 249,
+    "price": 32.59851774006733,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 299,
+    "price": 79.2071802811014,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 348,
+    "price": 54.576236035173025,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 393,
+    "price": 95.26311143524093,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave decline (stale)",
+  "tentative": false,
+  "subwaveGroups": 19,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "CVX",
+  "seriesLen": 184,
+  "priceFirst": 157.76030898094177,
+  "priceLast": 244.2389720141689,
+  "priceMid": 198.7279154321492,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 157.76030898094177,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 46,
+    "price": 201.31143581195312,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 83,
+    "price": 177.12365381534244,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 134,
+    "price": 241.10061456344937,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 149,
+    "price": 215.98026180813468,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 183,
+    "price": 244.2389720141689,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "approaching",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "approaching long",
+  "confidence": 0.7350944541656349,
+  "wavePosition": "Waves 1–4 in place — wave 5 up likely ahead",
+  "tentative": false,
+  "subwaveGroups": 11,
+  "w5target": 259.53138863914603,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 extended (≥ wave 1)",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   },
+   {
+    "name": "Price turning into wave 5",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "DIS",
+  "seriesLen": 304,
+  "priceFirst": 83.71091637760401,
+  "priceLast": 39.35432022928939,
+  "priceMid": 39.10073420365687,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 83.71091637760401,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 54,
+    "price": 62.795813180507416,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 108,
+    "price": 72.23170022267554,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 154,
+    "price": 37.240913934443334,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 203,
+    "price": 48.21695654080974,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 255,
+    "price": 27.32788903982693,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 303,
+    "price": 39.35432022928939,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "complete",
+  "signal": "BUY",
+  "strength": "moderate",
+  "evidenceSetup": "complete long",
+  "confidence": 0.8814113412925124,
+  "wavePosition": "End of impulse wave 5 (down)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "GS",
+  "seriesLen": 103,
+  "priceFirst": 189.76400416344404,
+  "priceLast": 160.62158485985017,
+  "priceMid": 142.61446773777394,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 189.76400416344404,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 49,
+    "price": 137.1040135556271,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 102,
+    "price": 160.62158485985017,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "SELL",
+  "strength": "strong",
+  "evidenceSetup": "wave2 short",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead (down) · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "HD",
+  "seriesLen": 416,
+  "priceFirst": 145.71500193327665,
+  "priceLast": 125.53313946733074,
+  "priceMid": 87.23711713616703,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 145.71500193327665,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 50,
+    "price": 109.112398517802,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 103,
+    "price": 128.43083849031188,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 155,
+    "price": 67.69326596777336,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 207,
+    "price": 91.2475560709442,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 257,
+    "price": 53.27365186238262,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 311,
+    "price": 99.4689518166779,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 363,
+    "price": 76.23904441676923,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 415,
+    "price": 125.53313946733074,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave decline (stale)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "HON",
+  "seriesLen": 149,
+  "priceFirst": 120.27898609638214,
+  "priceLast": 183.11058561857965,
+  "priceMid": 143.30715290714016,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 120.27898609638214,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 52,
+    "price": 151.3282843052798,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 67,
+    "price": 135.84946163394693,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 117,
+    "price": 187.98443568789565,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 131,
+    "price": 166.84337788458154,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 148,
+    "price": 183.11058561857965,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "approaching",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "approaching long",
+  "confidence": 0.7700063310582353,
+  "wavePosition": "Waves 1–4 in place — wave 5 up likely ahead",
+  "tentative": false,
+  "subwaveGroups": 8,
+  "w5target": 199.06279184992184,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 extended (≥ wave 1)",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   },
+   {
+    "name": "Price turning into wave 5",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "IBM",
+  "seriesLen": 140,
+  "priceFirst": 40.17396807670593,
+  "priceLast": 59.90636653297831,
+  "priceMid": 48.47452901961975,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 40.17396807670593,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 48,
+    "price": 49.25242198008847,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 64,
+    "price": 45.248666205817834,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 113,
+    "price": 61.55384132241364,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 126,
+    "price": 55.78788768299592,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 139,
+    "price": 59.90636653297831,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "approaching",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "approaching long",
+  "confidence": 0.7113339977185538,
+  "wavePosition": "Waves 1–4 in place — wave 5 up likely ahead",
+  "tentative": false,
+  "subwaveGroups": 8,
+  "w5target": 65.86448590505213,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 extended (≥ wave 1)",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   },
+   {
+    "name": "Price turning into wave 5",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "JNJ",
+  "seriesLen": 208,
+  "priceFirst": 131.3112921267748,
+  "priceLast": 188.80931095111916,
+  "priceMid": 188.23216073737214,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 131.3112921267748,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 51,
+    "price": 162.46961135147183,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 63,
+    "price": 147.7842568520332,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 111,
+    "price": 194.21567649685198,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 129,
+    "price": 175.75952090533175,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 187,
+    "price": 206.03891584501332,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 207,
+    "price": 188.80931095111916,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "complete",
+  "signal": "SELL",
+  "strength": "moderate",
+  "evidenceSetup": "complete short",
+  "confidence": 0.9048697017294527,
+  "wavePosition": "End of impulse wave 5 (up)",
+  "tentative": false,
+  "subwaveGroups": 12,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "JPM",
+  "seriesLen": 69,
+  "priceFirst": 85.66127605736256,
+  "priceLast": 96.23444068381927,
+  "priceMid": 101.29499833745041,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 85.66127605736256,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 54,
+    "price": 109.10906319726132,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 68,
+    "price": 96.23444068381927,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "wave2 long",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "KO",
+  "seriesLen": 58,
+  "priceFirst": 100.12675285339355,
+  "priceLast": 95.79976263586971,
+  "priceMid": 98.49261958194322,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 100.12675285339355,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 14,
+    "price": 107.47301131899363,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 29,
+    "price": 98.49261958194322,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 44,
+    "price": 104.44834108544237,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 57,
+    "price": 95.79976263586971,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "No high-confidence count",
+  "tentative": false,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "MCD",
+  "seriesLen": 302,
+  "priceFirst": 149.37677014619112,
+  "priceLast": 66.44559514174145,
+  "priceMid": 70.54194049393178,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 149.37677014619112,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 50,
+    "price": 109.61047427978089,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 96,
+    "price": 129.4440540305515,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 147,
+    "price": 67.63894808829774,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 196,
+    "price": 86.5603083846762,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 250,
+    "price": 45.22670986331917,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 301,
+    "price": 66.44559514174145,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "complete",
+  "signal": "BUY",
+  "strength": "moderate",
+  "evidenceSetup": "complete long",
+  "confidence": 0.8884211492020544,
+  "wavePosition": "End of impulse wave 5 (down)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "MMM",
+  "seriesLen": 89,
+  "priceFirst": 108.57293345034122,
+  "priceLast": 123.57585405347166,
+  "priceMid": 134.10796802853116,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 108.57293345034122,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 48,
+    "price": 140.5231391683567,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 88,
+    "price": 123.57585405347166,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "wave2 long",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "MRK",
+  "seriesLen": 104,
+  "priceFirst": 134.2763053253293,
+  "priceLast": 117.62963498792351,
+  "priceMid": 100.84237559583799,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 134.2763053253293,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 49,
+    "price": 98.55301175559289,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 103,
+    "price": 117.62963498792351,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "SELL",
+  "strength": "strong",
+  "evidenceSetup": "wave2 short",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead (down) · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "MSFT",
+  "seriesLen": 287,
+  "priceFirst": 191.50090225040913,
+  "priceLast": 96.59631071828004,
+  "priceMid": 91.41600849459232,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 191.50090225040913,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 46,
+    "price": 146.2398930384008,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 91,
+    "price": 167.27654500218847,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 137,
+    "price": 85.96376954211853,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 183,
+    "price": 115.39551476349311,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 234,
+    "price": 65.38957577715175,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 286,
+    "price": 96.59631071828004,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "complete",
+  "signal": "BUY",
+  "strength": "moderate",
+  "evidenceSetup": "complete long",
+  "confidence": 0.8756240772192294,
+  "wavePosition": "End of impulse wave 5 (down)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "NKE",
+  "seriesLen": 108,
+  "priceFirst": 118.02805416285992,
+  "priceLast": 102.57770978173161,
+  "priceMid": 88.8498529671294,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 118.02805416285992,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 58,
+    "price": 84.99852886540715,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 107,
+    "price": 102.57770978173161,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "SELL",
+  "strength": "strong",
+  "evidenceSetup": "wave2 short",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead (down) · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "NVDA",
+  "seriesLen": 399,
+  "priceFirst": 139.7370072454214,
+  "priceLast": 126.92679779623396,
+  "priceMid": 78.64573552331254,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 139.7370072454214,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 44,
+    "price": 101.69352966866782,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 96,
+    "price": 122.94123538631857,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 142,
+    "price": 61.83221248755076,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 193,
+    "price": 86.29847799535673,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 250,
+    "price": 43.77772955681856,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 296,
+    "price": 97.09555370174708,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 347,
+    "price": 69.67098899257441,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 398,
+    "price": 126.92679779623396,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave decline (stale)",
+  "tentative": false,
+  "subwaveGroups": 19,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "PG",
+  "seriesLen": 254,
+  "priceFirst": 70.44822327792645,
+  "priceLast": 25.398217413222635,
+  "priceMid": 35.30516744684427,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 70.44822327792645,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 50,
+    "price": 49.43198458274555,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 101,
+    "price": 59.09156127097955,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 153,
+    "price": 23.19961491538217,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 208,
+    "price": 35.93964849340289,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 253,
+    "price": 25.398217413222635,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "approaching",
+  "signal": "SELL",
+  "strength": "low",
+  "evidenceSetup": "approaching short",
+  "confidence": 0.7392618726293375,
+  "wavePosition": "Waves 1–4 in place — wave 5 down likely ahead",
+  "tentative": false,
+  "subwaveGroups": 16,
+  "w5target": 13.758425645643715,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 extended (≥ wave 1)",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   },
+   {
+    "name": "Price turning into wave 5",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "SHW",
+  "seriesLen": 410,
+  "priceFirst": 133.53718232363462,
+  "priceLast": 105.23240960747653,
+  "priceMid": 69.96878983558467,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 133.53718232363462,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 55,
+    "price": 94.12404304748873,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 109,
+    "price": 111.11358172622292,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 154,
+    "price": 52.02309139899109,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 207,
+    "price": 71.65639353393405,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 260,
+    "price": 28.8071472734864,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 309,
+    "price": 77.83338291414861,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 355,
+    "price": 54.33628078359739,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 409,
+    "price": 105.23240960747653,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave decline (stale)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "TRV",
+  "seriesLen": 301,
+  "priceFirst": 110.57579699903727,
+  "priceLast": 141.29894879583483,
+  "priceMid": 165.83097702803204,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 110.57579699903727,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 53,
+    "price": 136.60948847850793,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 70,
+    "price": 123.4386694111666,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 121,
+    "price": 171.40024586214162,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 136,
+    "price": 156.19660691393352,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 186,
+    "price": 184.54147630356132,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 235,
+    "price": 154.0715944491826,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 251,
+    "price": 172.22189948416064,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 300,
+    "price": 141.29894879583483,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave advance (stale)",
+  "tentative": false,
+  "subwaveGroups": 12,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "UNH",
+  "seriesLen": 403,
+  "priceFirst": 161.70880381017923,
+  "priceLast": 121.94231591199681,
+  "priceMid": 78.05234130414644,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 161.70880381017923,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 49,
+    "price": 115.68974774984362,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 93,
+    "price": 136.66870529082922,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 143,
+    "price": 55.59095989201323,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 196,
+    "price": 84.18037650250318,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 248,
+    "price": 38.195309301894106,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 301,
+    "price": 94.11363920246768,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 351,
+    "price": 62.2703131411497,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 402,
+    "price": 121.94231591199681,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave decline (stale)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "V",
+  "seriesLen": 350,
+  "priceFirst": 73.70749898254871,
+  "priceLast": 89.76263515779503,
+  "priceMid": 113.8057385152367,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 73.70749898254871,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 50,
+    "price": 94.7355161650622,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 91,
+    "price": 82.97687281467213,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 141,
+    "price": 119.63608287676018,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 156,
+    "price": 106.0071806744413,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 208,
+    "price": 131.2683277122422,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 251,
+    "price": 101.59459490389781,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 299,
+    "price": 118.56076809252306,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 349,
+    "price": 89.76263515779503,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave advance (stale)",
+  "tentative": false,
+  "subwaveGroups": 15,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "VZ",
+  "seriesLen": 426,
+  "priceFirst": 77.37628057599068,
+  "priceLast": 57.85090738424407,
+  "priceMid": 41.40059650837518,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 77.37628057599068,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 55,
+    "price": 57.37768707288606,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 112,
+    "price": 67.75769718440006,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 162,
+    "price": 29.74860388145664,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 213,
+    "price": 41.40059650837518,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 262,
+    "price": 22.18171172661065,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 314,
+    "price": 44.32414224371213,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 373,
+    "price": 33.23285235990855,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 425,
+    "price": 57.85090738424407,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave decline (stale)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "WMT",
+  "seriesLen": 67,
+  "priceFirst": 137.00833410024643,
+  "priceLast": 131.71587384739578,
+  "priceMid": 135.26336152103536,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 137.00833410024643,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 15,
+    "price": 147.3785771116832,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 34,
+    "price": 134.09033731731705,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 51,
+    "price": 143.85679562585096,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 66,
+    "price": 131.71587384739578,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "No high-confidence count",
+  "tentative": false,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "GOOGL",
+  "seriesLen": 155,
+  "priceFirst": 163.41235131025314,
+  "priceLast": 236.49152072365825,
+  "priceMid": 198.96601200685552,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 163.41235131025314,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 50,
+    "price": 200.11588038393276,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 67,
+    "price": 181.76061561581878,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 120,
+    "price": 243.68452869166202,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 135,
+    "price": 221.70386083923174,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 154,
+    "price": 236.49152072365825,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "approaching",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "approaching long",
+  "confidence": 0.7666480212808797,
+  "wavePosition": "Waves 1–4 in place — wave 5 up likely ahead",
+  "tentative": false,
+  "subwaveGroups": 8,
+  "w5target": 259.9728391201029,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 extended (≥ wave 1)",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   },
+   {
+    "name": "Price turning into wave 5",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "META",
+  "seriesLen": 73,
+  "priceFirst": 62.650898173451424,
+  "priceLast": 69.52329434809255,
+  "priceMid": 74.27186512983299,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 62.650898173451424,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 55,
+    "price": 77.46849525102223,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 72,
+    "price": 69.52329434809255,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "wave2 long",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "TSLA",
+  "seriesLen": 67,
+  "priceFirst": 85.87711624801159,
+  "priceLast": 97.82578464311017,
+  "priceMid": 100.01568688445174,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 85.87711624801159,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 49,
+    "price": 108.04354915119148,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 66,
+    "price": 97.82578464311017,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "wave2 long",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "PLTR",
+  "seriesLen": 412,
+  "priceFirst": 100.09321436285973,
+  "priceLast": 71.1459089936243,
+  "priceMid": 43.52356949868759,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 100.09321436285973,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 51,
+    "price": 70.51129885330806,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 109,
+    "price": 84.10612307906213,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 160,
+    "price": 26.928127969061165,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 213,
+    "price": 44.94962657758111,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 265,
+    "price": 10.230295480934162,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 314,
+    "price": 48.59977818026382,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 361,
+    "price": 30.114717209746253,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 411,
+    "price": 71.1459089936243,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave decline (stale)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "GME",
+  "seriesLen": 70,
+  "priceFirst": 181.49182047694921,
+  "priceLast": 207.33394141314113,
+  "priceMid": 219.3249362047531,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 181.49182047694921,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 55,
+    "price": 233.97677975093848,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 69,
+    "price": 207.33394141314113,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "wave2 long",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "COIN",
+  "seriesLen": 65,
+  "priceFirst": 119.84984334558249,
+  "priceLast": 134.97331322304905,
+  "priceMid": 143.05919181796796,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 119.84984334558249,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 51,
+    "price": 150.95504246686048,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 64,
+    "price": 134.97331322304905,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "wave2 long",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "SHOP",
+  "seriesLen": 72,
+  "priceFirst": 54.12228316068649,
+  "priceLast": 60.49279114110688,
+  "priceMid": 65.08270041532006,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 54.12228316068649,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 52,
+    "price": 68.2359787274372,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 71,
+    "price": 60.49279114110688,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "BUY",
+  "strength": "low",
+  "evidenceSetup": "wave2 long",
+  "confidence": 0.45,
+  "wavePosition": "Completing wave 2 — wave 3 ahead · unconfirmed",
+  "tentative": true,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "BRK.B",
+  "seriesLen": 64,
+  "priceFirst": 132.7198016270995,
+  "priceLast": 127.50168068461396,
+  "priceMid": 131.8055314100733,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 132.7198016270995,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 16,
+    "price": 141.34966471547762,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 30,
+    "price": 130.2589464207037,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 46,
+    "price": 138.21545040971705,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 63,
+    "price": 127.50168068461396,
+    "type": "L",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "No high-confidence count",
+  "tentative": false,
+  "subwaveGroups": 0,
+  "w5target": null,
+  "rules": []
+ },
+ {
+  "sym": "XOM",
+  "seriesLen": 320,
+  "priceFirst": 183.0627703666687,
+  "priceLast": 61.851743488140194,
+  "priceMid": 57.08331794732232,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 183.0627703666687,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 54,
+    "price": 130.3938204027015,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 107,
+    "price": 154.09237644600196,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 161,
+    "price": 55.053068061379534,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 220,
+    "price": 89.06507543897494,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 271,
+    "price": 31.839822286270916,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 319,
+    "price": 61.851743488140194,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "complete",
+  "signal": "BUY",
+  "strength": "moderate",
+  "evidenceSetup": "complete long",
+  "confidence": 0.8510480503843189,
+  "wavePosition": "End of impulse wave 5 (down)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ },
+ {
+  "sym": "UBER",
+  "seriesLen": 416,
+  "priceFirst": 70.92717289924622,
+  "priceLast": 54.58429014413613,
+  "priceMid": 39.56221477283919,
+  "pivots": [
+   {
+    "i": 0,
+    "price": 70.92717289924622,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 47,
+    "price": 54.34054172137146,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 99,
+    "price": 63.495619541396785,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 150,
+    "price": 31.54142770509456,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 205,
+    "price": 41.64104182592461,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 255,
+    "price": 25.390642430898023,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 309,
+    "price": 44.1535887959963,
+    "type": "H",
+    "prov": false
+   },
+   {
+    "i": 363,
+    "price": 33.250063914000144,
+    "type": "L",
+    "prov": false
+   },
+   {
+    "i": 415,
+    "price": 54.58429014413613,
+    "type": "H",
+    "prov": true
+   }
+  ],
+  "stage": "other",
+  "signal": "HOLD",
+  "strength": "low",
+  "evidenceSetup": null,
+  "confidence": 0.3,
+  "wavePosition": "Past 5-wave decline (stale)",
+  "tentative": false,
+  "subwaveGroups": 20,
+  "w5target": null,
+  "rules": [
+   {
+    "name": "Wave 2 holds above wave 1 origin",
+    "pass": true
+   },
+   {
+    "name": "Wave 3 is not the shortest impulse",
+    "pass": true
+   },
+   {
+    "name": "Wave 4 stays clear of wave 1 territory",
+    "pass": true
+   }
+  ]
+ }
+]

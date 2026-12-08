@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Tidewatch</AssemblyName>
+    <RootNamespace>Tidewatch</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Version>1.22.4</Version>
+    <!-- File properties (since v1.22.1, the open-source release). SignPath's free signing checks that the
+         product name is the project's name and stays the same in every build; the title is what
+         Windows shows as the file description. The publisher is Varangian Forge (since v1.22.2): no
+         personal name appears in the exe or the repository. Once signed, Windows names the signer,
+         SignPath Foundation, in its prompts; Company is what the file's own properties show. -->
+    <Product>TideWatch</Product>
+    <AssemblyTitle>TideWatch — Elliott Wave Scanner</AssemblyTitle>
+    <Company>Varangian Forge</Company>
+    <Copyright>Copyright (c) 2026 Varangian Forge. MIT License.</Copyright>
+
+    <!-- Ship as a self-contained win-x64 single file, so the machine Tidewatch runs on needs no
+         .NET install at all. These live HERE rather than only on the publish command line in
+         CLAUDE.md, because a publish typed from memory without the self-contained switch still succeeds
+         and still produces an exe; it just produces one that will not start on the machine this
+         app exists for. A silent regression that looks like a successful build is the worst
+         failure available to a project that ships this way.
+
+         IncludeNativeLibrariesForSelfExtract is what makes "single file" mean it. Without it the
+         net8.0 publish left six native DLLs loose beside the exe (D3DCompiler_47_cor3,
+         PresentationNative_cor3, wpfgfx_cor3, PenImc_cor3, vcruntime140_cor3), 8.2 MB of them,
+         and anyone who copied only the exe got an app that would not open a window.
+
+         Compression and ReadyToRun are BOTH OFF, and both were measured on this machine at the
+         net10.0 move rather than assumed from a sibling app's numbers. See the CHANGELOG entry for
+         v1.13.0. Re-measure at the next TFM bump; the ground has moved once already. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>false</EnableCompressionInSingleFile>
+    <PublishReadyToRun>false</PublishReadyToRun>
+  </PropertyGroup>
+
+</Project>

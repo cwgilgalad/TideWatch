@@ -1,0 +1,80 @@
+# TideWatch checks — the verification standard in CLAUDE.md, run by a machine.
+#
+# It runs when work is DECLARED finished: a push to main (which only a --no-ff merge of a verified
+# session branch produces) or a pull request. Never on a timer, and never on a session branch as it
+# is being written: that is the autosync lesson (CLAUDE.md, 2026-08-10), where a red X arrived for
+# work nobody had claimed was done.
+name: TideWatch checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  engines:
+    name: Engines agree, fixtures current, real tape clean, calibration current
+    runs-on: ubuntu-latest
+    env:
+      # The Python tools launch headless Edge on the laptop; Chromium here. Same V8, same numbers.
+      TIDEWATCH_BROWSER: chromium
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright and Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+
+      # If the JS engine changed and nobody re-captured, this is where it shows: the captures are
+      # deterministic, so a fresh run must reproduce the committed files byte for byte.
+      - name: Fixtures are what the JS engine says today
+        run: |
+          python TW/smoke/make_fixtures.py
+          python TW/smoke/make_fuzz_fixtures.py
+          python TW/smoke/make_practitioner_fixtures.py
+          python TW/smoke/make_tape_fixtures.py
+          git diff --exit-code -- TW/smoke/fixtures.json TW/smoke/fuzz_fixtures.json TW/smoke/practitioner_fixtures.json TW/smoke/tape_fixtures.json
+
+      - name: C# suites — parity, invariants, practitioner, planted, price format, data checks
+        run: dotnet run --project TW/smoke -c Release
+
+      # The pinned tape (TW/smoke/.yahoo_cache) is Yahoo's data. It is tracked in the private archive
+      # but never in the public repository, because its terms do not allow redistribution. Where it is
+      # present these two checks run; where it is absent they say so and skip.
+      - name: Real-tape soak on the pinned tape (offline)
+        run: |
+          if [ -d TW/smoke/.yahoo_cache ]; then python TW/smoke/yahoo_soak.py --cache-only
+          else echo "::notice title=Real-tape soak skipped::TW/smoke/.yahoo_cache is not in this repository"; fi
+
+      # Strength is measured, never tuned (since v1.20.0). Any engine change makes the counts stale.
+      - name: Calibration table is current
+        run: |
+          if [ -d TW/smoke/.yahoo_cache ]; then python TW/smoke/engine_study.py --check
+          else echo "::notice title=Calibration check skipped::it re-measures on the pinned tape, which is not in this repository"; fi
+
+  windows:
+    name: Windows app builds clean
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Build only. LAUNCHING the published exe and reading errors.log stays a laptop step: the
+      # faults it exists to catch (SplitContainer geometry, ShortcutKeys) throw only on a real
+      # desktop render, which a hosted runner does not give.
+      - name: Build, warnings as errors
+        run: dotnet build TW/source -c Release -warnaserror

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>TidewatchSmoke</AssemblyName>
+    <RootNamespace>Tidewatch.Smoke</RootNamespace>
+    <!-- Test rig only: run on whatever .NET runtime the machine has. It was load-bearing when
+         this targeted net8.0 and the laptop had only the 9 runtime; since the net10.0 move
+         (2026-09-02) the exact runtime is installed and this is belt-and-braces. It stays because
+         it costs nothing and the failure it prevents — a rig that will not run on a machine one
+         runtime ahead — is the kind nobody diagnoses quickly. -->
+    <RollForward>LatestMajor</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Test the engine source directly, headless — no WinForms dependency. -->
+    <Compile Include="..\source\Core.cs" Link="Core.cs" />
+    <!-- The provider parsers too (since v1.22.0): Massive, the penny universe and the quote replies are
+         pinned to the JS by tape_fixtures.json. Providers.cs needs no WinForms. -->
+    <Compile Include="..\source\Providers.cs" Link="Providers.cs" />
+    <Compile Include="..\source\AppInfo.cs" Link="AppInfo.cs" />   <!-- Providers reads the version for its User-Agent -->
+  </ItemGroup>
+
+</Project>

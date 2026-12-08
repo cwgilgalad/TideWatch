@@ -1,0 +1,25 @@
+# .NET build output
+TW/**/bin/
+TW/**/obj/
+TW/publish/
+
+# Python bytecode
+__pycache__/
+
+# porting scratch (extracted views of the HTML, regenerable)
+_extracted.js
+_extracted_body.html
+
+# --- local-only: this laptop's own setup, not the project ---
+# Standing rule from 2026-07-29: files that describe THIS MACHINE rather than the software are
+# not published. `autosync.ps1` and `register_autosync_task.ps1` used to be listed here; they
+# were deleted outright on 2026-08-10 along with the scheduled task that ran them, so there is
+# nothing left to ignore. What replaced them, `.githooks/post-merge`, is tracked on purpose --
+# it is part of how the project is worked, not part of this laptop.
+.claude/
+
+# --- the pinned real-price tape (Yahoo's data) ---
+# Tracked in the private archive and deliberately absent from the public repository: the source's
+# terms do not allow it to be redistributed. A local copy, for the soak, the engine study and the
+# tape suite's planted splits, lives here untracked.
+TW/smoke/.yahoo_cache/

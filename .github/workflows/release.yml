@@ -1,0 +1,118 @@
+# Release build for the Windows app: the one place a released Tidewatch.exe comes from.
+#
+# SignPath Foundation's free signing for open-source projects signs only binaries it can trace to an
+# automated build of this public repository. So a release carries the exe built HERE, never one built
+# on a laptop. A tag push builds it, runs the suites, checks the exe's version against the tag, and
+# attaches it, with the HTML app and the third-party notices, to the release for that tag. If that
+# release does not exist yet, it is created as a DRAFT: a person writes the notes and publishes it.
+#
+# Signing is off until the repository has the variable SIGNPATH_ORGANIZATION_ID and the secret
+# SIGNPATH_API_TOKEN (Settings > Secrets and variables > Actions). Until then the exe is attached
+# unsigned, which is what the README's "Code signing policy" says. SignPath asks a person to approve
+# every signing request; this job waits up to an hour for that.
+name: Release (Windows)
+
+on:
+  push:
+    tags: ['tidewatch-win-v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'An existing tag to build and attach to, e.g. tidewatch-win-v1.22.3'
+        required: true
+
+permissions:
+  contents: write   # create the draft release and upload its files
+  actions: read     # SignPath fetches the uploaded artifact
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    name: Build, test, sign and attach Tidewatch.exe
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build, warnings as errors
+        run: dotnet build TW/source -c Release -warnaserror
+
+      # Parity, invariants, practitioner, planted, price format and data checks. The real-tape part of
+      # the data-check suite skips here: the pinned tape is not in the public repository.
+      - name: Test suites
+        run: dotnet run --project TW/smoke -c Release
+
+      # The publish switches (self-contained, win-x64, single file) live in Tidewatch.csproj.
+      - name: Publish the self-contained single-file exe
+        run: dotnet publish TW/source -c Release -o TW/publish
+
+      - name: The exe's version matches the tag
+        shell: pwsh
+        run: |
+          $want = $env:TAG -replace '^tidewatch-win-v', ''
+          $got = (Get-Item TW/publish/Tidewatch.exe).VersionInfo.ProductVersion
+          Write-Host "tag $want, exe $got"
+          if (-not $got.StartsWith($want)) { throw "Tidewatch.exe says $got but the tag says $want. Bump <Version> in TW/source/Tidewatch.csproj." }
+
+      # actions/upload-artifact zips the file; SignPath's artifact configuration for this project
+      # therefore has a <zip-file> root (see docs/LAPTOP-HANDOFF.md, the signing section).
+      - name: Upload the unsigned exe
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tidewatch-unsigned
+          path: TW/publish/Tidewatch.exe
+          if-no-files-found: error
+
+      - name: Sign through SignPath
+        if: ${{ vars.SIGNPATH_ORGANIZATION_ID != '' }}
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'tidewatch' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.upload.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+
+      - name: Pick the exe to attach
+        id: pick
+        shell: pwsh
+        run: |
+          if (Test-Path signed/Tidewatch.exe) {
+            $sig = Get-AuthenticodeSignature signed/Tidewatch.exe
+            Write-Host "signature: $($sig.Status) $($sig.SignerCertificate.Subject)"
+            if ($sig.Status -eq 'NotSigned') { throw 'SignPath returned an exe with no signature' }
+            "exe=signed/Tidewatch.exe" >> $env:GITHUB_OUTPUT
+            "signed=yes" >> $env:GITHUB_OUTPUT
+          } else {
+            Write-Host 'SignPath is not configured for this repository: attaching the unsigned exe'
+            "exe=TW/publish/Tidewatch.exe" >> $env:GITHUB_OUTPUT
+            "signed=no" >> $env:GITHUB_OUTPUT
+          }
+
+      - name: Attach to the release (created as a draft if it does not exist)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view $env:TAG *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG --draft --verify-tag --title $env:TAG `
+              --notes "Built by GitHub Actions from $env:GITHUB_SHA. Signed: ${{ steps.pick.outputs.signed }}. Write the release notes, then publish."
+            if ($LASTEXITCODE -ne 0) { throw 'could not create the draft release' }
+          }
+          gh release upload $env:TAG '${{ steps.pick.outputs.exe }}' tidewatch-elliott-scanner.html THIRD-PARTY-NOTICES.md LICENSE --clobber
+          if ($LASTEXITCODE -ne 0) { throw 'could not upload the release files' }
