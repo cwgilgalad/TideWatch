@@ -15,7 +15,7 @@
   Each difference is printed with the command that would resolve it. Nothing is run for you,
   because a mirror is only safe when every push is a fast-forward you agreed to. The opposite
   shortcut, `git push --mirror`, force-updates and DELETES refs on GitHub to match this clone. It
-  is not used here and should not be used on this repo. See docs/LAPTOP-HANDOFF.md, section 6.
+  is not used here and should not be used on this repo.
 
   It also mentions uncommitted changes and stashes, which neither side has because they are in no
   commit.
