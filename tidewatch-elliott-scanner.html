@@ -103,6 +103,11 @@
   .verpill{font-family:var(--mono);font-size:11px;color:var(--trace);background:rgba(42,224,240,.08);
     border:1px solid var(--hair2);border-radius:999px;padding:3px 10px;cursor:pointer;margin-left:auto}
   .verpill:hover{border-color:var(--trace);background:rgba(42,224,240,.14);box-shadow:var(--glow-trace)}
+  /* The guide pill takes the push to the right, and the version pill sits beside it. */
+  .guidepill{font-family:var(--mono);font-size:11px;color:var(--txt);background:rgba(42,224,240,.08);
+    border:1px solid var(--hair2);border-radius:999px;padding:3px 10px;cursor:pointer;margin-left:auto}
+  .guidepill:hover{border-color:var(--trace);background:rgba(42,224,240,.14);box-shadow:var(--glow-trace)}
+  .guidepill + .verpill{margin-left:0}
   /* The notice stays on every screen — it is a financial tool. It is one
      line instead of five, with the full text one tap away. */
   .notice{font-size:11.5px;color:var(--muted);border:1px solid var(--hair2);border-radius:999px;
@@ -465,6 +470,80 @@
   .clog li{font-size:13px;color:var(--txt);margin:3px 0;line-height:1.45}
   .clog li b{font-family:var(--disp)}
 
+  /* ---- the guide (Investing 101 + every feature). Above the changelog and the drawer, because
+         it opens from inside both. ---- */
+  .guide-scrim{position:fixed;inset:0;background:rgba(5,3,12,.78);backdrop-filter:blur(3px);display:none;z-index:70;
+    align-items:center;justify-content:center;padding:3vh 16px}
+  .guide-scrim.open{display:flex}
+  .guide{background:var(--panel2);border:1px solid var(--hair2);border-radius:14px;width:100%;max-width:1040px;
+    height:min(880px,94vh);display:flex;flex-direction:column;overflow:hidden}
+  .guide .ghead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--hair)}
+  .guide .ghead h2{font-family:var(--disp);font-size:18px;margin:0}
+  .guide .ghead .gsub{color:var(--muted);font-size:12px;flex:1;min-width:0}
+  .guide .gclose{background:none;border:1px solid var(--hair2);color:var(--txt);border-radius:8px;
+    min-width:34px;min-height:34px;font-size:18px;cursor:pointer}
+  .guide .gclose:hover{border-color:var(--trace)}
+  .guide .gbody{flex:1;display:grid;grid-template-columns:260px 1fr;min-height:0}
+  .guide .gnav{border-right:1px solid var(--hair);display:flex;flex-direction:column;min-height:0}
+  .guide .gnav input{margin:12px 12px 6px;min-height:34px}
+  .guide .gfound{font-family:var(--mono);font-size:11px;color:var(--muted);padding:0 14px 6px}
+  .guide .gtoc{overflow-y:auto;padding:0 6px 12px;flex:1}
+  .guide .gtoc .gpart{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+    color:var(--muted);padding:12px 8px 4px}
+  .guide .gtoc button{display:block;width:100%;text-align:left;background:none;border:none;border-radius:7px;
+    color:var(--txt);font:13px/1.35 var(--disp);padding:6px 8px;cursor:pointer}
+  .guide .gtoc button:hover{background:rgba(42,224,240,.08)}
+  .guide .gtoc button[aria-current="true"]{background:rgba(42,224,240,.14);box-shadow:inset 2px 0 0 var(--trace)}
+  .guide select.gsel{display:none;margin:10px 12px 0}
+  .guide .gart{overflow-y:auto;padding:18px 26px 28px;min-height:0;outline:none}
+  .guide .gart .gkicker{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.05em;text-transform:uppercase}
+  .guide .gart h3{font-family:var(--disp);font-size:22px;margin:4px 0 12px}
+  .guide .gart h4{font-family:var(--disp);font-size:15px;margin:20px 0 6px}
+  .guide .gart p,.guide .gart li{font-size:14px;line-height:1.6;color:var(--txt)}
+  .guide .gart p{margin:0 0 10px}
+  .guide .gart ul,.guide .gart ol{margin:0 0 12px;padding-left:22px}
+  .guide .gart li{margin:4px 0}
+  .guide .gart code{font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--hair);
+    border-radius:4px;padding:0 4px}
+  .guide .gart .g-tw{overflow-x:auto;margin:6px 0 14px}
+  .guide .gart table{border-collapse:collapse;font-size:13px;min-width:100%}
+  .guide .gart th,.guide .gart td{border-bottom:1px solid var(--hair);padding:6px 10px;text-align:left;vertical-align:top;color:var(--txt)}
+  .guide .gart th{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .guide .gart .g-call{border:1px solid var(--hair2);border-left-width:3px;border-radius:8px;padding:10px 12px;background:var(--panel)}
+  .guide .gart .g-key{border-left-color:var(--trace)}
+  .guide .gart .g-caution{border-left-color:var(--hold)}
+  .guide .gart .g-call > b:first-child{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--muted);display:block;margin-bottom:2px}
+  .guide .gart .g-try button{background:rgba(42,224,240,.1);border:1px solid var(--trace);color:var(--txt);
+    border-radius:8px;padding:8px 14px;min-height:38px;font:600 13px var(--disp);cursor:pointer}
+  .guide .gart .g-try button:hover{background:rgba(42,224,240,.18)}
+  .guide .gart mark{background:rgba(255,196,0,.28);color:var(--txt);border-radius:2px}
+  .guide .gfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;border-top:1px solid var(--hair)}
+  .guide .gfoot button{background:none;border:1px solid var(--hair2);color:var(--txt);border-radius:8px;
+    min-height:34px;padding:0 12px;font:12.5px var(--disp);cursor:pointer}
+  .guide .gfoot button:hover:not(:disabled){border-color:var(--trace)}
+  .guide .gfoot button:disabled{opacity:.4;cursor:default}
+  .guide .gfoot #guidepos{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .guidehint{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+  .guidehint .linkbtn,.guidelink{font-size:12px}
+  @media (max-width:760px){
+    .guide-scrim{padding:0}
+    .guide{height:100%;max-width:none;border-radius:0;border:none}
+    .guide .ghead .gsub{display:none}
+    .guide .gbody{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+    .guide .gnav{border-right:none;border-bottom:1px solid var(--hair)}
+    .guide .gnav input{margin:10px 12px 0}
+    .guide .gtoc{display:none}
+    .guide .gnav.searching .gtoc{display:block;max-height:34vh}
+    .guide select.gsel{display:block;margin:8px 12px 10px}
+    .guide .gnav.searching select.gsel{display:none}
+    .guide .gart{padding:14px 16px 22px}
+    .guide .gart h3{font-size:19px}
+    /* touch-sized, like the rest of the phone layout */
+    .guide .gclose,.guide .gfoot button,.guide .gnav input,.guide select.gsel,.guide .gtoc button,.guide .gart .g-try button{min-height:44px}
+    .guide .gclose{min-width:44px}
+  }
+
   /* ---- sources & self-check, now a rail section rather than a slab
          wedged between the form and the results ---- */
   .srctable{border:none;margin:0}
@@ -621,6 +700,7 @@
       is a starting point for your own analysis, never a trade instruction.
     </div>
   </details>
+  <button type="button" class="guidepill" id="guidepill" title="Investing 101 with Elliott Wave, and how to use every feature (press ?)" aria-haspopup="dialog">Guide</button>
   <button type="button" class="verpill" id="verpill" title="Version &amp; changelog">v—</button>
 </header>
 
@@ -749,6 +829,7 @@
         <details class="sect srctable" id="srctable">
           <summary>Sources &amp; self-check<span class="sum">limits, connectivity</span></summary>
           <div class="srctable-body">
+          <p class="guidehint" style="margin:0 0 8px"><button type="button" class="linkbtn" data-guide="sources">Which source should I use?</button></p>
           <table>
             <thead><tr><th>Source</th><th>Free?</th><th>Free daily limit</th><th>Rate</th><th>Usable for wave analysis?</th></tr></thead>
             <tbody>
@@ -902,6 +983,7 @@
         <li>Open any card for the labeled chart, the rule checks and the Fibonacci table.</li>
       </ol>
       <button type="button" class="demorun" id="demorun">Run a demo scan</button>
+      <p class="guidehint">New to Elliott Wave, or to Tidewatch? <button type="button" class="linkbtn" data-guide="start">Open the Investing 101 guide</button></p>
     </div>
 
     <section id="explorepanel" class="explore" hidden>
@@ -916,6 +998,7 @@
         <label class="smatoggle"><input type="checkbox" id="exsma50" checked> SMA 50</label>
         <label class="smatoggle"><input type="checkbox" id="exlog"> Log</label>
         <span class="zhint">scroll / pinch to zoom · drag to pan</span>
+        <button type="button" class="linkbtn guidelink" data-guide="explore">How Explore works</button>
       </div>
       <div class="chartwrap" id="exchartwrap"></div>
       <div class="exstats" id="exstats"></div>
@@ -929,6 +1012,29 @@
 <div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-hidden="true"></aside>
 <div class="clog-scrim" id="clogscrim" aria-hidden="true"><div class="clog" id="clogbox" role="dialog" aria-label="Changelog"></div></div>
+<div class="guide-scrim" id="guidescrim" aria-hidden="true">
+  <div class="guide" id="guidebox" role="dialog" aria-modal="true" aria-labelledby="guidetitle">
+    <div class="ghead">
+      <h2 id="guidetitle">Guide</h2>
+      <span class="gsub">Investing 101 with Elliott Wave theory, and every feature of Tidewatch. Education, not financial advice.</span>
+      <button type="button" class="gclose" id="guideclose" aria-label="Close the guide" title="Close (Esc)">×</button>
+    </div>
+    <div class="gbody">
+      <nav class="gnav" id="guidenav" aria-label="Guide chapters">
+        <input type="search" id="guidesearch" placeholder="Search the guide" aria-label="Search the guide" spellcheck="false" autocomplete="off">
+        <div class="gfound" id="guidefound" aria-live="polite"></div>
+        <select class="gsel" id="guidesel" aria-label="Chapter"></select>
+        <div class="gtoc" id="guidetoc"></div>
+      </nav>
+      <article class="gart" id="guideart" tabindex="-1" aria-live="off"></article>
+    </div>
+    <div class="gfoot">
+      <button type="button" id="guideprev">← Previous</button>
+      <span id="guidepos"></span>
+      <button type="button" id="guidenext">Next →</button>
+    </div>
+  </div>
+</div>
 
 <script>
 /* ================= EWT ENGINE (validated in node) ================= */
@@ -2295,9 +2401,16 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setM
 /* ================= VERSION & CHANGELOG =================
    HOW TO TRACK A CHANGE: bump APP_VERSION (semver) and PREPEND a new entry to CHANGELOG below.
    Keep the newest entry's tag:'current' and remove 'current' from the previous one. */
-const APP_VERSION='1.26.2';
+const APP_VERSION='1.27.0';
 const CHANGELOG=[
-  { v:'1.26.2', date:'2026-11-26', tag:'current', notes:[
+  { v:'1.27.0', date:'2026-12-29', tag:'current', notes:[
+    '<b>A built-in guide: Investing 101 with Elliott Wave theory, and every feature of Tidewatch.</b> Thirty-three chapters in four parts: the basics of stocks, orders and risk (position sizing, stops, risk / reward), Elliott Wave from the ground up (the five-wave impulse, the three rules, the guidelines, corrections, Fibonacci, degree, invalidation with a worked example, momentum, and the honest limits), a walk through every control and every section of a result, and a worked session, a practice plan and a glossary. Open it with the <b>Guide</b> button in the header or the <b>?</b> key. It searches as you type, and on a phone it shows a chapter menu.',
+    'Ways into the guide where questions come up: the first screen, the detail panel (<b>How to read this view</b>), the Explore chart and the Sources section. A few chapters carry a button that does what they describe in Demo mode, such as running a demo scan.',
+    'The guide says plainly what the measurements found, with the figures: <b>approaching wave 5 has no measured edge</b>, and the setups that did better were measured on only 40 stocks that all survived.',
+    'The self-check has a <b>Guide</b> row: every chapter has text, and every link into the guide lands on one.',
+    'The same guide, word for word apart from each app’s own labels, is in the Windows app under Help. Both are built from one source, <code>docs/guide/guide.md</code>.',
+  ]},
+  { v:'1.26.2', date:'2026-11-26', notes:[
     '<b>The Explore chart’s price axis tells the truth and fits.</b> In linear scale the top and bottom gridlines were labelled with the highest high and the lowest low, but they stand 6% of the range beyond them, so on a typical chart the top line read a few dollars below where it really was. Every gridline now names its own price, as the log scale always did.',
     'The price labels no longer lose their last digit. On a phone that happened on most charts, and on any screen it happened to prices from $1,000 up and under a cent. The axis now widens to fit its longest label.',
     'The self-check has a <b>Charts</b> row that draws the chart for prices from under a cent to six figures, at phone and desktop widths, and checks both.',
@@ -2494,6 +2607,336 @@ $('#verpill').textContent='v'+APP_VERSION;
 $('#verpill').addEventListener('click',openChangelog);
 $('#clogscrim').addEventListener('click',e=>{ if(e.target.id==='clogscrim') closeChangelog(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeChangelog(); });
+
+// ============================================================
+// The guide: Investing 101 with Elliott Wave, and every feature (since v1.27.0).
+// The chapters are GENERATED from docs/guide/guide.md by docs/guide/make_guide.py, which writes
+// the same text into the Windows app's GuideContent.cs. Edit guide.md, never the block below.
+// ============================================================
+/* GUIDE:BEGIN */
+const GUIDE=[
+{
+"id":"start",
+"part":"Start here",
+"title":"Welcome: how to use this guide",
+"html":"<p>TideWatch looks for <b>Elliott Wave patterns<\/b> in stock price history and tells you, in plain words, where each pattern says it is, where it would be proven wrong, and how that kind of setup has actually done in the past. This guide teaches the ideas behind it from the ground up, then walks through every part of the app.<\/p><p>It has four parts. You can read it in order, or jump to what you need:<\/p><ul><li><b>Investing 101<\/b> covers what a stock, a price chart and a trade are, and the risk habits that matter more than any pattern.<\/li><li><b>Elliott Wave theory<\/b> explains the waves, the rules, the guidelines, Fibonacci ratios, and the mistakes people make with them.<\/li><li><b>Using TideWatch<\/b> goes control by control, and section by section through a result.<\/li><li><b>Putting it together<\/b> is a worked session, a practice plan and a glossary.<\/li><\/ul><h4>The quickest start<\/h4><ol><li>Leave the data source on <b>Demo<\/b>. It needs no key and no internet, and it makes up realistic price series so you can learn safely.<\/li><li>Press the big <b>Scan<\/b> button at the bottom of the left column.<\/li><li>Click any card to open its labeled chart and its full analysis.<\/li><\/ol><p class=\"g-try\"><button type=\"button\" data-guide-act=\"demo\">Run a demo scan now<\/button><\/p><p class=\"g-call g-caution\"><b>Caution<\/b> <b>Know this before you trust a signal.<\/b> TideWatch tested its own setups on past prices. Its headline pattern, <b>approaching wave 5, did no better than the market by itself<\/b>. A few other kinds did somewhat better, but only on 40 stocks that all survived to today. The numbers are in <i>Strength and fit<\/i>.<\/p><p class=\"g-call g-caution\"><b>Caution<\/b> <b>This guide is education, not financial advice.<\/b> Elliott Wave labeling is subjective and easy to fit after the fact. Nothing in TideWatch or in this guide tells you to buy or sell anything. Every result is a starting point for your own thinking, and every decision, and every dollar, is yours.<\/p>"
+},
+{
+"id":"basics",
+"part":"Investing 101",
+"title":"What you are actually buying",
+"html":"<h4>Stocks<\/h4><p>A <b>share of stock<\/b> is a small piece of ownership in a company. Its price moves every trading day as buyers and sellers agree on what that piece is worth. Over long periods, prices tend to follow how the business does. Over days and months, they also follow how people <i>feel<\/i>, and that crowd behavior is what Elliott Wave theory tries to describe.<\/p><h4>Exchanges, tickers and trading days<\/h4><ul><li>A stock trades on an <b>exchange<\/b> under a short code called a <b>ticker<\/b> or <b>symbol<\/b>, such as AAPL or KO.<\/li><li>The US market is open on weekdays, minus holidays, for about 250 <b>trading sessions<\/b> a year.<\/li><li>TideWatch reads <b>daily<\/b> prices: one summary of each session. A year of history is roughly 250 sessions.<\/li><\/ul><h4>Investing and trading<\/h4><ul><li><b>Investing<\/b> usually means owning good businesses for years and letting them grow.<\/li><li><b>Trading<\/b> means holding for days to months to profit from price swings.<\/li><li>Elliott Wave analysis is mostly used for <b>timing<\/b>: deciding when the odds of a move look better or worse. It works alongside a long-term plan. It is not a replacement for one.<\/li><\/ul><h4>Long and short<\/h4><ul><li>Going <b>long<\/b> means buying, hoping to sell higher later.<\/li><li>Going <b>short<\/b> means borrowing shares to sell now, hoping to buy them back cheaper. Shorting can lose more than you put in, and most beginners should not do it.<\/li><li>When TideWatch says <b>SELL<\/b>, read it as \"the pattern points down from here\". For someone who owns the stock, that might mean taking some profit. It never means you have to short.<\/li><\/ul><h4>Orders you will meet at a broker<\/h4><ul><li><b>Market order:<\/b> buy or sell now at whatever the price is. Fast, but the price can surprise you on thinly traded stocks.<\/li><li><b>Limit order:<\/b> buy or sell only at your price or better. You may not get filled.<\/li><li><b>Stop order (stop-loss):<\/b> becomes a market order if price reaches a level you set. It is how you put a ceiling on a loss.<\/li><li><b>Bid, ask and spread:<\/b> buyers bid, sellers ask, and the gap between them is a hidden cost every time you trade. It is wide on penny stocks and thin stocks.<\/li><\/ul><h4>Diversification<\/h4><p>Do not put a large share of your money on any one idea. A pattern on one chart can fail for reasons no chart shows, such as an earnings surprise, news or a market-wide drop. Spreading money across many holdings, and keeping each trade small, keeps one mistake from hurting you badly.<\/p>"
+},
+{
+"id":"risk",
+"part":"Investing 101",
+"title":"Risk first: the part that keeps you in the game",
+"html":"<p>Every experienced trader says the same thing: <b>managing risk matters more than picking winners.<\/b> A good method with no risk control still goes broke. An average method with careful risk control can survive long enough to improve.<\/p><h4>Why losses hurt more than gains help<\/h4><div class=\"g-tw\"><table><thead><tr><th>If you lose<\/th><th>you need to gain this to get back to even<\/th><\/tr><\/thead><tbody><tr><td>10%<\/td><td>11.1%<\/td><\/tr><tr><td>25%<\/td><td>33.3%<\/td><\/tr><tr><td>50%<\/td><td>100%<\/td><\/tr><tr><td>75%<\/td><td>300%<\/td><\/tr><\/tbody><\/table><\/div><p>That is why the first goal is to avoid large losses, not to find the biggest winner.<\/p><h4>Decide where you are wrong before you enter<\/h4><p>A <b>stop<\/b> is the price at which your idea is proven wrong. You decide it before you buy, and you honor it. Elliott Wave is unusually helpful here, because every count comes with prices where the count stops being valid. TideWatch prints them on every actionable card.<\/p><h4>The 1% habit and position size<\/h4><p>Many traders risk at most <b>1% to 2% of their account<\/b> on any one trade. \"Risk\" means what you lose if the stop is hit, not the size of the position.<\/p><p><b>Shares to buy = (account × risk %) ÷ (entry price − stop price)<\/b><\/p><p>Example: a $10,000 account risking 1% is willing to lose $100. Entry $69.00, stop $67.50, so each share risks $1.50. $100 ÷ $1.50 = <b>66 shares<\/b>, about $4,554. That is 45% of the account in one stock, which is a lot, so many people also cap any position at, say, 20% of the account. With that cap you would buy 28 shares and risk only about $42. Both limits protect you.<\/p><h4>Risk / reward and expectancy<\/h4><ul><li><b>Risk / reward (R:R)<\/b> compares what you stand to gain (target minus entry) with what you stand to lose (entry minus stop). A setup with $9 of reward and $1.50 of risk is <b>6 : 1<\/b>.<\/li><li><b>Expectancy<\/b> puts win rate and R:R together. If you win 40% of the time, your average win is 2 times your risk, and your average loss is 1 times your risk: 0.4 × 2 − 0.6 × 1 = <b>+0.2<\/b> of your risk per trade, on average. You can be wrong more often than right and still come out ahead, if the winners are bigger than the losers.<\/li><li>No pattern gives certainty. TideWatch's <b>track record<\/b> numbers show how often each kind of setup worked on past prices, so you can think in odds instead of hopes.<\/li><\/ul><h4>Habits that protect beginners<\/h4><ul><li><b>Paper trade first.<\/b> Write down entry, stop and target, and follow the result for a few months before you use real money.<\/li><li><b>Keep a journal.<\/b> Record why you took a trade and what happened. Patterns in your own mistakes are worth more than patterns in charts.<\/li><li><b>Never invest money you will need soon<\/b>, and never borrow to trade.<\/li><li><b>Expect losing streaks.<\/b> Even a sound method can lose five or ten times in a row.<\/li><\/ul><p class=\"g-call g-key\"><b>Key idea<\/b> A plan you write before the trade is worth more than any analysis you do during it. Decide the entry, the stop, the target and the size, then let the plan do the work.<\/p>"
+},
+{
+"id":"charts",
+"part":"Investing 101",
+"title":"Reading a price chart",
+"html":"<h4>Candles<\/h4><p>Each <b>candle<\/b> is one trading day:<\/p><ul><li>The <b>body<\/b> runs from the open to the close. It is drawn one way when the close is above the open (an up day) and the other way when it is below (a down day).<\/li><li>The thin <b>wicks<\/b> reach to the day's <b>high<\/b> and <b>low<\/b>.<\/li><li><b>Volume<\/b>, the number of shares traded, is drawn in a lower panel. Big moves on big volume carry more conviction than big moves on little volume.<\/li><\/ul><h4>Trends and swings<\/h4><p>Price rarely moves in a straight line. It moves in <b>swings<\/b>: a run up, a pullback, another run. The turning points are <b>pivots<\/b>, swing highs and swing lows. An <b>uptrend<\/b> makes higher highs and higher lows, and a <b>downtrend<\/b> makes lower lows and lower highs. Elliott Wave theory is a way of naming those swings and guessing which one comes next.<\/p><h4>Moving averages<\/h4><p>A <b>simple moving average (SMA)<\/b> is the average close of the last N days. The 20-day SMA follows short-term movement, and the 50-day SMA follows the medium term. Price above a rising average is a sign of strength, and below a falling one a sign of weakness. The Explore chart can draw both.<\/p><h4>Linear and log scale<\/h4><p>On a <b>linear<\/b> scale, each dollar takes the same space. On a <b>log<\/b> scale, each <i>percent<\/i> takes the same space, so a move from $10 to $20 looks the same as $100 to $200. Log scale makes long histories and big moves easier to compare. Explore has a <b>Log<\/b> switch.<\/p><h4>Momentum and RSI<\/h4><p>The <b>Relative Strength Index (RSI)<\/b> measures how strong recent up days have been compared with recent down days, on a scale of 0 to 100, usually over 14 days. TideWatch uses a 14-day RSI to compare the strength of wave 3 with the strength of wave 5. More on that under <i>Momentum and divergence<\/i>.<\/p>"
+},
+{
+"id":"ewbig",
+"part":"Elliott Wave theory",
+"title":"The big idea",
+"html":"<p>In the 1930s Ralph Nelson Elliott noticed that market prices, driven by crowds moving between optimism and pessimism, tend to unfold in repeating shapes. His core observation is simple:<\/p><p class=\"g-call g-key\"><b>Key idea<\/b> In the direction of the larger trend, price moves in <b>five waves<\/b>. Against it, price corrects in <b>three waves<\/b>. A full cycle is five up and three down: eight waves.<\/p><h4>Motive and corrective waves<\/h4><ul><li><b>Motive waves (1, 3, 5)<\/b> move with the trend. Waves 2 and 4 inside them are small pauses.<\/li><li><b>Corrective waves (A, B, C)<\/b> move against the trend and give back part of the advance.<\/li><\/ul><h4>Patterns inside patterns<\/h4><p>The pattern is <b>fractal<\/b>: each wave is made of smaller waves of the same shape. Wave 1 of a large advance contains its own five smaller waves, and wave 2 contains its own three. Elliott called these levels <b>degrees<\/b>. The same chart can be counted at a large degree (months) or a small one (days). Which degree you look at changes the answer, which is why TideWatch lets you choose it.<\/p><h4>Why it might work, and why it might not<\/h4><p>The theory is about <b>crowd psychology<\/b>: hope, greed, doubt and fear repeat. That gives it some intuitive appeal. But the theory is also <b>flexible<\/b>. There is usually more than one legal way to count a chart, and it is easy to see a perfect five waves after the fact. Serious users treat a count as a <b>hypothesis with a price where it fails<\/b>, never as a forecast. TideWatch is built around that discipline.<\/p>"
+},
+{
+"id":"impulse",
+"part":"Elliott Wave theory",
+"title":"The five-wave impulse, wave by wave",
+"html":"<p>An <b>impulse<\/b> is five waves in the trend's direction. Here is the usual personality of each wave, described for an uptrend (a downtrend is the mirror image):<\/p><ul><li><b>Wave 1:<\/b> the first rally off a low. Most people still think the old downtrend is in charge, so it is often doubted.<\/li><li><b>Wave 2:<\/b> a pullback that gives back a large part of wave 1, often half or more. It cannot go below where wave 1 started.<\/li><li><b>Wave 3:<\/b> usually the longest and strongest wave. The crowd catches on, volume grows, and the move is hard to miss. It is never the shortest of waves 1, 3 and 5.<\/li><li><b>Wave 4:<\/b> a sideways or choppy pause. It usually gives back less than wave 2 did, and it does not drop into wave 1's price range.<\/li><li><b>Wave 5:<\/b> the last push. Price often makes a new high but with less force behind it. Momentum often fades (see <i>divergence<\/i>).<\/li><\/ul><p>After a five-wave advance, the theory expects an <b>A-B-C correction<\/b> that gives back part of it.<\/p><h4>The two places TideWatch looks<\/h4><p>TideWatch is built around the two moments in an impulse where the theory gives the clearest read:<\/p><ul><li><b>Approaching wave 5:<\/b> waves 1 to 4 are in place and price has turned in the trend's direction off the end of wave 4. The theory says one more wave is likely, and the wave-4 low is a clean place to be wrong.<\/li><li><b>Wave 5 complete:<\/b> a full five waves just finished. The theory says a correction is likely next.<\/li><\/ul><p>It also recognizes two earlier setups, the end of a wave 2 (with wave 3 ahead) and a finishing A-B-C correction, which you will see on cards as their own wave positions.<\/p><p class=\"g-call g-caution\"><b>Caution<\/b> That is what the <b>theory<\/b> says. In TideWatch's own test, approaching wave 5 showed <b>no measured edge<\/b>, long or short, so those cards are marked <b>Low<\/b>. See <i>Strength and fit<\/i> for the figures.<\/p>"
+},
+{
+"id":"rules",
+"part":"Elliott Wave theory",
+"title":"The three rules that cannot be broken",
+"html":"<p>Elliott's theory has a few <b>hard rules<\/b>. If a count breaks one, it is not a valid impulse, however nice it looks.<\/p><ol><li><b>Wave 2 never moves beyond the start of wave 1.<\/b> In an uptrend, wave 2 cannot fall below wave 1's low.<\/li><li><b>Wave 3 is never the shortest<\/b> of waves 1, 3 and 5.<\/li><li><b>Wave 4 does not enter wave 1's territory.<\/b> In an uptrend, wave 4's low stays above wave 1's high.<\/li><\/ol><h4>How TideWatch checks them<\/h4><p>Every labeled count is tested, and the detail view lists each test with a ✓ or ✕ under <b>Elliott rule checks<\/b>:<\/p><div class=\"g-tw\"><table><thead><tr><th>Stage<\/th><th>Checks shown<\/th><\/tr><\/thead><tbody><tr><td>Wave 5 complete<\/td><td>Wave 2 holds above wave 1 origin · Wave 3 is not the shortest impulse · Wave 4 stays clear of wave 1 territory<\/td><\/tr><tr><td>Approaching wave 5<\/td><td>Wave 2 holds above wave 1 origin · Wave 3 extended (≥ wave 1) · Wave 4 stays clear of wave 1 territory · Price turning into wave 5<\/td><\/tr><\/tbody><\/table><\/div><p>While wave 5 has not happened yet, \"wave 3 is not the shortest\" cannot be checked, so TideWatch asks for a wave 3 at least about as long as wave 1 instead, and it also checks that price has actually started turning into wave 5.<\/p><p class=\"g-call g-key\"><b>Key idea<\/b> A rule is a law. If price later breaks one, the count is dead, and the right response is to drop it, not to re-label it until it fits again.<\/p>"
+},
+{
+"id":"guidelines",
+"part":"Elliott Wave theory",
+"title":"Guidelines: what usually happens",
+"html":"<p>Beyond the rules, Elliott described <b>guidelines<\/b>: tendencies that hold often but not always. A count that misses a guideline is still legal. It is just less typical, so hold it more loosely. TideWatch shows guidelines with filled dots ● (met) and hollow dots ○ (missed), never with ✓ and ✕, to keep them visibly different from rules.<\/p><ul><li><b>Alternation:<\/b> waves 2 and 4 tend to differ in character. If one is a deep, sharp drop, the other is often shallow and sideways. TideWatch counts this as met when their retracements differ by at least 20 percentage points.<\/li><li><b>Wave 3 is the longest<\/b> of the impulse waves in most impulses.<\/li><li><b>Wave 2 retraces about 50% to 61.8% of wave 1<\/b> (TideWatch accepts 45% to 70%).<\/li><li><b>Wave 4 retraces about 38.2% of wave 3<\/b> (TideWatch accepts 20% to 50%).<\/li><li><b>Waves 1 and 5 tend toward equal length when wave 3 extends<\/b> (within 25%). Shown only once wave 5 exists and wave 3 is at least 1.618 times wave 1.<\/li><\/ul><h4>Two structural facts<\/h4><p>The detail view can also show small tags:<\/p><ul><li><b>wave N extended:<\/b> one impulse wave is at least 1.618 times as long as the next longest. Usually that is wave 3.<\/li><li><b>truncated fifth:<\/b> wave 5 failed to get past the end of wave 3. A truncation is a sign of weakness in the trend.<\/li><li><b>hinges on an unconfirmed pivot:<\/b> the call depends on the latest swing point, which could still change as new days arrive. See <i>Common mistakes<\/i>.<\/li><\/ul>"
+},
+{
+"id":"corrections",
+"part":"Elliott Wave theory",
+"title":"Corrections: A-B-C",
+"html":"<p>Corrections are harder to read than impulses, because they come in more shapes. TideWatch recognizes the common three-wave family and names the shape it sees from two ratios: how far B went compared with A, and how far C went compared with A.<\/p><div class=\"g-tw\"><table><thead><tr><th>Shape<\/th><th>What it looks like<\/th><th>How TideWatch tells<\/th><\/tr><\/thead><tbody><tr><td>Zigzag (5-3-5)<\/td><td>A sharp move against the trend: A down, a small bounce B, then C down again past A<\/td><td>B gives back no more than about 81% of A<\/td><\/tr><tr><td>Flat (3-3-5)<\/td><td>A sideways pause. B returns nearly to where A started, and C ends near A's end<\/td><td>B is 81% to 105% of A, and C is at least 90% of A<\/td><\/tr><tr><td>Running flat<\/td><td>Like a flat, but C falls short, a sign the main trend is pushing hard<\/td><td>B is 81% to 105% of A, and C is under 90% of A<\/td><\/tr><tr><td>Expanded flat<\/td><td>B overshoots the start of A, then C runs past the end of A<\/td><td>B is more than 105% of A<\/td><\/tr><\/tbody><\/table><\/div><p>On a card you will see a finishing correction as <b>Maturing A-B-C pullback<\/b> (a dip inside an uptrend, read as BUY) or <b>Maturing A-B-C bounce<\/b> (a rally inside a downtrend, read as SELL). The detail view adds the shape as a tag.<\/p><p class=\"g-call g-caution\"><b>Caution<\/b> Corrections are where Elliott counts go wrong most often. Many real corrections are longer and messier (triangles, double threes) than these simple shapes, and TideWatch does not try to label those.<\/p>"
+},
+{
+"id":"fib",
+"part":"Elliott Wave theory",
+"title":"Fibonacci ratios and where they come from",
+"html":"<p>The Fibonacci sequence (1, 1, 2, 3, 5, 8, 13, 21, …) produces a few ratios that Elliott practitioners watch: <b>0.236, 0.382, 0.5, 0.618, 1.0, 1.618, 2.618<\/b>. Wave lengths often relate to each other in roughly these proportions. Nobody has proven why, and the fit is loose, but the ratios give you sensible places to look.<\/p><h4>Retracements: how far a pullback goes<\/h4><p>A <b>retracement<\/b> measures a correction as a fraction of the wave before it. A wave 2 that gives back half of wave 1 has retraced 0.5.<\/p><div class=\"g-tw\"><table><thead><tr><th>Relationship<\/th><th>Typical values<\/th><\/tr><\/thead><tbody><tr><td>Wave 2 ÷ Wave 1<\/td><td>0.382, 0.5, 0.618<\/td><\/tr><tr><td>Wave 3 ÷ Wave 1<\/td><td>1.618, 2.618<\/td><\/tr><tr><td>Wave 4 ÷ Wave 3<\/td><td>0.236, 0.382<\/td><\/tr><tr><td>Wave 5 ÷ Wave 1<\/td><td>0.618, 1.0, 1.618<\/td><\/tr><\/tbody><\/table><\/div><p>This is the same table TideWatch shows under <b>Fibonacci relationships<\/b>, with your chart's observed ratios beside the typical ones. The closer they match, the higher the pattern's <b>fit<\/b>.<\/p><h4>Projections: where a wave might end<\/h4><p>For an approaching wave 5, TideWatch's headline target measures from the end of wave 4 by <b>the larger of wave 1's length or 0.618 × wave 3's length<\/b>. If wave 3 came out shorter than wave 1, the target is capped at wave 3's length, because a longer wave 5 would make wave 3 the shortest and break a rule.<\/p><p>It also lists other common projections as prices:<\/p><ul><li>wave 5 = wave 1 (equality, the usual case when wave 3 was the extended wave),<\/li><li>wave 5 = 0.618 × wave 3, and wave 5 = 1.0 × wave 3,<\/li><li>wave 5 = 1.618 × wave 1 (a fifth-wave extension),<\/li><li>0.618 × the whole of waves 1 to 3, measured from wave 4.<\/li><\/ul><p>When several of these land near each other, that price <b>cluster<\/b> is worth more attention than any single line.<\/p><h4>After a completed five<\/h4><p>For a finished impulse, TideWatch lists how far the coming correction might retrace the whole move: 23.6%, 38.2% (a typical wave-A end), 50%, 61.8% (a typical wave-C end) and 78.6% (deep, the count is at risk), plus <b>wave-4 territory<\/b>, where corrections of one larger degree often end.<\/p><p class=\"g-call g-key\"><b>Key idea<\/b> Treat Fibonacci levels as zones, not exact prices. A level that lines up with an old swing point, the trend channel or a round number deserves more weight.<\/p>"
+},
+{
+"id":"degree",
+"part":"Elliott Wave theory",
+"title":"Wave degree, threshold and depth",
+"html":"<p>Which swings count as waves depends on how big a move you insist on. TideWatch handles this with two settings in the <b>Wave tuning<\/b> section.<\/p><h4>Reversal threshold: the size of a swing<\/h4><p>TideWatch finds turning points with a <b>zigzag<\/b>: a new swing starts only after price reverses by at least the threshold percentage. The default is <b>6%<\/b>, and the range is 2% to 12%.<\/p><ul><li><b>Higher<\/b> means only large moves count, so you see bigger, slower waves and fewer results.<\/li><li><b>Lower<\/b> means small wiggles count, so you see smaller, quicker waves and more, noisier results.<\/li><\/ul><p>The threshold is <b>scaled to each stock's own volatility<\/b> (between half and double your setting), so a calm utility and a jumpy growth stock are read at a comparable degree. The volatility is measured over the last six complete calendar months, so a stock's threshold changes about once a month, not every day.<\/p><h4>Recursion depth: patterns inside patterns<\/h4><p>Because waves contain smaller waves, TideWatch can re-scan each labeled wave for its own five-wave structure, using a finer threshold each time. <b>Depth 0<\/b> shows the main waves only. Higher depths (up to 3) add nested <b>sub-waves<\/b>, drawn in violet on the detail chart. The default is 2.<\/p><p class=\"g-call g-key\"><b>Key idea<\/b> Start with the defaults. Change one setting at a time, and notice how the count changes. That teaches you more about degree than any definition.<\/p>"
+},
+{
+"id":"invalidation",
+"part":"Elliott Wave theory",
+"title":"Stops, invalidation and targets",
+"html":"<p>This is where Elliott Wave earns its keep. Every count tells you where it is wrong. TideWatch keeps two different \"wrong\" prices apart on purpose:<\/p><ul><li><b>Stop · thesis:<\/b> the price at which <i>this setup<\/i> has failed. For an approaching wave 5, it is the end of wave 4: if price goes back past it, the turn into wave 5 never happened.<\/li><li><b>Invalidation · by rule:<\/b> the price at which <i>the count itself<\/i> becomes illegal. For an approaching wave 5, it is the end of wave 1, because wave 4 may not enter wave 1's territory.<\/li><\/ul><p>The stop comes first and is closer. The invalidation is further away and is the gravest news. Mixing them up is how people talk themselves out of honoring a stop.<\/p><h4>A worked example (made-up numbers)<\/h4><p>A stock rallies from <b>$50 to $60<\/b> (wave 1), pulls back to <b>$55<\/b> (wave 2, a 0.5 retracement), rallies to <b>$72<\/b> (wave 3, 1.7 × wave 1), and dips to <b>$67.50<\/b> (wave 4, about 0.26 of wave 3). It has just turned up to <b>$69<\/b>.<\/p><div class=\"g-tw\"><table><thead><tr><th>Level<\/th><th>Price<\/th><th>Why<\/th><\/tr><\/thead><tbody><tr><td>Target<\/td><td>$78.01<\/td><td>wave 4 plus the larger of wave 1 ($10) or 0.618 × wave 3 ($10.51)<\/td><\/tr><tr><td>Stop · thesis<\/td><td>$67.50<\/td><td>the wave-4 low<\/td><\/tr><tr><td>Invalidation · by rule<\/td><td>$60.00<\/td><td>the top of wave 1<\/td><\/tr><tr><td>Risk / reward<\/td><td>6.0 : 1<\/td><td>reward $9.01 against risk $1.50, from $69<\/td><\/tr><\/tbody><\/table><\/div><p>All the rule checks pass, and all four guidelines that apply before wave 5 are met. Wave 3 is more than 1.618 times wave 1, so the count also gets a <b>wave 3 extended<\/b> tag. A card for it would read <b>BUY · low<\/b>, \"Waves 1–4 in place — wave 5 up likely ahead\". The strength is <b>Low<\/b> however tidy the pattern is, because this kind of setup has not beaten the market in TideWatch's test.<\/p><h4>After a completed five<\/h4><p>When five waves have just finished, the call is the <b>reversal<\/b>, so the levels flip:<\/p><ul><li>the <b>stop<\/b> is the wave-5 extreme (past it, wave 5 is still extending, not finished),<\/li><li>the <b>target<\/b> is wave-4 territory, where corrections often end,<\/li><li>there is no separate rule invalidation row.<\/li><\/ul><h4>When the numbers are withheld<\/h4><ul><li>If price has already moved past the stop or the target, there is <b>no live risk / reward<\/b>, and TideWatch says so instead of showing a misleading ratio.<\/li><li>If a projection lands at or below zero (it can happen on a stock that has already fallen most of the way to nothing), TideWatch <b>withholds the target<\/b> and explains why. The stop and invalidation still hold.<\/li><li>If waves 1 to 4 are in place but price has already reached the wave-5 target, the card says <b>target already reached<\/b> and reads HOLD, because the move it pointed at has happened.<\/li><\/ul>"
+},
+{
+"id":"momentum",
+"part":"Elliott Wave theory",
+"title":"Momentum and divergence",
+"html":"<p>A real wave 3 is usually strong in every way. A wave 5 often makes a new price extreme with <b>less momentum<\/b> behind it. That mismatch is called <b>divergence<\/b>, and it is one of the classic signs that a move is late.<\/p><p>TideWatch measures a 14-day RSI at the end of wave 3 and at the end of wave 5 (or at today's price, while wave 5 is still under way), and tells you which of three readings applies:<\/p><ul><li><b>Divergence:<\/b> price went past the wave-3 extreme, but RSI fell. That is the signature of a fifth wave, not a third.<\/li><li><b>Momentum confirms:<\/b> price went past wave 3 and RSI went with it. No divergence yet, which argues the move is not finished.<\/li><li><b>Nothing to diverge from:<\/b> price has not exceeded the wave-3 extreme yet.<\/li><\/ul><p>You will find this reading under <b>Invalidation &amp; targets<\/b> in the detail view.<\/p>"
+},
+{
+"id":"mistakes",
+"part":"Elliott Wave theory",
+"title":"Common mistakes and honest limits",
+"html":"<h4>Mistakes people make with Elliott Wave<\/h4><ul><li><b>Forcing a count.<\/b> If you have to squint, there is no count. \"No high-confidence count\" is a perfectly good answer, and TideWatch gives it often.<\/li><li><b>Moving the stop when the count fails.<\/b> Re-labeling waves so you can keep a losing trade is the single most common way Elliott traders lose money.<\/li><li><b>Ignoring the alternate count.<\/b> Most charts can be counted more than one way. TideWatch shows the runner-up count; when it scores close to the preferred one, hold the preferred one loosely.<\/li><li><b>Mixing degrees.<\/b> A five-wave move on a daily chart can be wave 1, 3 or C of something bigger. Your threshold and depth settings decide which degree you see.<\/li><li><b>Trading every signal.<\/b> Patterns are common. Good risk / reward and a measured track record are rarer. Filter hard.<\/li><\/ul><h4>Limits of any automated count<\/h4><ul><li><b>Hindsight.<\/b> A pattern is clearest after it is over. The last swing point on a chart is never final until price moves far enough away from it.<\/li><li><b>Repainting.<\/b> Because the last pivot can still change, a call can change when new days arrive. TideWatch marks calls that depend on an unconfirmed pivot with <b>· unconfirmed<\/b> and a tag, and it tells you when a symbol's call or count has <b>changed<\/b> since your last scan.<\/li><li><b>Simple shapes only.<\/b> TideWatch labels impulses and simple A-B-C corrections. It does not label triangles, diagonals, or complex combined corrections.<\/li><li><b>No proven edge in the headline setup.<\/b> Approaching wave 5 did no better than the market in TideWatch's own test. Treat it as a way to read a chart, not as a reason to trade.<\/li><li><b>Past results.<\/b> The track record figures come from only 40 US stocks from 2021 to 2026, mostly a rising market. They were picked in 2026, so companies that failed or were delisted are missing, and that can flatter the results. They are a guide, not a promise.<\/li><li><b>Fit is not probability.<\/b> The fit score says how cleanly price matches the template. It does not say how likely the next move is.<\/li><\/ul><p class=\"g-call g-caution\"><b>Caution<\/b> If TideWatch and your own judgement disagree, your judgement and your risk plan win. The tool's job is to point at charts worth a closer look.<\/p>"
+},
+{
+"id":"tour",
+"part":"Using TideWatch",
+"title":"A tour of the screen",
+"html":"<p>The screen has three parts:<\/p><ul><li><b>The header:<\/b> the TideWatch name, a <b>Not investment advice<\/b> notice, and the <b>version<\/b> label, which opens the list of what changed in each version.<\/li><li><b>The rail<\/b> on the left (on top, on a phone): the mode tabs and the settings, grouped into sections that open and close. The big <b>Scan<\/b> button stays at the bottom of the rail, or at the bottom of the screen on a phone, so it is always in reach.<\/li><li><b>The results<\/b> on the right: the match count and status line, the <b>Sort<\/b> menu, and the cards. In Explore mode this area shows one large chart instead.<\/li><\/ul><h4>The three modes<\/h4><ul><li><b>Watchlist:<\/b> scan a list of tickers you type in.<\/li><li><b>Universe:<\/b> screen a whole list of stocks, such as the Dow 30.<\/li><li><b>Explore:<\/b> chart one stock in detail, with its wave count drawn on candles.<\/li><\/ul><h4>Small help everywhere<\/h4><p>Settings carry a one-line hint under them. Anything longer sits behind a small disclosure, such as \"What this changes\", that you can open when you need it. You can open this guide at any time with the <b>Guide<\/b> button in the header, or by pressing <b>?<\/b> on your keyboard.<\/p>"
+},
+{
+"id":"sources",
+"part":"Using TideWatch",
+"title":"Data sources and API keys",
+"html":"<p>TideWatch needs daily prices. It does not sell or bundle data. You choose a <b>source<\/b>, and for real prices you paste your own free key from that provider.<\/p><div class=\"g-tw\"><table><thead><tr><th>Source<\/th><th>Free tier<\/th><th>Good for<\/th><\/tr><\/thead><tbody><tr><td>Demo<\/td><td>built in, offline, unlimited<\/td><td>learning and trying features; the prices are synthetic<\/td><\/tr><tr><td>Twelve Data<\/td><td>800 requests a day, 8 a minute<\/td><td>screening a universe; the practical free choice<\/td><\/tr><tr><td>Massive<\/td><td>5 a minute, no daily cap, 2 years of end-of-day prices<\/td><td>steady scans; it also builds the Penny stocks universe<\/td><\/tr><tr><td>Financial Modeling Prep<\/td><td>250 a day<\/td><td>mid-size screens, about 5 years of history<\/td><\/tr><tr><td>Alpha Vantage<\/td><td>25 a day, latest 100 sessions<\/td><td>a short watchlist only; prices are not split-adjusted<\/td><\/tr><tr><td>Finnhub<\/td><td>history needs a paid plan<\/td><td>paid keys; free keys get quotes only<\/td><\/tr><\/tbody><\/table><\/div><p>Limits were checked in November 2026. Providers change them, so check their own pages.<\/p><h4>Your key<\/h4><ul><li>Pick the provider in <b>Data source<\/b>, then paste your key into <b>API key<\/b>. The key is sent only to that provider, and only when you ask for data.<\/li><li>Tick <b>Remember<\/b> to keep the key in this browser for next time. It is lightly scrambled, not encrypted, so leave it unticked on a shared computer. <b>Show<\/b> reveals what you typed, and <b>Forget saved key<\/b> deletes a remembered one.<\/li><li>The line under the source shows TideWatch's own <b>count of requests spent today<\/b>, so a long scan does not silently run past a free daily limit. Click it to reset the count, for example after upgrading your plan. It only changes TideWatch's bookkeeping, not anything at the provider.<\/li><\/ul><h4>Check that it works<\/h4><p>The <b>Sources &amp; self-check<\/b> section of the rail has the full table of providers and a <b>connectivity self-check<\/b>. It tests the engine, the charts, saved-key storage, and whether each provider answers with your key. Providers without a saved key show a warning, which is expected.<\/p><h4>Privacy in one paragraph<\/h4><p>TideWatch sends nothing anywhere at startup and has no tracking. Requests go only to the source you picked, when you scan, load a chart, run the self-check, build the penny universe or turn on live quotes. Your settings, keys and scan memory stay on your own computer.<\/p><p class=\"g-call g-key\"><b>Key idea<\/b> Demo mode is the best classroom. Its prices are made up, but the analysis is exactly the same code that reads real prices.<\/p>"
+},
+{
+"id":"watchlist",
+"part":"Using TideWatch",
+"title":"Watchlist mode",
+"html":"<p>Use Watchlist when you already know which stocks you care about.<\/p><ol><li>Choose the <b>Watchlist<\/b> tab.<\/li><li>Type tickers into <b>Tickers<\/b>, separated by commas or spaces, for example <code>AAPL, MSFT, KO<\/code>.<\/li><li>Check the <b>Data source<\/b>, and set filters if you want (see <i>Filters<\/i>).<\/li><li>Press <b>Scan watchlist<\/b>.<\/li><\/ol><p>Cards appear as each ticker finishes. On a rate-limited source TideWatch waits between requests and shows a countdown, so it stays within the free limit. Press the button again (it reads <b>Stop<\/b> while running) to end a scan early.<\/p><p>The status line under <b>Matches<\/b> says how many were scanned, how many matched, how many your filters hid and why, how many errors there were, and how many symbols <b>changed<\/b> since your last scan.<\/p>"
+},
+{
+"id":"universe",
+"part":"Using TideWatch",
+"title":"Universe mode",
+"html":"<p>Use this mode to screen a whole list and let TideWatch find the interesting charts.<\/p><h4>Universes<\/h4><ul><li><b>Dow 30<\/b> and <b>Large-cap sample<\/b> are built in.<\/li><li><b>Penny stocks · under $5, liquid<\/b> is built from one Massive request that lists every US stock's latest day, keeping common stocks under $5 that trade enough to matter. It needs a Massive key, and it is cached for the day. The scan itself can then run on any source.<\/li><li><b>Custom list<\/b> lets you paste your own tickers (commas, spaces or new lines).<\/li><\/ul><h4>Batches and resuming<\/h4><ul><li><b>Per batch<\/b> is set automatically to fit your source's per-minute limit.<\/li><li><b>Start at<\/b> lets you continue a large universe across several sessions. If a free daily limit stops a scan partway, note where it stopped and start there tomorrow.<\/li><\/ul><p>The hint under the universe estimates how long a scan will take on your source.<\/p><p class=\"g-call g-caution\"><b>Caution<\/b> Penny stocks move fast, trade thinly and are easy to push around. Treat any pattern on them with extra caution and smaller size.<\/p>"
+},
+{
+"id":"tuning",
+"part":"Using TideWatch",
+"title":"Wave tuning",
+"html":"<p>Two sliders decide how TideWatch reads waves. The theory behind them is in <i>Wave degree, threshold and depth<\/i>.<\/p><ul><li><b>Reversal threshold — wave degree<\/b> (2% to 12%, default 6%): how big a reversal must be to count as a new swing. Higher means bigger, fewer waves. Lower means smaller, more numerous waves.<\/li><li><b>Recursion depth<\/b> (0 to 3, default 2): how many levels of sub-waves to look for inside each wave.<\/li><\/ul><p>These settings apply to scans and to Explore. TideWatch remembers your choices between visits.<\/p><p class=\"g-call g-key\"><b>Key idea<\/b> If a scan gives you too many noisy results, raise the threshold a little. If it gives you nothing on a calm list, lower it.<\/p>"
+},
+{
+"id":"filters",
+"part":"Using TideWatch",
+"title":"Filters",
+"html":"<p>The <b>Filters<\/b> section decides which results come back. Everything here filters what you see; none of it changes the analysis itself.<\/p><ul><li><b>Pattern stage:<\/b> <i>Any stage<\/i>, <i>Approaching wave 5<\/i> (waves 1 to 4 done, wave 5 pending), or <i>Wave 5 complete<\/i>.<\/li><li><b>Dated after / before:<\/b> keep only patterns whose wave 5 ended (complete) or whose wave 4 ended (approaching) inside a date range. Setting a date pulls deeper history, which costs more requests on some sources.<\/li><li><b>Show signals:<\/b> Buy, Sell and Hold. Hold is off by default because it usually means \"nothing to do\".<\/li><li><b>Show strength:<\/b> Strong, Moderate and Low. See <i>Strength and fit<\/i>.<\/li><li><b>Liquidity:<\/b> hide stocks that trade less than a dollar amount per day (median of the last 20 sessions). The default is $250k a day. A source that sends no volume is never hidden by this filter.<\/li><li><b>Hide charts with a one-day jump:<\/b> hide charts that contain a one-day move the size of a stock split. See <i>Data checks<\/i>.<\/li><li><b>Reset matches:<\/b> clear the results on screen.<\/li><\/ul><p>The status line tells you how many results each filter hid, so a quiet scan is never a mystery.<\/p>"
+},
+{
+"id":"cards",
+"part":"Using TideWatch",
+"title":"Reading a result card",
+"html":"<p>Each match is a card. From top to bottom:<\/p><ul><li><b>Symbol and flags.<\/b> Small badges can appear: <b>Changed<\/b> (the call or count moved since your last scan), <b>Jump<\/b>, <b>Thin<\/b> and <b>Penny<\/b> (see <i>Data checks<\/i>). Hover over a badge to see the details.<\/li><li><b>Price.<\/b> The last daily close, or a <b>live price<\/b> with a dot and its change, if live quotes are on.<\/li><li><b>Signal · strength.<\/b> For example <b>BUY · strong<\/b>. The signal is the direction the count points. The strength is how this <i>kind<\/i> of setup has done in the past.<\/li><li><b>Wave position.<\/b> Where the count says price is, with the date wave 4 or wave 5 ended.<\/li><li><b>Sparkline.<\/b> A small line of the last 64 closes, so you can judge the shape before opening the card.<\/li><li><b>Risk line.<\/b> Stop, target and R:R, shown when the setup is live.<\/li><li><b>Live line.<\/b> With live quotes on: where the live price sits against the levels.<\/li><li><b>Track record.<\/b> How often this kind of setup moved the right way, beside how often the market did by itself.<\/li><li><b>Fit bar.<\/b> How cleanly the pattern matches the Elliott template, from 0 to 100.<\/li><\/ul><h4>What each wave position means<\/h4><div class=\"g-tw\"><table><thead><tr><th>Wave position<\/th><th>Signal<\/th><th>What it says<\/th><\/tr><\/thead><tbody><tr><td>Waves 1–4 in place — wave 5 up likely ahead<\/td><td>BUY<\/td><td>an approaching wave 5 in an uptrend<\/td><\/tr><tr><td>Waves 1–4 in place — wave 5 down likely ahead<\/td><td>SELL<\/td><td>an approaching wave 5 in a downtrend<\/td><\/tr><tr><td>Wave 5 … under way — target already reached<\/td><td>HOLD<\/td><td>the expected move has already happened<\/td><\/tr><tr><td>End of impulse wave 5 (up)<\/td><td>SELL<\/td><td>five waves up just finished; a correction is likely<\/td><\/tr><tr><td>End of impulse wave 5 (down)<\/td><td>BUY<\/td><td>five waves down just finished; a rebound is likely<\/td><\/tr><tr><td>Completing wave 2 — wave 3 ahead<\/td><td>BUY or SELL<\/td><td>a pullback held, and the strongest wave may be next<\/td><\/tr><tr><td>Maturing A-B-C pullback / bounce<\/td><td>BUY / SELL<\/td><td>a correction looks finished inside the larger trend<\/td><\/tr><tr><td>Past 5-wave advance / decline (stale)<\/td><td>HOLD<\/td><td>an old pattern; new swings have formed since<\/td><\/tr><tr><td>No high-confidence count<\/td><td>HOLD<\/td><td>nothing clean at this degree<\/td><\/tr><\/tbody><\/table><\/div><p>A position ending in <b>· unconfirmed<\/b> depends on a swing point that could still change.<\/p><p>Click a card, or tab to it and press Enter, to open its full analysis.<\/p>"
+},
+{
+"id":"strength",
+"part":"Using TideWatch",
+"title":"Strength and fit: two different questions",
+"html":"<p>TideWatch shows two numbers that beginners often mix up.<\/p><h4>Fit: how clean is the pattern?<\/h4><p>The <b>fit<\/b> score (the bar at the bottom of a card) measures how closely the swings match Elliott's ideal proportions. It is a <b>shape score, not a probability<\/b>. A beautiful pattern can still fail.<\/p><h4>Strength: has this kind of setup actually worked?<\/h4><p><b>Strong<\/b>, <b>Moderate<\/b> and <b>Low<\/b> are <b>measured, not assumed<\/b>. TideWatch's author tested every kind of setup it produces on real daily prices: 40 US stocks from 2021 to 2026, walking forward in time without peeking ahead. For each kind (for example, \"approaching-wave-5 longs\") the test asked how often price moved <b>one swing the right way before one swing the wrong way<\/b>, and compared that with how often the market did the same thing by itself.<\/p><ul><li><b>Strong:<\/b> at least 200 examples, better than the market even at the low end of its 95% range, and better in both halves of the test, 2021 to 2023 and 2024 to 2026.<\/li><li><b>Moderate:<\/b> better than the market overall, but not by enough or not in both periods.<\/li><li><b>Low:<\/b> no better than the market, fewer than 100 examples, or a HOLD.<\/li><\/ul><h4>What the test found<\/h4><div class=\"g-tw\"><table><thead><tr><th>Kind of setup<\/th><th>Right way first<\/th><th>The market by itself<\/th><th>Examples<\/th><th>Strength<\/th><\/tr><\/thead><tbody><tr><td>Approaching wave 5, long<\/td><td>51.7%<\/td><td>54.3%<\/td><td>294<\/td><td>Low<\/td><\/tr><tr><td>Approaching wave 5, short<\/td><td>44.3%<\/td><td>45.7%<\/td><td>115<\/td><td>Low<\/td><\/tr><tr><td>A-B-C pullback, long<\/td><td>59.5%<\/td><td>54.3%<\/td><td>647<\/td><td>Strong<\/td><\/tr><tr><td>Wave 2 into 3, short<\/td><td>52.4%<\/td><td>45.7%<\/td><td>525<\/td><td>Strong<\/td><\/tr><tr><td>After five waves down, long<\/td><td>58.4%<\/td><td>54.3%<\/td><td>329<\/td><td>Moderate<\/td><\/tr><tr><td>After five waves up, short<\/td><td>52.9%<\/td><td>45.7%<\/td><td>263<\/td><td>Moderate<\/td><\/tr><tr><td>A-B-C bounce, short<\/td><td>43.3%<\/td><td>45.7%<\/td><td>906<\/td><td>Low<\/td><\/tr><tr><td>Wave 2 into 3, long<\/td><td>52.7%<\/td><td>54.3%<\/td><td>619<\/td><td>Low<\/td><\/tr><\/tbody><\/table><\/div><p class=\"g-call g-caution\"><b>Caution<\/b> <b>Approaching wave 5, TideWatch's headline setup, has no measured edge.<\/b> It moved the right way slightly less often than the market did by itself, both long and short.<\/p><p>Read the better rows with care too:<\/p><ul><li><b>Strong means a few percentage points<\/b>, not a sure thing. A-B-C pullback longs still went the wrong way first about four times in ten.<\/li><li><b>The two Moderate rows lost to the market from 2021 to 2023<\/b> and beat it only from 2024 on.<\/li><li><b>All of it comes from 40 stocks that survived to 2026<\/b>, in a mostly rising market. Stocks that collapsed or were delisted were never tested, and many examples overlap in time, so the real uncertainty is larger than the 95% range suggests.<\/li><li><b>Trading costs are not included.<\/b> Spreads and fees come out of an edge this small.<\/li><\/ul><p>Until these results hold up on stocks the test has never seen, treat every signal as something to study or paper trade, not a reason to put money in.<\/p><p>The detail view's <b>Track record<\/b> section gives the exact rate, its 95% range, the number of examples and the market's own rate for the setup you are looking at.<\/p><p class=\"g-call g-key\"><b>Key idea<\/b> When you sort or filter, ask \"has this worked?\" (strength) before \"does this look nice?\" (fit).<\/p>"
+},
+{
+"id":"detail",
+"part":"Using TideWatch",
+"title":"The detail view, section by section",
+"html":"<p>Opening a card slides in a panel from the right. Press <b>Esc<\/b> or click outside it to close.<\/p><h4>The header<\/h4><p>The symbol, price, company name (for well-known tickers), and the badge with signal, strength and fit. Short lines under it can note a <b>data-check jump<\/b>, a <b>change since your last scan<\/b>, the <b>live price<\/b>, the date wave 4 or 5 ended with the projected target, and the analyzed date range.<\/p><h4>The chart and its tools<\/h4><ul><li><b>Fit pattern<\/b> frames the labeled waves. <b>Zoom in<\/b>, <b>Zoom out<\/b> and <b>Full view<\/b> do what they say.<\/li><li>Scroll or pinch to zoom, and drag to pan. Hover or tap for the values under the pointer.<\/li><li>Layer switches under the chart: <b>wave labels<\/b> (1–5 or 1–4), <b>sub-waves &amp; wave-5 projection<\/b> (violet), <b>fib retracement<\/b>, and <b>trend channel (2–4)<\/b>, which is off by default.<\/li><\/ul><h4>The sections<\/h4><ul><li><b>Hypothesis:<\/b> the wave position and a plain-words rationale, plus tags such as <i>wave 3 extended<\/i>, <i>truncated fifth<\/i>, the correction's shape, or <i>hinges on an unconfirmed pivot<\/i>.<\/li><li><b>Track record:<\/b> the measured odds for this kind of setup (see <i>Strength and fit<\/i>).<\/li><li><b>Data check:<\/b> the last bar's date and source, whether the source adjusts for splits, liquidity, penny status and any jumps.<\/li><li><b>Invalidation &amp; targets:<\/b> the target, the thesis stop, the rule invalidation, the <b>channel target<\/b> where wave 5 meets the 2–4 trend channel, and the risk / reward from today's price.<\/li><li><b>Momentum<\/b> (inside the same section): the RSI reading at waves 3 and 5.<\/li><li><b>Elliott rule checks:<\/b> each hard rule with ✓ or ✕.<\/li><li><b>Guidelines:<\/b> the tendencies, with ● or ○ and the observed ratio.<\/li><li><b>Fibonacci relationships:<\/b> observed wave ratios beside the typical ones, and the projected wave-5 target.<\/li><li><b>Fifth-wave price projections<\/b> (or <b>Retracement levels, as prices<\/b> for a completed five): the projections or retracements as actual prices.<\/li><li><b>Wave timing:<\/b> how many sessions each wave took, compared with wave 1. A wave 3 that covered more ground in less time than wave 1 has the shape of a real third wave.<\/li><li><b>Alternate count:<\/b> the runner-up count, whether it obeys the rules, and how close it came. If it scored close to the preferred count, treat the preferred one as a preference, not a finding.<\/li><\/ul><h4>The trend channel<\/h4><p>Elliott's oldest target method draws a line through the ends of waves 2 and 4, and a parallel line through the end of wave 3. Wave 5 often ends near the upper line. TideWatch draws the channel when you switch it on and lists where wave 5 would meet it, a target that is independent of the Fibonacci ones.<\/p>"
+},
+{
+"id":"explore",
+"part":"Using TideWatch",
+"title":"Explore mode",
+"html":"<p>Explore charts one stock in depth.<\/p><ol><li>Choose the <b>Explore<\/b> tab and type a <b>Ticker<\/b>.<\/li><li>Optionally set <b>From<\/b> and <b>To<\/b> dates. Blank means the most recent year or so.<\/li><li>Press <b>Load chart<\/b>.<\/li><\/ol><h4>What you get<\/h4><ul><li><b>Candles<\/b> with volume underneath. Hover or tap a candle for its date, open, high, low, close and volume.<\/li><li>The <b>wave count<\/b> in white, read by the same engine and settings as a scan, on exactly this window of dates.<\/li><li>A <b>call line<\/b> with the signal badge, the wave position and any data-check badges, and a <b>Full analysis<\/b> button that opens the full detail view for this window.<\/li><li><b>Stat tiles:<\/b> last close, day change, period change, period high and low, average and last volume, and the number of sessions.<\/li><\/ul><h4>Chart tools<\/h4><ul><li><b>Fit<\/b> frames the wave count together with today. <b>Zoom in<\/b>, <b>Zoom out<\/b> and <b>Full<\/b> change the view.<\/li><li><b>Waves<\/b> shows or hides the count. <b>SMA 20<\/b> and <b>SMA 50<\/b> draw moving averages. <b>Log<\/b> switches to a log price scale.<\/li><li>Scroll or pinch to zoom and drag to pan.<\/li><\/ul><p class=\"g-call g-caution\"><b>Caution<\/b> Explore reads the window you chose, while a scan card reads about the last 240 sessions. The two can count the same stock differently. That is not a bug: it is the degree question again.<\/p><p class=\"g-try\"><button type=\"button\" data-guide-act=\"explore\">Open a demo chart in Explore<\/button><\/p>"
+},
+{
+"id":"datacheck",
+"part":"Using TideWatch",
+"title":"Data checks: Jump, Thin and Penny",
+"html":"<p>TideWatch checks the price data itself and tells you when something about it deserves care. These checks never change the wave count; they only warn and filter.<\/p><ul><li><b>Jump:<\/b> a one-day close-to-close move of <b>+40% or more, or −29% or more<\/b>. That is the size of a stock split. If the source does not adjust for splits (Alpha Vantage's free prices do not), a split looks like a crash and the count is built on a fake move. If the source does adjust, it is probably a real event, and a count built across a gap like that is fragile. The badge's tooltip names the split it resembles, such as a 2-for-1.<\/li><li><b>Thin:<\/b> the stock trades less than <b>$250k a day<\/b> (median of the last 20 sessions), or traded no shares at all on one of those days. Expect wide spreads and prices that move when you trade.<\/li><li><b>Penny:<\/b> under <b>$5<\/b> a share. Not a warning by itself, but a reason for extra care.<\/li><\/ul><p>The <b>Liquidity<\/b> and <b>Hide charts with a one-day jump<\/b> filters use the same checks.<\/p>"
+},
+{
+"id":"changed",
+"part":"Using TideWatch",
+"title":"What changed since your last scan",
+"html":"<p>TideWatch remembers the last result for each symbol, separately for each source and each wave setting. On your next scan, a <b>Changed<\/b> badge appears when:<\/p><ul><li>the <b>call changed<\/b>, for example from \"Waves 1–4 in place · BUY\" to \"End of impulse wave 5 (up) · SELL\", or<\/li><li>the <b>count was redrawn<\/b>: same call, but its swing points moved.<\/li><\/ul><p>The tooltip and the detail view say exactly what changed and since when. The status line counts how many symbols changed. This is the quickest way to follow a watchlist day to day.<\/p>"
+},
+{
+"id":"livequotes",
+"part":"Using TideWatch",
+"title":"Live quotes",
+"html":"<p>Turn on <b>Live quote on each card<\/b> under Data source. After each scan, TideWatch fetches the current price for every match, at your source's pace, and reads it against the count's own levels:<\/p><div class=\"g-tw\"><table><thead><tr><th>Live price is<\/th><th>What it means<\/th><\/tr><\/thead><tbody><tr><td>between the stop and the target<\/td><td>the setup is still in play<\/td><\/tr><tr><td>at or past the target<\/td><td>the projected move has happened<\/td><\/tr><tr><td>past the stop<\/td><td>the setup failed<\/td><\/tr><tr><td>past the invalidation level<\/td><td>by the rules, this count is broken<\/td><\/tr><\/tbody><\/table><\/div><p>Each quote costs one request. Massive's free plan has no quotes, and in Demo mode the quotes are synthetic. Live prices never change the analysis, which is always read from daily closes.<\/p>"
+},
+{
+"id":"sortexport",
+"part":"Using TideWatch",
+"title":"Sorting and CSV export",
+"html":"<h4>Sort<\/h4><p>The <b>Sort<\/b> menu above the cards orders them by:<\/p><ul><li><b>Signal, then pattern fit<\/b> (the default),<\/li><li><b>Pattern fit<\/b>, high to low,<\/li><li><b>Track record vs market<\/b>, best first,<\/li><li><b>Risk / reward<\/b>, best first,<\/li><li><b>Symbol A–Z<\/b>.<\/li><\/ul><h4>Export<\/h4><p>The <b>Export these matches as CSV<\/b> link under the results saves the matches on screen, in the order shown, as a CSV file that opens in Excel or any spreadsheet. It has 26 columns, including signal, strength, fit, stage, wave dates, target, stop, invalidation, risk / reward, liquidity, data-check flags, what changed, and the live price. A scan is otherwise replaced by the next one, so export the ones you want to track or journal.<\/p>"
+},
+{
+"id":"selfcheck",
+"part":"Using TideWatch",
+"title":"Self-check, privacy and your data",
+"html":"<h4>Self-check<\/h4><p>The <b>Sources &amp; self-check<\/b> section of the rail has <b>Run connectivity self-check<\/b>. It runs TideWatch's own tests of the engine, the data checks, the charts, storage, fonts and Demo mode, then tries each provider with your saved key. Use it when something seems off, such as a scan that stops after a few errors.<\/p><h4>Where your data lives<\/h4><p>Everything TideWatch remembers (settings, remembered keys, scan memory and the request count) stays in this browser's local storage, under names starting with <code>tidewatch:<\/code>. Clearing the site's data removes it. There is no account, no telemetry and no update check.<\/p>"
+},
+{
+"id":"keys",
+"part":"Using TideWatch",
+"title":"Keyboard and layout",
+"html":"<h4>Keyboard<\/h4><ul><li><b>?<\/b> opens this guide. <b>Esc<\/b> closes the guide, the detail panel or the version history.<\/li><li>Cards are buttons: <b>Tab<\/b> to one and press <b>Enter<\/b> or <b>Space<\/b> to open it.<\/li><\/ul><h4>On a phone<\/h4><p>The rail stacks above the results, and the Scan button sits in a bar along the bottom of the screen. Charts can be pinched to zoom and dragged to pan. This guide shows a chapter menu at the top instead of the side list.<\/p>"
+},
+{
+"id":"session",
+"part":"Putting it together",
+"title":"A worked session, start to finish",
+"html":"<p>Here is one sensible way to use TideWatch, practiced in Demo mode first.<\/p><ol><li><b>Pick the question.<\/b> \"Which of my watchlist stocks are near the end of wave 4?\" Set <b>Pattern stage<\/b> to <i>Approaching wave 5<\/i>. It is the clearest pattern to learn on, but it has shown no edge over the market, so this is practice and not a trade idea.<\/li><li><b>Keep the defaults.<\/b> Threshold 6%, depth 2. Leave the liquidity filter on.<\/li><li><b>Scan.<\/b> Read the status line: how many matched, and what the filters hid.<\/li><li><b>Sort by Track record vs market<\/b> so the kinds of setup with the best measured history come first. Approaching-wave-5 cards will all read <b>Low<\/b>.<\/li><li><b>Triage by eye.<\/b> Skip cards with a <b>Jump<\/b> or <b>Thin<\/b> badge unless you understand why. Look at the sparkline and the risk line.<\/li><li><b>Open the best one.<\/b> Read the hypothesis. Check that every <b>rule<\/b> passes. Count the guidelines met. Look at the <b>alternate count<\/b>: is it close?<\/li><li><b>Check the levels.<\/b> Is the stop close enough that a sensible position size is possible? Is the risk / reward at least 2 : 1? Do several Fibonacci projections cluster?<\/li><li><b>Check momentum.<\/b> For a complete five, divergence supports the call. For an approaching wave 5, momentum that still confirms supports it.<\/li><li><b>Look wider.<\/b> Open the stock in <b>Explore<\/b> with a longer date range. Does the count still make sense at a larger degree? What is the 50-day average doing?<\/li><li><b>Write the plan.<\/b> Entry, stop, target, position size from the 1% formula, and what would make you exit early.<\/li><li><b>Track it.<\/b> Export the CSV. Scan again tomorrow and watch for the <b>Changed<\/b> badge.<\/li><\/ol><p class=\"g-try\"><button type=\"button\" data-guide-act=\"demo\">Try steps 1 to 6 with a demo scan<\/button><\/p><p class=\"g-call g-key\"><b>Key idea<\/b> Most days the right answer is \"nothing here is good enough\". That is the tool working, not failing.<\/p>"
+},
+{
+"id":"practice",
+"part":"Putting it together",
+"title":"A practice plan",
+"html":"<h4>Your first month<\/h4><ul><li><b>Week 1:<\/b> Demo mode only. Run scans, open cards, switch every chart layer on and off, and read each detail section until you can explain it in your own words.<\/li><li><b>Week 2:<\/b> change the threshold and depth one at a time and watch how counts change. Try Explore on the same stock with different date ranges.<\/li><li><b>Week 3:<\/b> get a free key (Twelve Data is the practical choice) and scan a watchlist of stocks you know. Compare the counts with what you know happened.<\/li><li><b>Week 4:<\/b> start a <b>paper-trading journal<\/b>: for each setup you would take, write entry, stop, target and size, then follow it without real money.<\/li><\/ul><h4>Before any real trade, ask<\/h4><ul><li>Do all three rules pass, and does the count still hold on a longer Explore window?<\/li><li>Is the strength Moderate or Strong? How many examples is that based on, and am I remembering that they come from 40 stocks that all survived?<\/li><li>Are there data-check warnings?<\/li><li>Is the alternate count close?<\/li><li>Is the risk / reward at least 2 : 1 from today's price?<\/li><li>Does the position size keep the loss to 1% or 2% of the account?<\/li><li>Is there an earnings report or other news coming that could make the chart irrelevant?<\/li><li>Have I written the exit plan down?<\/li><\/ul><p class=\"g-call g-caution\"><b>Caution<\/b> If you are ever unsure, the safest trade is no trade. Talk to a licensed financial professional before risking money you cannot afford to lose.<\/p>"
+},
+{
+"id":"glossary",
+"part":"Putting it together",
+"title":"Glossary",
+"html":"<div class=\"g-tw\"><table><thead><tr><th>Term<\/th><th>Meaning<\/th><\/tr><\/thead><tbody><tr><td>A-B-C<\/td><td>the three waves of a simple correction<\/td><\/tr><tr><td>Alternation<\/td><td>the guideline that waves 2 and 4 tend to differ in character<\/td><\/tr><tr><td>Approaching wave 5<\/td><td>waves 1 to 4 complete, with price turning into wave 5<\/td><\/tr><tr><td>Candle<\/td><td>one day's open, high, low and close drawn as a body and wicks<\/td><\/tr><tr><td>Correction<\/td><td>a move against the larger trend, usually in three waves<\/td><\/tr><tr><td>Degree<\/td><td>the size level of a wave; waves contain smaller waves of lower degree<\/td><\/tr><tr><td>Divergence<\/td><td>price makes a new extreme while momentum (RSI) does not<\/td><\/tr><tr><td>Expectancy<\/td><td>average result per trade, combining win rate and size of wins and losses<\/td><\/tr><tr><td>Extension<\/td><td>a wave much longer than the others, usually wave 3<\/td><\/tr><tr><td>Fibonacci ratio<\/td><td>0.236, 0.382, 0.5, 0.618, 1.0, 1.618, 2.618 and so on<\/td><\/tr><tr><td>Fit<\/td><td>TideWatch's score for how cleanly price matches the template; not a probability<\/td><\/tr><tr><td>Flat<\/td><td>a sideways correction where B returns near the start of A<\/td><\/tr><tr><td>Guideline<\/td><td>a common tendency; breaking one is allowed<\/td><\/tr><tr><td>Impulse<\/td><td>a five-wave move in the direction of the trend<\/td><\/tr><tr><td>Invalidation<\/td><td>the price at which a count breaks a hard rule<\/td><\/tr><tr><td>Liquidity<\/td><td>how much money trades in a stock each day<\/td><\/tr><tr><td>Pivot<\/td><td>a swing high or swing low<\/td><\/tr><tr><td>Projection<\/td><td>an estimate of where a wave might end, from other waves' lengths<\/td><\/tr><tr><td>Recursion depth<\/td><td>how many levels of sub-waves TideWatch looks for<\/td><\/tr><tr><td>Retracement<\/td><td>how much of a wave a correction gives back<\/td><\/tr><tr><td>Reversal threshold<\/td><td>the smallest swing TideWatch counts as a new wave<\/td><\/tr><tr><td>Risk / reward<\/td><td>potential gain divided by potential loss<\/td><\/tr><tr><td>RSI<\/td><td>Relative Strength Index, a 0 to 100 momentum gauge<\/td><\/tr><tr><td>Rule<\/td><td>one of Elliott's three laws; breaking one kills the count<\/td><\/tr><tr><td>SMA<\/td><td>simple moving average<\/td><\/tr><tr><td>Stop<\/td><td>the price at which you exit because the idea failed<\/td><\/tr><tr><td>Strength<\/td><td>TideWatch's measured track record of a setup type: Strong, Moderate or Low<\/td><\/tr><tr><td>Track record<\/td><td>how often a setup type moved the right way first, beside the market's own rate<\/td><\/tr><tr><td>Truncation<\/td><td>a fifth wave that fails to pass the end of wave 3<\/td><\/tr><tr><td>Unconfirmed<\/td><td>a call that depends on a swing point that may still change<\/td><\/tr><tr><td>Zigzag<\/td><td>a sharp three-wave correction (5-3-5)<\/td><\/tr><\/tbody><\/table><\/div><p>This guide is education, not financial advice. TideWatch outputs pattern-fit hypotheses, not predictions.<\/p>"
+}
+];
+/* GUIDE:END */
+let GUIDE_AT=0, GUIDE_Q='', GUIDE_RETURN=null;
+const guideOpen=()=>$('#guidescrim').classList.contains('open');
+const guidePlain=c=>c._t||(c._t=(c.title+' '+c.html.replace(/<[^>]+>/g,' ')).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').toLowerCase());
+function guideMatches(){
+  const words=GUIDE_Q.toLowerCase().split(/\s+/).filter(Boolean);
+  return GUIDE.map((c,i)=>i).filter(i=>words.every(w=>guidePlain(GUIDE[i]).includes(w)));
+}
+function renderGuideNav(){
+  const hits=GUIDE_Q?new Set(guideMatches()):null;
+  $('#guidenav').classList.toggle('searching',!!GUIDE_Q);
+  $('#guidefound').textContent=GUIDE_Q?(hits.size?`${hits.size} chapter${hits.size===1?'':'s'} mention “${GUIDE_Q}”`:`Nothing mentions “${GUIDE_Q}”`):'';
+  let html='', part=null, sel='';
+  GUIDE.forEach((c,i)=>{
+    if(c.part!==part){ if(sel) sel+='</optgroup>'; sel+=`<optgroup label="${escapeHtml(c.part)}">`; part=c.part; if(!hits) html+=`<div class="gpart">${escapeHtml(c.part)}</div>`; }
+    sel+=`<option value="${i}"${i===GUIDE_AT?' selected':''}>${c.title}</option>`;
+    if(hits&&!hits.has(i)) return;
+    html+=`<button type="button" data-gi="${i}"${i===GUIDE_AT?' aria-current="true"':''}>${c.title}</button>`;
+  });
+  $('#guidetoc').innerHTML=html;
+  $('#guidesel').innerHTML=sel+'</optgroup>';
+}
+// Marks each search word in the open chapter's text, never inside a tag or a button's label.
+function guideMark(root){
+  const words=GUIDE_Q.toLowerCase().split(/\s+/).filter(w=>w.length>1);
+  if(!words.length) return null;
+  const re=new RegExp('('+words.map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest('button')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  let first=null;
+  nodes.forEach(n=>{
+    if(!re.test(n.nodeValue)) return; re.lastIndex=0;
+    const frag=document.createDocumentFragment();
+    n.nodeValue.split(re).forEach((part,k)=>{
+      if(k%2){ const m=document.createElement('mark'); m.textContent=part; frag.appendChild(m); if(!first) first=m; }
+      else if(part) frag.appendChild(document.createTextNode(part));
+    });
+    n.parentNode.replaceChild(frag,n);
+  });
+  return first;
+}
+function showGuideChapter(i,{focus=false}={}){
+  GUIDE_AT=Math.max(0,Math.min(GUIDE.length-1,i));
+  const c=GUIDE[GUIDE_AT], art=$('#guideart');
+  art.innerHTML=`<div class="gkicker">${escapeHtml(c.part)}</div><h3>${c.title}</h3>${c.html}`;
+  art.scrollTop=0;
+  renderGuideNav();
+  const first=guideMark(art);
+  if(first && first.scrollIntoView) first.scrollIntoView({block:'center'});
+  $('#guideprev').disabled=GUIDE_AT===0;
+  $('#guidenext').disabled=GUIDE_AT===GUIDE.length-1;
+  $('#guidepos').textContent=`${GUIDE_AT+1} of ${GUIDE.length}`;
+  if(focus) art.focus({preventScroll:true});
+}
+function openGuide(id){
+  if(!guideOpen()) GUIDE_RETURN=document.activeElement;
+  const i=id?GUIDE.findIndex(c=>c.id===id):-1;
+  if(i>=0||!guideOpen()) showGuideChapter(i>=0?i:GUIDE_AT);
+  $('#guidescrim').classList.add('open'); $('#guidescrim').setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  $('#guideart').focus({preventScroll:true});
+}
+function closeGuide(){
+  if(!guideOpen()) return;
+  $('#guidescrim').classList.remove('open'); $('#guidescrim').setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+  if(GUIDE_RETURN && document.contains(GUIDE_RETURN)){ try{ GUIDE_RETURN.focus(); }catch(_){} }
+  GUIDE_RETURN=null;
+}
+// What a guide button does. Each one is something a person could do by hand in two or three clicks.
+function guideAct(act){
+  closeGuide();
+  if(act==='sources'){
+    const d=$('#srctable'); d.open=true; if(d.scrollIntoView) d.scrollIntoView({block:'start',behavior:'smooth'});
+    const sm=d.querySelector('summary'); if(sm) sm.focus({preventScroll:true});
+    return;
+  }
+  if($('#run').dataset.busy) return;                       // a scan is running; never stop it from here
+  if($('#drawer').classList.contains('open')) closeDetail();
+  const sel=$('#src');
+  if(sel && sel.value!=='demo'){ sel.value='demo'; onSrcChange(); savePrefs(); }
+  if(act==='demo'){
+    if(MODE==='explore') document.querySelector('.tab[data-mode="watchlist"]').click();
+  } else if(act==='explore'){
+    if(MODE!=='explore') document.querySelector('.tab[data-mode="explore"]').click();
+    if(!$('#exsym').value.trim()) $('#exsym').value='AAPL';
+  }
+  $('#run').click();
+}
+$('#guidepill').addEventListener('click',()=>openGuide());
+$('#guideclose').addEventListener('click',closeGuide);
+$('#guidescrim').addEventListener('click',e=>{ if(e.target.id==='guidescrim') closeGuide(); });
+$('#guideprev').addEventListener('click',()=>showGuideChapter(GUIDE_AT-1,{focus:true}));
+$('#guidenext').addEventListener('click',()=>showGuideChapter(GUIDE_AT+1,{focus:true}));
+$('#guidesel').addEventListener('change',e=>showGuideChapter(+e.target.value,{focus:true}));
+$('#guidetoc').addEventListener('click',e=>{ const b=e.target.closest('[data-gi]'); if(b) showGuideChapter(+b.dataset.gi); });
+$('#guidesearch').addEventListener('input',e=>{
+  GUIDE_Q=e.target.value.trim();
+  const hits=guideMatches();
+  if(GUIDE_Q && hits.length && !hits.includes(GUIDE_AT)) showGuideChapter(hits[0]);
+  else showGuideChapter(GUIDE_AT);
+});
+$('#guideart').addEventListener('click',e=>{ const b=e.target.closest('[data-guide-act]'); if(b) guideAct(b.dataset.guideAct); });
+// Links into the guide live in markup that is rebuilt (the empty state, the drawer), so they are
+// wired here once, by delegation, rather than where they are drawn.
+document.addEventListener('click',e=>{ const a=e.target.closest('[data-guide]'); if(a){ e.preventDefault(); openGuide(a.dataset.guide); } });
+// Capture phase, so Escape closes only the guide even when it is open over the drawer or the changelog.
+window.addEventListener('keydown',e=>{
+  if(!guideOpen()) return;
+  if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); closeGuide(); return; }
+  if(e.key==='Tab'){                                         // keep focus inside the dialog
+    const f=[...$('#guidebox').querySelectorAll('button:not(:disabled),input,select,[tabindex="0"],#guideart')].filter(el=>el.offsetParent!==null);
+    if(!f.length) return;
+    const first=f[0], last=f[f.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
+},true);
+document.addEventListener('keydown',e=>{
+  if(e.key!=='?'||e.ctrlKey||e.metaKey||e.altKey||guideOpen()) return;
+  const t=e.target; if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+  e.preventDefault(); openGuide();
+});
 try{ document.title=`Tidewatch v${APP_VERSION} — Elliott Wave Scanner`; }catch(_){}
 
 /* ---- API key caching (opt-in, per source, device-local) ---- */
@@ -2534,7 +2977,7 @@ async function runSelfCheck(){
   const box=$('#selfcheck-results'); box.hidden=false;
   const btn=$('#selfcheckbtn'); btn.disabled=true; const prev=btn.textContent; btn.textContent='Checking…';
   const rows=[]; const push=(label,status,msg)=>{ rows.push({label,status,msg}); renderSelfCheck(rows); };
-  const SC_TOTAL=11; let scDone=0;  // engine + data checks + charts + storage + fonts + demo + 5 providers
+  const SC_TOTAL=12; let scDone=0;  // engine + data checks + charts + storage + fonts + guide + demo + 5 providers
   const scStep=note=>{ const p=$('#scprog'); p.hidden=false; $('#scfill').style.width=Math.round(scDone/SC_TOTAL*100)+'%'; $('#sctext').textContent=`${scDone}/${SC_TOTAL}${note?' · '+note:''}`; };
   scStep('analysis engine…');
 
@@ -2598,6 +3041,17 @@ async function runSelfCheck(){
 
   // 5. Fonts + 6. Demo path
   push('Fonts','ok','embedded in this file — no network needed');
+  scDone++; scStep('guide…');
+
+  // 6. The guide: every chapter has text, ids are unique, and every link into it lands somewhere.
+  try{
+    const ids=GUIDE.map(c=>c.id), bad=[];
+    if(new Set(ids).size!==ids.length) bad.push('a chapter id is used twice');
+    GUIDE.forEach(c=>{ if(!c.title||c.html.length<40) bad.push(`“${c.id}” is empty`); });
+    const links=[...document.querySelectorAll('[data-guide]')].map(a=>a.dataset.guide);
+    links.concat(['start','detail','explore','sources']).forEach(id=>{ if(!ids.includes(id)) bad.push(`a link points at “${id}”, which is not a chapter`); });
+    push('Guide', bad.length?'fail':'ok', bad.length?bad.join('; '):`${GUIDE.length} chapters, all reachable`);
+  }catch(e){ push('Guide','fail',e.message); }
   scDone++; scStep('demo data…');
   push('Demo data (offline)','ok','always available — use this source if live providers fail');
   scDone++;
@@ -3247,6 +3701,7 @@ function openDetail(r){
         <label class="leg-toggle"><input type="checkbox" id="tfib" checked><i class="swatch" style="background:var(--hold);opacity:.6"></i>fib retracement</label>
         <label class="leg-toggle"><input type="checkbox" id="tchan"><i class="swatch" style="background:var(--trace);opacity:.6"></i>trend channel (2–4)</label>
       </div>
+      <p class="guidehint" style="margin:6px 0 0"><button type="button" class="linkbtn guidelink" data-guide="detail">How to read this view</button></p>
       <div class="section-t">Hypothesis</div>
       <p class="rationale"><b style="font-family:var(--disp)">${escapeHtml(r.wavePosition)}.</b> ${escapeHtml(r.rationale)}</p>
       ${structureHTML(r)}

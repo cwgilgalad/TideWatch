@@ -22,6 +22,9 @@
          pinned to the JS by tape_fixtures.json. Providers.cs needs no WinForms. -->
     <Compile Include="..\source\Providers.cs" Link="Providers.cs" />
     <Compile Include="..\source\AppInfo.cs" Link="AppInfo.cs" />   <!-- Providers reads the version for its User-Agent -->
+    <!-- The in-app guide's text (since v1.23.0), checked by GuideSuite. Guide.cs needs no WinForms. -->
+    <Compile Include="..\source\Guide.cs" Link="Guide.cs" />
+    <Compile Include="..\source\GuideContent.cs" Link="GuideContent.cs" />
   </ItemGroup>
 
 </Project>

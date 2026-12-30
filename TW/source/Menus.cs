@@ -52,6 +52,8 @@ public partial class MainForm
         new Hotkey("View/Reset the &layout", System.Windows.Forms.Keys.None, ResetLayout,
             Note: "Puts the settings rail back to its opening width and unfolds it."),
 
+        new Hotkey("Help/&Investing 101 guide…", System.Windows.Forms.Keys.Shift | System.Windows.Forms.Keys.F1,
+            () => ShowGuide(), Note: "Elliott Wave from the ground up, and every feature of Tidewatch. Searchable."),
         new Hotkey("Help/&Keyboard shortcuts", System.Windows.Forms.Keys.F1, ShowShortcuts),
         new Hotkey("Help/&What's new…", System.Windows.Forms.Keys.None,
             () => { using var f = new ChangelogForm(); f.ShowDialog(this); }),
@@ -81,10 +83,11 @@ public partial class MainForm
             foreach (var h in Keys_)
             {
                 if (!h.Menu.StartsWith(top + "/", StringComparison.Ordinal)) continue;
-                // A separator before Exit, before the mode list, and before About — the three
-                // places the group changes subject.
+                // A separator before Exit, before the mode list, before About, and between the
+                // guide and the reference windows: the places the group changes subject.
                 string label = h.Menu[(top.Length + 1)..];
-                if (label is "E&xit" or "&Settings rail" or "&About Tidewatch" or "&Data sources and API keys…")
+                if (label is "E&xit" or "&Settings rail" or "&About Tidewatch" or "&Data sources and API keys…"
+                    or "&Keyboard shortcuts")
                     head.DropDownItems.Add(new ToolStripSeparator());
 
                 var it = new ToolStripMenuItem(label) { ForeColor = Theme.Txt };
@@ -162,7 +165,31 @@ public partial class MainForm
         f.ShowDialog(this);
     }
 
-    void ShowShortcuts()
+    GuideForm? _guide;
+
+    /// <summary>Opens the guide, or brings the open one forward, at a chapter if one is named.</summary>
+    void ShowGuide(string? chapter = null)
+    {
+        if (_guide == null || _guide.IsDisposed)
+        {
+            _guide = new GuideForm(ShortcutLines) { Owner = this };
+            _guide.FormClosed += (_, _) => _guide = null;
+            _guide.Show();
+        }
+        else
+        {
+            if (_guide.WindowState == FormWindowState.Minimized) _guide.WindowState = FormWindowState.Normal;
+            _guide.Activate();
+        }
+        if (chapter != null) _guide.ShowChapter(chapter);
+    }
+
+    void ShowShortcuts() =>
+        ShowText("Keyboard shortcuts — Tidewatch", string.Join(Environment.NewLine, ShortcutLines()), 640, 620);
+
+    /// <summary>The shortcut table as printed lines: a capitalised heading per menu, then one
+    /// indented line per entry. Read by the Keyboard-shortcuts window and by the guide.</summary>
+    IReadOnlyList<string> ShortcutLines()
     {
         var lines = new List<string>();
         string? group = null;
@@ -178,7 +205,7 @@ public partial class MainForm
             lines.Add($"   {key,-18} {label}");
             if (h.Note != null) lines.Add($"   {"",-18} {h.Note}");
         }
-        ShowText("Keyboard shortcuts — Tidewatch", string.Join(Environment.NewLine, lines), 640, 620);
+        return lines;
     }
 
     static string Pretty(Keys k)

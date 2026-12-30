@@ -1,6 +1,6 @@
 # TideWatch — Project Handoff & Preferences
 
-**Current versions: HTML app v1.26.2 (`APP_VERSION`) · Windows app v1.22.4
+**Current versions: HTML app v1.27.0 (`APP_VERSION`) · Windows app v1.23.0
 (`<Version>` in `TW/source/Tidewatch.csproj` — `AppInfo.AppVersion` reads it off the assembly,
 so bump the csproj and nothing else).**
 *(Keep this doc updated with every change — version table, CHANGELOG.md, affected sections.)*
@@ -223,6 +223,7 @@ TideWatch scans stock price history for Elliott Wave structures. It ships in two
 | **`TW/smoke/engine_study.py`** | **A report, not a test (2026-11-20).** Asks whether the output is *worth anything*: base rates on real tape vs zero-drift random walks, walk-forward forward returns by signal/strength/stage (no look-ahead, per-symbol means then ± s.e. across symbols), trading the practitioner layer's own stop/target, the repaint rate of confirmed pivots, the evidence counts, and (since 2026-11-23) whether labeled waves subdivide any more than noise does. ~9 s on the pinned tape. Re-run after any engine change and compare; read the caveats it prints. |
 | `TW/smoke/.yahoo_cache/` | The pinned tape — 40 symbols, ~50k real daily bars, **tracked on purpose**. It is named as a cache because that is what the tool treats it as, but it is kept in git so `--cache-only` reproduces a finding offline: a fresh pull would not necessarily contain the window that produced one. Deliberately mixed — mega-cap, dead-flat utility, meme volatility, a low-priced name where tick size is a large fraction of price, and an index proxy. **Not in the public repository**: Yahoo's terms do not allow redistribution. It is git-ignored there, the checks that need it skip with a message, and `make_public_repo.py --copy-tape` puts a local copy into the public clone. The calibration (`engine_study.py --check`) reproduces only on this exact tape, so keep it. |
 | **`TW/ui/ui_checks.cs`** | **The Windows UI driver (2026-11-26).** A file-based C# program: `dotnet run TW\ui\ui_checks.cs -- <path-to-Tidewatch.exe> <out-dir>`. It drives the published exe through UI Automation and posted mouse messages, with no global keystrokes, and checks the handoff's §4a list, screenshotting each step into the out dir. It covers the cards, the detail and its track record, the Changed badge, live demo quotes, the CSV (26 columns, byte-order mark), What's new, the self-check rows, the key help, Explore (including an approaching count), the rail grip at both stops with View ▸ Reset the layout, the 880×620 minimum and the rail fold. **It needs a fresh profile and your hands off the mouse**: back up `%APPDATA%\Tidewatch`, empty it, run, then restore it and compare hashes. The save dialog ignores the typed path, so the driver moves the export out of Documents itself. It lives outside `TW/source` and `TW/smoke` because both csprojs compile every `.cs` under them. It is not in CI, which has no desktop. It reads the UI's wording, so a copy change fails it on purpose. |
+| **`docs/guide/guide.md`** + `make_guide.py` | **The in-app guide (2026-12-29; HTML v1.27.0, Windows v1.23.0).** Investing 101 with Elliott Wave, and every feature, in 33 chapters. `guide.md` is the ONE source; `make_guide.py` writes it into the HTML's `GUIDE` array (between `/* GUIDE:BEGIN */` and `/* GUIDE:END */`) and into `TW/source/GuideContent.cs`. Edit `guide.md`, run `py docs/guide/make_guide.py`, commit all three; CI runs it with `--check`. `@web` / `@win` lines and `{TOKENS}` (top of the script) carry each app's own labels. **When a feature or a label changes, update its chapter in the same commit.** The *Strength and fit* table quotes `Engine.Calibration`, and `GuideSuite` fails when the two differ: after re-measuring, update the table and the sentences round it. **`TW/smoke/guide_layout.py`** measures the guide in headless Edge at 1280×900 and 390×844 (CI too, with screenshots); run it after any change to the guide's markup or styles. Windows: `Guide.cs` (shapes, no WinForms, also compiled by the smoke suite) and `GuideForm.cs` (Help ▸ Investing 101 guide, Shift+F1, modeless). HTML: the Guide pill, the `?` key, and `[data-guide="<chapter id>"]` links, wired by delegation. |
 | `TW/publish/` | Self-contained win-x64 single-file build (`Tidewatch.exe`, ~111 MB since the net10.0 move; git-ignored — rebuild with the publish command below). Genuinely one file now: the net8.0 publish left six native DLLs loose beside it, and the exe copied alone took 17 s to open a window while it unpacked them. |
 | `.githooks/post-merge` | Pushes `main` to GitHub after a merge lands there, and does nothing on any other branch. Replaced the 30-minute autosync task on 2026-08-10. Enable per clone: `git config core.hooksPath .githooks`. |
 | **`RELEASES.md`** | The release index — every version that ever shipped, with its tag and a
@@ -245,7 +246,9 @@ the WindowsDesktop 10 runtime are on this machine):
 
 ```
 dotnet build TW/source -c Release          # 0 warnings / 0 errors expected
-dotnet run --project TW/smoke -c Release   # engine parity (demo + fuzz) + invariants + practitioner parity + planted + format + tape — must PASS (~73k checks)
+dotnet run --project TW/smoke -c Release   # engine parity (demo + fuzz) + invariants + practitioner parity + planted + format + tape + guide — must PASS (~73k checks)
+py docs/guide/make_guide.py --check        # the guide in both apps matches docs/guide/guide.md (drop --check to rebuild them)
+py TW/smoke/guide_layout.py [folder]       # the web guide in a real browser at 1280x900 and 390x844 (screenshots into the folder)
 py TW/smoke/engine_study.py                # report: base rates vs noise, walk-forward edge, repaint (after any engine change)
 py TW/smoke/make_fixtures.py               # re-capture demo ground truth (only if the JS engine changed)
 py TW/smoke/make_fuzz_fixtures.py          # re-capture fuzz ground truth (only if the JS engine changed)
@@ -284,7 +287,7 @@ replaced on every mode change and every finished scan, so anything inside it mus
   fine in a screenshot of the top of the page and was unusable the moment you needed a result.
 - **Demo mode end-to-end:** run a Discover scan in Demo mode — instant, offline, cards render.
 - **Self-check green:** run the in-app self-check and confirm all checks pass. Engine, data checks,
-  charts, storage, fonts and Demo are the six the app owns; the provider rows warn without a saved key,
+  charts, storage, fonts, the guide and Demo are the seven the app owns; the provider rows warn without a saved key,
   which is the expected reading, not a failure.
 - **Soak it on real tape** if the analysis or the practitioner layer changed —
   `py TW/smoke/yahoo_soak.py --cache-only`. Demo data is generated by the same code the engine is

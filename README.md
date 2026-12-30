@@ -47,6 +47,9 @@ Get both files from the [Releases](../../releases) page.
 - **What changed since your last scan.** It marks a symbol whose call or count moved since you last
   scanned it.
 - **Live quotes on cards** (opt in), and **CSV export** of any scan.
+- **A built-in guide.** Investing 101 with Elliott Wave theory, and how to use every feature, in
+  both apps: the **Guide** button (or the `?` key) on the web, **Help ▸ Investing 101 guide**
+  (Shift+F1) on Windows. It is education, not financial advice.
 
 ## Data sources and your API keys
 
