@@ -1,4 +1,8 @@
+<img src="docs/icon/tidewatch.svg" width="96" height="96" align="right" alt="The TideWatch icon: a five-wave count rising over the tide, its fifth wave in magenta">
+
 # TideWatch
+
+By **Varangian Forge**
 
 **An Elliott Wave scanner for stock price history.** TideWatch reads daily prices for Elliott
 impulse structures: charts with waves 1–4 in place and wave 5 still to come, or with wave 5
@@ -136,6 +140,7 @@ Windows SmartScreen will warn on first run.
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 -->
 
+- **Author and maintainer:** Varangian Forge, which works on GitHub as the account below
 - **Committers and reviewers:** [cwgilgalad](https://github.com/cwgilgalad)
 - **Approvers:** [cwgilgalad](https://github.com/cwgilgalad)
 
@@ -148,7 +153,8 @@ How signing works:
 
 ## Licence
 
-TideWatch is released under the [MIT License](LICENSE). The fonts embedded in the web app are under
+TideWatch is made by Varangian Forge and released under the [MIT License](LICENSE), copyright (c) 2026
+Varangian Forge. The fonts embedded in the web app are under
 the SIL Open Font License 1.1, and the Windows exe bundles the .NET runtime, which is MIT-licensed.
 Details are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

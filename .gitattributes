@@ -15,6 +15,7 @@
 
 *.png     binary
 *.ico     binary
+*.svg     text
 *.zip     binary
 
 # Git hooks have no extension, so `* text=auto` above hands them CRLF on a Windows checkout and

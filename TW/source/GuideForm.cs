@@ -26,6 +26,7 @@ public sealed class GuideForm : Form
     {
         _shortcutLines = shortcutLines;
         Text = "Investing 101 guide — Tidewatch";
+        Icon = Theme.AppIcon;
         BackColor = Theme.Panel;
         ForeColor = Theme.Txt;
         Font = Theme.Disp(9f);

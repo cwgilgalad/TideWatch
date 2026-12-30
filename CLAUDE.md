@@ -1,6 +1,6 @@
 # TideWatch — Project Handoff & Preferences
 
-**Current versions: HTML app v1.27.0 (`APP_VERSION`) · Windows app v1.23.0
+**Current versions: HTML app v1.28.0 (`APP_VERSION`) · Windows app v1.24.0
 (`<Version>` in `TW/source/Tidewatch.csproj` — `AppInfo.AppVersion` reads it off the assembly,
 so bump the csproj and nothing else).**
 *(Keep this doc updated with every change — version table, CHANGELOG.md, affected sections.)*
@@ -28,7 +28,10 @@ TideWatch scans stock price history for Elliott Wave structures. It ships in two
      privacy statement in the same commit.
   4. **The publisher is Varangian Forge (since v1.22.2, 2026-11-26), and no personal name goes in
      any tracked file.** It is the name in `LICENSE`, in the exe's Company and Copyright, and on
-     commits, with the GitHub no-reply address as the email. Write "the author" or "the owner" in
+     commits, with the GitHub no-reply address as the email. **It is also the author, wherever an
+     author is named (since v1.24.0 / v1.28.0, 2026-12-30):** `AppInfo.Author` in C#, `APP_AUTHOR` in
+     JS, the README, the guide. `Smoke.cs` fails if they differ. The README's signing-policy roles
+     keep the GitHub account, because SignPath asks who holds them. Write "the author" or "the owner" in
      prose, and `<you>` or `$HOME` in paths. `make_public_repo.py` reads the private names from the
      history at run time and refuses to export a file that contains one, or any
      `X:\Users\<someone>` path.
@@ -224,6 +227,7 @@ TideWatch scans stock price history for Elliott Wave structures. It ships in two
 | `TW/smoke/.yahoo_cache/` | The pinned tape — 40 symbols, ~50k real daily bars, **tracked on purpose**. It is named as a cache because that is what the tool treats it as, but it is kept in git so `--cache-only` reproduces a finding offline: a fresh pull would not necessarily contain the window that produced one. Deliberately mixed — mega-cap, dead-flat utility, meme volatility, a low-priced name where tick size is a large fraction of price, and an index proxy. **Not in the public repository**: Yahoo's terms do not allow redistribution. It is git-ignored there, the checks that need it skip with a message, and `make_public_repo.py --copy-tape` puts a local copy into the public clone. The calibration (`engine_study.py --check`) reproduces only on this exact tape, so keep it. |
 | **`TW/ui/ui_checks.cs`** | **The Windows UI driver (2026-11-26).** A file-based C# program: `dotnet run TW\ui\ui_checks.cs -- <path-to-Tidewatch.exe> <out-dir>`. It drives the published exe through UI Automation and posted mouse messages, with no global keystrokes, and checks the handoff's §4a list, screenshotting each step into the out dir. It covers the cards, the detail and its track record, the Changed badge, live demo quotes, the CSV (26 columns, byte-order mark), What's new, the self-check rows, the key help, Explore (including an approaching count), the rail grip at both stops with View ▸ Reset the layout, the 880×620 minimum and the rail fold. **It needs a fresh profile and your hands off the mouse**: back up `%APPDATA%\Tidewatch`, empty it, run, then restore it and compare hashes. The save dialog ignores the typed path, so the driver moves the export out of Documents itself. It lives outside `TW/source` and `TW/smoke` because both csprojs compile every `.cs` under them. It is not in CI, which has no desktop. It reads the UI's wording, so a copy change fails it on purpose. |
 | **`docs/guide/guide.md`** + `make_guide.py` | **The in-app guide (2026-12-29; HTML v1.27.0, Windows v1.23.0).** Investing 101 with Elliott Wave, and every feature, in 33 chapters. `guide.md` is the ONE source; `make_guide.py` writes it into the HTML's `GUIDE` array (between `/* GUIDE:BEGIN */` and `/* GUIDE:END */`) and into `TW/source/GuideContent.cs`. Edit `guide.md`, run `py docs/guide/make_guide.py`, commit all three; CI runs it with `--check`. `@web` / `@win` lines and `{TOKENS}` (top of the script) carry each app's own labels. **When a feature or a label changes, update its chapter in the same commit.** The *Strength and fit* table quotes `Engine.Calibration`, and `GuideSuite` fails when the two differ: after re-measuring, update the table and the sentences round it. **`TW/smoke/guide_layout.py`** measures the guide in headless Edge at 1280×900 and 390×844 (CI too, with screenshots); run it after any change to the guide's markup or styles. Windows: `Guide.cs` (shapes, no WinForms, also compiled by the smoke suite) and `GuideForm.cs` (Help ▸ Investing 101 guide, Shift+F1, modeless). HTML: the Guide pill, the `?` key, and `[data-guide="<chapter id>"]` links, wired by delegation. |
+| **`docs/icon/make_icon.py`** | **The icon (2026-12-30; HTML v1.28.0, Windows v1.24.0).** The ONE source of every copy: `TW/source/Tidewatch.ico` (the exe's icon, and embedded for `Theme.AppIcon`, which every form sets), `tidewatch.svg` (README), `tidewatch-512.png`, `preview.png` (the sheet to look at), and the links between `<!-- ICON:BEGIN -->` and `<!-- ICON:END -->` in the HTML app. Edit the shapes in the script, run it, look at the preview, commit the lot; CI runs `--check`. **A new form sets `Icon = Theme.AppIcon`**, or it shows the WinForms default. If the Graphite redesign changes the palette, the colours at the top of the script change with it. |
 | `TW/publish/` | Self-contained win-x64 single-file build (`Tidewatch.exe`, ~111 MB since the net10.0 move; git-ignored — rebuild with the publish command below). Genuinely one file now: the net8.0 publish left six native DLLs loose beside it, and the exe copied alone took 17 s to open a window while it unpacked them. |
 | `.githooks/post-merge` | Pushes `main` to GitHub after a merge lands there, and does nothing on any other branch. Replaced the 30-minute autosync task on 2026-08-10. Enable per clone: `git config core.hooksPath .githooks`. |
 | **`RELEASES.md`** | The release index — every version that ever shipped, with its tag and a
@@ -248,6 +252,7 @@ the WindowsDesktop 10 runtime are on this machine):
 dotnet build TW/source -c Release          # 0 warnings / 0 errors expected
 dotnet run --project TW/smoke -c Release   # engine parity (demo + fuzz) + invariants + practitioner parity + planted + format + tape + guide — must PASS (~73k checks)
 py docs/guide/make_guide.py --check        # the guide in both apps matches docs/guide/guide.md (drop --check to rebuild them)
+py docs/icon/make_icon.py --check          # every copy of the icon is the one the script draws (drop --check to rewrite them)
 py TW/smoke/guide_layout.py [folder]       # the web guide in a real browser at 1280x900 and 390x844 (screenshots into the folder)
 py TW/smoke/engine_study.py                # report: base rates vs noise, walk-forward edge, repaint (after any engine change)
 py TW/smoke/make_fixtures.py               # re-capture demo ground truth (only if the JS engine changed)

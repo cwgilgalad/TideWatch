@@ -1,6 +1,6 @@
 # Third-party notices
 
-TideWatch is MIT-licensed (see [LICENSE](LICENSE)). It also contains, or ships with, the work of
+TideWatch is by Varangian Forge and is MIT-licensed (see [LICENSE](LICENSE)). It also contains, or ships with, the work of
 others under their own licences, listed here.
 
 ## Fonts embedded in `tidewatch-elliott-scanner.html`

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="TideWatch">
+  <!-- TideWatch's icon, by Varangian Forge (MIT). Written by docs/icon/make_icon.py: edit that, not this. -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2a1f4d"/><stop offset="1" stop-color="#0c0818"/></linearGradient>
+    <linearGradient id="w0" gradientUnits="userSpaceOnUse" x1="0" y1="366.1" x2="0" y2="512"><stop stop-color="#2ae0f0" stop-opacity="0.34"/><stop offset="1" stop-color="#2ae0f0" stop-opacity="0.153"/></linearGradient>
+    <linearGradient id="w1" gradientUnits="userSpaceOnUse" x1="0" y1="409.6" x2="0" y2="512"><stop stop-color="#2ae0f0" stop-opacity="0.42"/><stop offset="1" stop-color="#2ae0f0" stop-opacity="0.189"/></linearGradient>
+    <clipPath id="t"><rect width="512" height="512" rx="115.2"/></clipPath>
+  </defs>
+  <g clip-path="url(#t)">
+  <rect width="512" height="512" fill="url(#g)"/>
+  <path d="M0 366.1 L10.7 369.4 L21.3 372.7 L32 375.7 L42.7 378.5 L53.3 381 L64 383.1 L74.7 384.7 L85.3 385.9 L96 386.5 L106.7 386.5 L117.3 386 L128 385 L138.7 383.5 L149.3 381.5 L160 379.1 L170.7 376.3 L181.3 373.3 L192 370.1 L202.7 366.8 L213.3 363.4 L224 360.1 L234.7 357 L245.3 354.2 L256 351.6 L266.7 349.4 L277.3 347.7 L288 346.5 L298.7 345.8 L309.3 345.6 L320 346 L330.7 346.9 L341.3 348.3 L352 350.2 L362.7 352.6 L373.3 355.3 L384 358.2 L394.7 361.4 L405.3 364.7 L416 368.1 L426.7 371.4 L437.3 374.5 L448 377.5 L458.7 380.1 L469.3 382.3 L480 384.1 L490.7 385.5 L501.3 386.3 L512 386.6 V512 H0 Z" fill="url(#w0)"/>
+  <path d="M0 418.5 L10.7 415.7 L21.3 412.8 L32 409.8 L42.7 406.8 L53.3 403.9 L64 401.1 L74.7 398.6 L85.3 396.3 L96 394.4 L106.7 392.9 L117.3 391.9 L128 391.3 L138.7 391.2 L149.3 391.6 L160 392.5 L170.7 393.8 L181.3 395.6 L192 397.7 L202.7 400.2 L213.3 402.9 L224 405.8 L234.7 408.8 L245.3 411.8 L256 414.7 L266.7 417.6 L277.3 420.2 L288 422.5 L298.7 424.5 L309.3 426 L320 427.2 L330.7 427.8 L341.3 428 L352 427.7 L362.7 426.9 L373.3 425.7 L384 424 L394.7 421.9 L405.3 419.5 L416 416.9 L426.7 414 L437.3 411 L448 408 L458.7 405 L469.3 402.2 L480 399.5 L490.7 397.2 L501.3 395.1 L512 393.4 V512 H0 Z" fill="url(#w1)"/>
+  </g>
+  <rect x="3.1" y="3.1" width="505.9" height="505.9" rx="112.1" fill="none" stroke="#544686" stroke-width="6.1"/>
+  <g fill="none" stroke-width="37.9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M378.9 192 L435.2 89.6" stroke="#ff2d8f"/>
+    <path d="M71.7 327.7 L153.6 204.8 L215 273.9 L320 120.3 L378.9 192" stroke="#2ae0f0"/>
+  </g>
+  <circle cx="435.2" cy="89.6" r="31.7" fill="#ff2d8f"/>
+</svg>

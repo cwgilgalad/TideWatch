@@ -9,6 +9,7 @@ CLAUDE.md's standard for the HTML app is "measure the layout, don't eyeball it",
   - contents list on a desktop, chapter menu on a phone, and touch-sized controls there;
   - search finds, marks and brings the first match into view;
   - "Run a demo scan now" fills the grid, and Escape over the detail panel closes only the guide;
+  - the page's icons open at the sizes they claim, and the rail ends with the author's name;
   - the self-check has a green Guide row, and nothing reached the console or the network.
 
   python TW/smoke/guide_layout.py [folder for screenshots]
@@ -77,6 +78,21 @@ def run(browser, name, w, h, shots):
     ok(pill["x"] >= 0 and pill["x"] + pill["width"] <= w, f"the Guide pill is off the screen {pill}")
     ok(pill["x"] + pill["width"] <= ver["x"] + 1 or pill["y"] + pill["height"] <= ver["y"] + 1, "the Guide pill overlaps the version pill")
     ok(page.evaluate("() => document.documentElement.scrollWidth") <= w, "the first screen scrolls sideways")
+
+    # the icon and the author's name (since HTML v1.28.0): every embedded picture opens at the size its
+    # link claims, and the credit is the last line of the rail, on one line, clear of the Scan bar
+    icons = page.evaluate("""async () => Promise.all([...document.querySelectorAll('link[rel=icon],link[rel=apple-touch-icon]')].map(async l => {
+        const i = new Image(); i.src = l.href; try { await i.decode(); } catch (_) {} return [l.sizes.value, i.naturalWidth + 'x' + i.naturalHeight]; }))""")
+    ok(len(icons) == 5 and all(a == b for a, b in icons), f"the page's icons: {icons}")
+    credit = page.locator("#credit")
+    credit.evaluate("e => e.scrollIntoView({block: 'center'})")
+    line, act = credit.bounding_box(), page.locator(".rail-act").bounding_box()
+    ok("Varangian Forge" in credit.inner_text(), "the rail does not name the author")
+    ok(line["x"] >= 0 and line["x"] + line["width"] <= w and line["height"] <= 40, f"the author's line does not fit: {line}")
+    ok(line["y"] + line["height"] <= act["y"] + 1, f"the author's line is under the Scan bar: {line} {act}")
+    notes.append(f"{len(icons)} icons, author's line {[round(line[k]) for k in ('x', 'y', 'width', 'height')]}")
+    shot("0-author")
+    page.evaluate("() => { window.scrollTo(0, 0); document.querySelector('.rail').scrollTop = 0; }")
 
     # the ways in, and Escape
     page.click("#guidepill")

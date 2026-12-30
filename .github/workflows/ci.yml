@@ -51,6 +51,11 @@ jobs:
       - name: Guide is built from its source
         run: python docs/guide/make_guide.py --check
 
+      # One drawing, many copies: the .ico, the PNG and SVG, and the ones inside the HTML app (since
+      # HTML v1.28.0 / Windows v1.24.0). A copy that is not what the script draws shows here.
+      - name: Every copy of the icon is the one the script draws
+        run: python docs/icon/make_icon.py --check
+
       # The guide in a real browser at 1280x900 and 390x844: every chapter fits, search, Escape, the
       # demo button. The screenshots are kept with the run, for a person to look at.
       - name: Guide fits and works on a desktop and a phone screen
@@ -97,3 +102,19 @@ jobs:
       # desktop render, which a hosted runner does not give.
       - name: Build, warnings as errors
         run: dotnet build TW/source -c Release -warnaserror
+
+      # Read back off the built exe, the way Explorer reads it.
+      - name: The exe carries its icon and its author
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem TW/source/bin/Release -Recurse -Filter Tidewatch.exe | Select-Object -First 1).FullName
+          $v = (Get-Item $exe).VersionInfo
+          Write-Host "$exe`n$($v.ProductName) $($v.ProductVersion), $($v.CompanyName), $($v.LegalCopyright)"
+          if ($v.CompanyName -ne 'Varangian Forge') { throw "Company is '$($v.CompanyName)'" }
+          Add-Type -AssemblyName System.Drawing
+          $got = [System.Drawing.Icon]::ExtractAssociatedIcon($exe).ToBitmap()
+          $want = [System.Drawing.Icon]::new((Resolve-Path TW/source/Tidewatch.ico).Path, 32, 32).ToBitmap()
+          $off = 0
+          foreach ($y in 0..31) { foreach ($x in 0..31) { if ($got.GetPixel($x, $y) -ne $want.GetPixel($x, $y)) { $off++ } } }
+          Write-Host "icon $($got.Width)x$($got.Height), $off pixels differ from Tidewatch.ico"
+          if ($got.Width -ne 32 -or $off -gt 0) { throw 'the exe does not show Tidewatch.ico' }

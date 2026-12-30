@@ -1,6 +1,6 @@
 # Changelog — TideWatch
 
-All notable changes to the HTML app and the Windows (C#) app, newest first. Any commit that
+TideWatch is by Varangian Forge. All notable changes to the HTML app and the Windows (C#) app, newest first. Any commit that
 changes content or behavior adds an entry here — and bumps the affected app's version — in
 the same commit; the HTML app's in-app `CHANGELOG` array and the Windows app's
 `AppInfo.Changelog` stay in step with this file. Version bumps are tagged `component-vX.Y.Z`
@@ -8,6 +8,33 @@ at the commit that ships them. (Moved out of CLAUDE.md on 2026-07-18 when tracki
 standardized across all of the author's repos.)
 
 ---
+
+- **2026-12-30 — An icon, and Varangian Forge named as the author everywhere (HTML app v1.28.0,
+  Windows app v1.24.0).**
+
+  Asked for on 2026-12-30: an icon for the program, and Varangian Forge listed as the author
+  everywhere in the program and on GitHub, the main page included.
+  - **The mark** is what the program looks for: waves 1 to 4 in cyan, wave 5 still to come in magenta,
+    and the tide under them, on the app's violet-black ground. It carries its own dark tile, so it
+    reads the same on a light and a dark taskbar. Sizes under 40 px have their own heavier cut, and
+    16 px is placed on the pixel grid by hand, because the large drawing turns to mush there.
+  - **One source.** `docs/icon/make_icon.py` (standard-library Python) draws every copy: the `.ico`
+    (nine sizes, 16 to 256), the SVG and PNG, `preview.png`, and the ones inside the HTML app. CI runs
+    it with `--check`, comparing pixels.
+  - **Windows app.** The exe's icon (Explorer, shortcuts, the taskbar) and every window's title bar.
+    CI reads the icon and the company name back off the built exe.
+  - **HTML app.** Browser tab and bookmark icons, and one for a phone's home screen, embedded in the
+    file (about 50 KB). No new network address.
+  - **The name.** Until now it was in `LICENSE`, the exe's file properties and one old release note.
+    It is now the last line of the settings rail in both apps, on the *What's new* list, in the guide,
+    in **Help ▸ About** on Windows, in the HTML page's details, and in the README, the notices, this
+    file and the draft notes a release starts from. The smoke suite fails if the two apps, the exe's
+    Company, `LICENSE` or the README stop agreeing on it.
+  - **Left alone on purpose.** The font and .NET credits belong to their own authors. The README's
+    *Code signing policy* still names the GitHub account in each role, because SignPath asks for the
+    people who hold them; the author's name is a line above.
+  - **Not yet checked by a person:** the title bar and taskbar on a real Windows desktop, and adding
+    the page to a phone's home screen.
 
 - **2026-12-29 — A built-in guide: Investing 101 with Elliott Wave theory, and every feature
   (HTML app v1.27.0, Windows app v1.23.0).**

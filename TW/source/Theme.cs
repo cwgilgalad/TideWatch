@@ -40,6 +40,23 @@ public static class Theme
     public static readonly Color TraceDim = ColorTranslator.FromHtml("#0b2a33"); // primary button ground
     public static readonly Color PanelLit = ColorTranslator.FromHtml("#1b1530"); // card under the cursor
 
+    /// <summary>The app's icon at every size (since v1.24.0), or null if it cannot be read: a missing
+    /// picture is no reason for a scanner not to start. Shared by every window for the life of the
+    /// process, like the fonts below, so callers must NOT dispose it. It is read from a resource and
+    /// not from the exe, because ExtractAssociatedIcon hands back one 32px picture, and a title bar
+    /// wants 16 and a scaled taskbar 48.</summary>
+    public static readonly Icon? AppIcon = LoadIcon();
+
+    static Icon? LoadIcon()
+    {
+        try
+        {
+            using var s = typeof(Theme).Assembly.GetManifestResourceStream("Tidewatch.ico");
+            return s == null ? null : new Icon(s);
+        }
+        catch { return null; }
+    }
+
     // Space Grotesk / IBM Plex Mono aren't system fonts; Segoe + Consolas stand in.
     //
     // These are CACHED and shared for the life of the process. A card's OnPaint

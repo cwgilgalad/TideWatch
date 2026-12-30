@@ -14,11 +14,22 @@ public static class AppInfo
     public static readonly string AppVersion =
         typeof(AppInfo).Assembly.GetName().Version is { } v ? $"{v.Major}.{v.Minor}.{v.Build}" : "0.0.0";
 
+    /// <summary>Who makes TideWatch, wherever the app says so. The HTML app's APP_AUTHOR, the exe's
+    /// Company and LICENSE carry the same name, and the smoke suite fails if one of them differs.</summary>
+    public const string Author = "Varangian Forge";
+
     public record Release(string V, string Date, bool Current, string[] Notes);
 
     public static readonly Release[] Changelog =
     {
-        new("1.23.0", "2026-12-29", true, new[]
+        new("1.24.0", "2026-12-30", true, new[]
+        {
+            "Tidewatch has an icon: waves 1 to 4 in cyan, wave 5 still to come in magenta, and the tide under them. " +
+            "It is on the exe, on every window's title bar and on the taskbar.",
+            "Made by Varangian Forge. The name was only in the exe's file properties and the licence. It is now at the " +
+            "foot of the settings rail, in Help > About, at the top of this list and in the guide.",
+        }),
+        new("1.23.0", "2026-12-29", false, new[]
         {
             "A built-in guide, Help > Investing 101 guide (Shift+F1): Elliott Wave investing from the ground up, and " +
             "every feature of Tidewatch. Thirty-three chapters in four parts: the basics of stocks, orders and risk " +

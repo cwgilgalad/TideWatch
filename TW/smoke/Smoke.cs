@@ -181,4 +181,19 @@ Console.WriteLine(TapeSuite.TapeSkipped
 // whose prices are the ones the engine and the formatter would print.
 if (!GuideSuite.Run(smokeDir)) return 1;
 Console.WriteLine("PASS — the guide is complete, matches the HTML app chapter for chapter, and its worked example adds up.");
+
+// One author, everywhere (since v1.24.0): the name both apps print, the exe's Company and the licence.
+string root = Path.GetFullPath(Path.Combine(smokeDir, "..", ".."));
+var credits = new (string File, string Must)[]
+{
+    ("LICENSE", $"Copyright (c) 2026 {AppInfo.Author}"),
+    ("README.md", $"By **{AppInfo.Author}**"),
+    ("TW/source/Tidewatch.csproj", $"<Company>{AppInfo.Author}</Company>"),
+    ("tidewatch-elliott-scanner.html", $"const APP_AUTHOR='{AppInfo.Author}';"),
+    ("tidewatch-elliott-scanner.html", $"<meta name=\"author\" content=\"{AppInfo.Author}\">"),
+};
+var uncredited = credits.Where(c => !File.ReadAllText(Path.Combine(root, c.File)).Contains(c.Must)).ToArray();
+foreach (var c in uncredited) Console.WriteLine($"  {c.File} does not say: {c.Must}");
+if (uncredited.Length > 0) return 1;
+Console.WriteLine($"PASS — both apps, the exe, the licence and the README name {AppInfo.Author}.");
 return 0;
