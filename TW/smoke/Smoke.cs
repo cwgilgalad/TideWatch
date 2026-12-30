@@ -177,6 +177,9 @@ Console.WriteLine(TapeSuite.TapeSkipped
     ? "PASS — both apps flag the same data. (The planted-split oracle needs the pinned tape, which is absent here.)"
     : "PASS — both apps flag the same data, and every planted split is found where the rule says.");
 
+// Momentum (since v1.25.0): beside the count, never in it; both apps must read it alike.
+if (!MomentumSuite.Run(Path.Combine(smokeDir, "momentum_fixtures.json"))) return 1;
+
 // The in-app guide (since v1.23.0): well formed, the same chapters in both apps, and a worked example
 // whose prices are the ones the engine and the formatter would print.
 if (!GuideSuite.Run(smokeDir)) return 1;

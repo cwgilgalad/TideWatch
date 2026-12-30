@@ -23,6 +23,8 @@ public class Prefs
     public int StrV { get; set; }          // 2 = Str saved under the measured-evidence meaning (v1.16.0+)
     public double MinLiq { get; set; } = 250000;   // the liquidity filter, median dollar volume (v1.18.0+); 0 = any
     public bool NoJumps { get; set; }              // hide charts with a one-day jump (v1.18.0+)
+    public string MomAgainst { get; set; } = "market";      // rank momentum against the US market, or "scan" (v1.25.0+)
+    public bool[] Mom { get; set; } = { true, true, true, true };   // top fifth, middle, bottom fifth, no rank
     public bool LiveQuotes { get; set; }           // a live quote on each card after a scan (v1.22.0+)
     public string ExSym { get; set; } = "AAPL";
     public int Offset { get; set; }        // Discover resume cursor — survives restarts
@@ -56,6 +58,8 @@ public static class Storage
     static string QuotaPath => Path.Combine(Dir, "quota.json");
     static string ScansPath => Path.Combine(Dir, "scans.json");
     static string PennyPath => Path.Combine(Dir, "penny.json");
+    static string MarketPath => Path.Combine(Dir, "market.json");
+    static string CommonPath => Path.Combine(Dir, "common.json");
 
     static readonly JsonSerializerOptions JsonOpts = new() { WriteIndented = true };
 
@@ -124,6 +128,48 @@ public static class Storage
     public static void SavePenny(PennyCache c)
     {
         try { WriteAtomic(PennyPath, JsonSerializer.Serialize(c, JsonOpts)); } catch { /* best-effort */ }
+    }
+
+    // ---- the market list momentum is ranked against (since v1.25.0) ----
+    // market.json holds the 1,000 most-traded stocks' year for one session, rebuilt at most once a day;
+    // common.json holds which tickers are common stock, kept for 30 days. Deleting either only costs the
+    // next scan the requests that build it again.
+    public sealed class MarketCache
+    {
+        public string Built { get; set; } = "";
+        public string Session { get; set; } = "";
+        public string Mid { get; set; } = "";
+        public string Base { get; set; } = "";
+        public string Tickers { get; set; } = "";              // comma-separated, best year first
+        public double[] Ret { get; set; } = Array.Empty<double>();
+        public double[] Last { get; set; } = Array.Empty<double>();
+    }
+    public sealed class CommonCache
+    {
+        public string Built { get; set; } = "";
+        public string Tickers { get; set; } = "";
+    }
+    static readonly JsonSerializerOptions Compact = new();
+    public static (string Built, Providers.MarketList List)? LoadMarket()
+    {
+        if (ReadJson<MarketCache>(MarketPath) is not { } c) return null;
+        var t = (c.Tickers ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries);
+        if (t.Length == 0 || c.Ret?.Length != t.Length || c.Last?.Length != t.Length) return null;
+        return (c.Built, new Providers.MarketList(c.Session, c.Mid, c.Base, t.Select((s, i) => new Providers.MarketRow(s, c.Ret[i], c.Last[i])).ToList()));
+    }
+    public static void SaveMarket(string built, Providers.MarketList m)
+    {
+        var c = new MarketCache
+        {
+            Built = built, Session = m.Session, Mid = m.Mid, Base = m.Base, Tickers = string.Join(",", m.Names.Select(r => r.Ticker)),
+            Ret = m.Names.Select(r => r.Ret).ToArray(), Last = m.Names.Select(r => r.Last).ToArray(),
+        };
+        try { WriteAtomic(MarketPath, JsonSerializer.Serialize(c, Compact)); } catch { /* best-effort */ }
+    }
+    public static CommonCache? LoadCommon() => ReadJson<CommonCache>(CommonPath) is { Tickers.Length: > 0 } c ? c : null;
+    public static void SaveCommon(CommonCache c)
+    {
+        try { WriteAtomic(CommonPath, JsonSerializer.Serialize(c, Compact)); } catch { /* best-effort */ }
     }
 
     // ---- the scan memory (since v1.20.0): each symbol's last call, per source and settings ----

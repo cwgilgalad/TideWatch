@@ -22,12 +22,12 @@
 % Start here
 
 # start | Welcome: how to use this guide
-TideWatch looks for **Elliott Wave patterns** in stock price history and tells you, in plain words, where each pattern says it is, where it would be proven wrong, and how that kind of setup has actually done in the past. This guide teaches the ideas behind it from the ground up, then walks through every part of the app. TideWatch and this guide are made by **Varangian Forge**.
+TideWatch **ranks stocks by momentum** and **counts their Elliott waves**, so you can study both readings together. Momentum says how a stock has done next to others. The wave count tells you, in plain words, where a pattern says the stock is, where it would be proven wrong, and how that kind of setup has actually done in the past. This guide teaches the ideas behind it from the ground up, then walks through every part of the app. TideWatch and this guide are made by **Varangian Forge**.
 
 It has four parts. You can read it in order, or jump to what you need:
 - **Investing 101** covers what a stock, a price chart and a trade are, and the risk habits that matter more than any pattern.
 - **Elliott Wave theory** explains the waves, the rules, the guidelines, Fibonacci ratios, and the mistakes people make with them.
-- **Using TideWatch** goes control by control, and section by section through a result.
+- **Using TideWatch** explains the momentum ranking, then goes control by control, and section by section through a result.
 - **Putting it together** is a worked session, a practice plan and a glossary.
 
 ## The quickest start
@@ -120,8 +120,8 @@ A **simple moving average (SMA)** is the average close of the last N days. The 2
 ## Linear and log scale
 On a **linear** scale, each dollar takes the same space. On a **log** scale, each *percent* takes the same space, so a move from $10 to $20 looks the same as $100 to $200. Log scale makes long histories and big moves easier to compare. Explore has a **Log** switch.
 
-## Momentum and RSI
-The **Relative Strength Index (RSI)** measures how strong recent up days have been compared with recent down days, on a scale of 0 to 100, usually over 14 days. TideWatch uses a 14-day RSI to compare the strength of wave 3 with the strength of wave 5. More on that under *Momentum and divergence*.
+## RSI: how strong a move is
+The **Relative Strength Index (RSI)** measures how strong recent up days have been compared with recent down days, on a scale of 0 to 100, usually over 14 days. TideWatch uses a 14-day RSI to compare the strength of wave 3 with the strength of wave 5. More on that under *RSI divergence*.
 
 % Elliott Wave theory
 
@@ -270,16 +270,18 @@ When five waves have just finished, the call is the **reversal**, so the levels 
 - If a projection lands at or below zero (it can happen on a stock that has already fallen most of the way to nothing), TideWatch **withholds the target** and explains why. The stop and invalidation still hold.
 - If waves 1 to 4 are in place but price has already reached the wave-5 target, the card says **target already reached** and reads HOLD, because the move it pointed at has happened.
 
-# momentum | Momentum and divergence
+# momentum | RSI divergence: wave 5 against wave 3
 A real wave 3 is usually strong in every way. A wave 5 often makes a new price extreme with **less momentum** behind it. That mismatch is called **divergence**, and it is one of the classic signs that a move is late.
 
 TideWatch measures a 14-day RSI at the end of wave 3 and at the end of wave 5 (or at today's price, while wave 5 is still under way), and tells you which of three readings applies:
 - **Divergence:** price went past the wave-3 extreme, but RSI fell. That is the signature of a fifth wave, not a third.
-- **Momentum confirms:** price went past wave 3 and RSI went with it. No divergence yet, which argues the move is not finished.
+- **RSI confirms:** price went past wave 3 and RSI went with it. No divergence yet, which argues the move is not finished.
 - **Nothing to diverge from:** price has not exceeded the wave-3 extreme yet.
 
-@web You will find this reading under **Invalidation & targets** in the detail view.
-@win You will find this reading in the **Momentum** section of the detail window.
+@web You will find this reading under **RSI, wave 5 against wave 3** in the detail view.
+@win You will find this reading under **RSI, wave 5 against wave 3** in the detail window.
+
+This is about the strength of one wave inside one chart. It is a different thing from the **momentum rank**, which compares a stock's past year with other stocks. That one has its own chapter, *Momentum: which stocks are leading*.
 
 # mistakes | Common mistakes and honest limits
 ## Mistakes people make with Elliott Wave
@@ -326,7 +328,7 @@ TideWatch needs daily prices. It does not sell or bundle data. You choose a **so
 | Source | Free tier | Good for |
 | Demo | built in, offline, unlimited | learning and trying features; the prices are synthetic |
 | Twelve Data | 800 requests a day, 8 a minute | screening a universe; the practical free choice |
-| Massive | 5 a minute, no daily cap, 2 years of end-of-day prices | steady scans; it also builds the Penny stocks universe |
+| Massive | 5 a minute, no daily cap, 2 years of end-of-day prices | steady scans; it also builds the Penny stocks universe and the market list momentum is ranked against |
 | Financial Modeling Prep | 250 a day | mid-size screens, about 5 years of history |
 | Alpha Vantage | 25 a day, latest 100 sessions | a short watchlist only; prices are not split-adjusted |
 | Finnhub | history needs a paid plan | paid keys; free keys get quotes only |
@@ -342,7 +344,7 @@ Limits were checked in November 2026. Providers change them, so check their own 
 {SRC} has the full table of providers and a **connectivity self-check**. It tests the engine, the charts, saved-key storage, and whether each provider answers with your key. Providers without a saved key show a warning, which is expected.
 
 ## Privacy in one paragraph
-TideWatch sends nothing anywhere at startup and has no tracking. Requests go only to the source you picked, when you scan, load a chart, run the self-check, build the penny universe or turn on live quotes. Your settings, keys and scan memory stay on your own computer.
+TideWatch sends nothing anywhere at startup and has no tracking. Requests go only to the source you picked, when you scan, load a chart, run the self-check or turn on live quotes. If you have saved a Massive key, a scan on any source also asks Massive, at most once a day, for the lists behind the market ranking and the Penny stocks and Momentum leaders universes; choose **This scan only** to leave the ranking list out. Your settings, keys and scan memory stay on your own computer.
 
 > Demo mode is the best classroom. Its prices are made up, but the analysis is exactly the same code that reads real prices.
 
@@ -362,6 +364,7 @@ The status line under **Matches** says how many were scanned, how many matched, 
 Use this mode to screen a whole list and let TideWatch find the interesting charts.
 ## Universes
 - **Dow 30** and **Large-cap sample** are built in.
+- **Momentum leaders** is the top fifth of the US market by momentum: about 200 stocks out of the 1,000 most-traded. Momentum picks the stocks, and the wave count reads their charts. It needs a Massive key. See *Momentum: which stocks are leading*.
 - **Penny stocks · under $5, liquid** is built from one Massive request that lists every US stock's latest day, keeping common stocks under $5 that trade enough to matter. It needs a Massive key, and it is cached for the day. The scan itself can then run on any source.
 - **Custom list** lets you paste your own tickers (commas, spaces or new lines).
 
@@ -372,6 +375,40 @@ Use this mode to screen a whole list and let TideWatch find the interesting char
 The hint under the universe estimates how long a scan will take on your source.
 
 ! Penny stocks move fast, trade thinly and are easy to push around. Treat any pattern on them with extra caution and smaller size.
+
+# ranking | Momentum: which stocks are leading
+Momentum asks a simple question: how has this stock done over the past year, next to other stocks? It is a different method from Elliott Wave. Momentum looks **across many stocks** and says which ones have been leading. The wave count looks **inside one chart** and says where that stock may stand.
+
+## How it is measured
+- TideWatch takes the price change over the past year and **leaves out the latest month**, because a stock's latest month often partly reverses. That month is shown on a line of its own.
+- In trading days, that is the change from 252 days ago to 21 days ago. It needs 253 days of prices. A newer stock shows "needs 253 days" and how many it has.
+- It is a price change only. Dividends are not counted.
+- The **rank** says how many of the other stocks it is ahead of. A rank of 95 means its year beat 95% of them.
+- The five small blocks are **five fifths** of the list, and one is lit. They are plain white on purpose: this is not a buy or sell mark.
+
+## What it is ranked against
+@web The **Momentum** section of the rail has **Rank against**:
+@win The rail has **Rank momentum against**:
+- **The US market** means the 1,000 most-traded US common stocks at $5 or more, with funds left out. TideWatch builds that list from Massive's free plan: three requests a day, plus about six once a month to tell stocks from funds. It needs a saved Massive key, and it works whichever source you scan with. The first build of the month takes about two minutes.
+- **This scan only** ranks the stocks in your scan against each other. It takes 20 or more to rank. TideWatch also falls back to this when there is no market list.
+- Demo ranks its made-up stocks against a made-up market.
+**Show momentum** hides or shows the top fifth, the middle, the bottom fifth and stocks with no rank. It works on the results already on screen, so nothing is scanned again.
+
+## Why a card may show no rank
+- **needs 253 days:** the stock has not traded that long, or the source sends less than a year.
+- **prices not split-adjusted:** Alpha Vantage does not adjust its free prices for splits, so a year read from them could be wrong. With a Massive key, stocks on the market list get their momentum from there.
+- **list too short:** fewer than 20 stocks to rank against.
+- **past date:** you asked for an older date, and the market list is today's.
+
+## Reading the two together
+The detail view shows momentum first and the wave count second, with one line that sets them side by side. When a leading stock's count points down, or a lagging stock's count points up, TideWatch says plainly that **the two disagree**. It does not blend them into one score, and momentum never changes the count, the signal, the fit or the strength.
+
+## What the test found
+Momentum is one of the most studied patterns in stock prices, and its effect has shrunk since it became widely known. TideWatch's author tested this exact measure on 466 large US companies from 1991 to 2015. The top fifth did **0.22% better per 40-day trade** than the average stock, after costs. The likely range runs from −0.54% to +0.97%, so **it could be luck**. It did 0.84% better in the first half of those years and 0.21% worse in the second.
+- Companies that failed or were bought out were missing from that data, which may make momentum look weaker than it was.
+- Whether a leading stock with an upward count does better than either reading alone has not been tested, so TideWatch does not suggest that it does.
+
+! A high rank says a stock **has** gone up more than others. It does not say it will keep going. Leaders can fall fast, and many tend to fall together.
 
 # tuning | Wave tuning
 Two sliders decide how TideWatch reads waves. The theory behind them is in *Wave degree, threshold and depth*.
@@ -390,6 +427,7 @@ These settings apply to scans and to Explore. TideWatch remembers your choices b
 - **Show signals:** Buy, Sell and Hold. Hold is off by default because it usually means "nothing to do".
 - **Show strength:** Strong, Moderate and Low. See *Strength and fit*.
 - **Liquidity:** hide stocks that trade less than a dollar amount per day (median of the last 20 sessions). The default is $250k a day. A source that sends no volume is never hidden by this filter.
+- **Momentum:** has its own setting, **Show momentum**. See *Momentum: which stocks are leading*.
 - **Hide charts with a one-day jump:** hide charts that contain a one-day move the size of a stock split. See *Data checks*.
 - **Reset matches:** clear the results on screen.
 
@@ -399,6 +437,7 @@ The status line tells you how many results each filter hid, so a quiet scan is n
 Each match is a card. From top to bottom:
 - **Symbol and flags.** Small badges can appear: **Changed** (the call or count moved since your last scan), **Jump**, **Thin** and **Penny** (see *Data checks*). Hover over a badge to see the details.
 - **Price.** The last daily close, or a **live price** with a dot and its change, if live quotes are on.
+- **Momentum.** Which fifth of the list the stock's past year puts it in, its rank out of 100, and the year's change. If there is no rank, it says why. See *Momentum: which stocks are leading*.
 - **Signal · strength.** For example **BUY · strong**. The signal is the direction the count points. The strength is how this *kind* of setup has done in the past.
 - **Wave position.** Where the count says price is, with the date wave 4 or wave 5 ended.
 - **Sparkline.** A small line of the last 64 closes, so you can judge the shape before opening the card.
@@ -464,8 +503,11 @@ The detail view's **Track record** section gives the exact rate, its 95% range, 
 @web Opening a card slides in a panel from the right. Press **Esc** or click outside it to close.
 @win Opening a card opens a detail window. Press **Esc** to close it.
 
-## The header
-The symbol, price, company name (for well-known tickers), and the badge with signal, strength and fit. Short lines under it can note a **data-check jump**, a **change since your last scan**, the **live price**, the date wave 4 or 5 ended with the projected target, and the analyzed date range.
+## The header and momentum
+The symbol, price and company name (for well-known tickers) come first. Then **Momentum**: the rank, the fifth, and a chart of the year it is measured on, with the latest month dashed and marked as left out. One line under it sets momentum beside the wave count and says so when they disagree.
+
+## The wave count
+The badge gives signal, strength and fit. Short lines under it can note a **data-check jump**, a **change since your last scan**, the **live price**, the date wave 4 or 5 ended with the projected target, and the analyzed date range.
 
 ## The chart and its tools
 - **Fit pattern** frames the labeled waves. **Zoom in**, **Zoom out** and **Full view** do what they say.
@@ -478,8 +520,7 @@ The symbol, price, company name (for well-known tickers), and the badge with sig
 - **Track record:** the measured odds for this kind of setup (see *Strength and fit*).
 - **Data check:** the last bar's date and source, whether the source adjusts for splits, liquidity, penny status and any jumps.
 - **Invalidation & targets:** the target, the thesis stop, the rule invalidation, the **{CHAN}** where wave 5 meets the 2–4 trend channel, and the risk / reward from today's price.
-@web - **Momentum** (inside the same section): the RSI reading at waves 3 and 5.
-@win - **Momentum:** the RSI reading at waves 3 and 5.
+- **RSI, wave 5 against wave 3:** see *RSI divergence*.
 - **Elliott rule checks:** each hard rule with ✓ or ✕.
 - **Guidelines:** the tendencies, with ● or ○ and the observed ratio.
 - **Fibonacci relationships:** observed wave ratios beside the typical ones, and the projected wave-5 target.
@@ -500,6 +541,7 @@ Explore charts one stock in depth.
 ## What you get
 - **Candles** with volume underneath. Hover or tap a candle for its date, open, high, low, close and volume.
 - The **wave count** in white, read by the same engine and settings as a scan, on exactly this window of dates.
+- The **momentum line**, the same as on a card. Explore ranks against the market list a scan has built; it does not build one itself.
 - A **call line** with the signal badge, the wave position and any data-check badges, and a **Full analysis** button that opens the full detail view for this window.
 - **Stat tiles:** last close, day change, period change, period high and low, average and last volume, and the number of sessions.
 
@@ -542,18 +584,19 @@ The **Sort** menu above the cards orders them by:
 - **Pattern fit**, high to low,
 - **Track record vs market**, best first,
 - **Risk / reward**, best first,
+- **Momentum rank**, high to low,
 - **Symbol A–Z**.
 
 ## Export
-{EXPORT} saves the matches on screen, in the order shown, as a CSV file that opens in Excel or any spreadsheet. It has 26 columns, including signal, strength, fit, stage, wave dates, target, stop, invalidation, risk / reward, liquidity, data-check flags, what changed, and the live price. A scan is otherwise replaced by the next one, so export the ones you want to track or journal.
+{EXPORT} saves the matches on screen, in the order shown, as a CSV file that opens in Excel or any spreadsheet. It has 30 columns, including signal, strength, fit, stage, wave dates, target, stop, invalidation, risk / reward, liquidity, data-check flags, what changed, the live price, and the momentum return, rank, fifth and what it was ranked against. A scan is otherwise replaced by the next one, so export the ones you want to track or journal.
 
 # selfcheck | Self-check, privacy and your data
 ## Self-check
-{SRC} has **Run connectivity self-check**. It runs TideWatch's own tests of the engine, the data checks, the charts, storage, fonts and Demo mode, then tries each provider with your saved key. Use it when something seems off, such as a scan that stops after a few errors.
+{SRC} has **Run connectivity self-check**. It runs TideWatch's own tests of the engine, the data checks, momentum, the charts, storage, fonts and Demo mode, then tries each provider with your saved key. Use it when something seems off, such as a scan that stops after a few errors.
 
 ## Where your data lives
-@web Everything TideWatch remembers (settings, remembered keys, scan memory and the request count) stays in this browser's local storage, under names starting with `tidewatch:`. Clearing the site's data removes it.
-@win Everything TideWatch remembers (settings, encrypted keys, scan memory, the request count and an error log) stays in the `%APPDATA%\Tidewatch` folder. Deleting that folder removes it.
+@web Everything TideWatch remembers (settings, remembered keys, scan memory, the market list and the request count) stays in this browser's local storage, under names starting with `tidewatch:`. Clearing the site's data removes it.
+@win Everything TideWatch remembers (settings, encrypted keys, scan memory, the market list, the request count and an error log) stays in the `%APPDATA%\Tidewatch` folder. Deleting that folder removes it.
 There is no account, no telemetry and no update check.
 
 # keys | Keyboard and layout
@@ -580,7 +623,7 @@ Here is one sensible way to use TideWatch, practiced in Demo mode first.
 5. **Triage by eye.** Skip cards with a **Jump** or **Thin** badge unless you understand why. Look at the sparkline and the risk line.
 6. **Open the best one.** Read the hypothesis. Check that every **rule** passes. Count the guidelines met. Look at the **alternate count**: is it close?
 7. **Check the levels.** Is the stop close enough that a sensible position size is possible? Is the risk / reward at least 2 : 1? Do several Fibonacci projections cluster?
-8. **Check momentum.** For a complete five, divergence supports the call. For an approaching wave 5, momentum that still confirms supports it.
+8. **Check RSI and momentum.** For a complete five, RSI divergence supports the call. For an approaching wave 5, RSI that still confirms supports it. Then read the momentum rank: has this stock been leading or lagging, and does that agree with the count?
 9. **Look wider.** Open the stock in **Explore** with a longer date range. Does the count still make sense at a larger degree? What is the 50-day average doing?
 10. **Write the plan.** Entry, stop, target, position size from the 1% formula, and what would make you exit early.
 11. **Track it.** Export the CSV. Scan again tomorrow and watch for the **Changed** badge.
@@ -615,7 +658,7 @@ Here is one sensible way to use TideWatch, practiced in Demo mode first.
 | Candle | one day's open, high, low and close drawn as a body and wicks |
 | Correction | a move against the larger trend, usually in three waves |
 | Degree | the size level of a wave; waves contain smaller waves of lower degree |
-| Divergence | price makes a new extreme while momentum (RSI) does not |
+| Divergence | price makes a new extreme while RSI does not |
 | Expectancy | average result per trade, combining win rate and size of wins and losses |
 | Extension | a wave much longer than the others, usually wave 3 |
 | Fibonacci ratio | 0.236, 0.382, 0.5, 0.618, 1.0, 1.618, 2.618 and so on |
@@ -625,13 +668,14 @@ Here is one sensible way to use TideWatch, practiced in Demo mode first.
 | Impulse | a five-wave move in the direction of the trend |
 | Invalidation | the price at which a count breaks a hard rule |
 | Liquidity | how much money trades in a stock each day |
+| Momentum rank | how a stock's past year, without its latest month, compares with other stocks, from 0 to 99 |
 | Pivot | a swing high or swing low |
 | Projection | an estimate of where a wave might end, from other waves' lengths |
 | Recursion depth | how many levels of sub-waves TideWatch looks for |
 | Retracement | how much of a wave a correction gives back |
 | Reversal threshold | the smallest swing TideWatch counts as a new wave |
 | Risk / reward | potential gain divided by potential loss |
-| RSI | Relative Strength Index, a 0 to 100 momentum gauge |
+| RSI | Relative Strength Index, a 0 to 100 gauge of how strong recent up days were |
 | Rule | one of Elliott's three laws; breaking one kills the count |
 | SMA | simple moving average |
 | Stop | the price at which you exit because the idea failed |

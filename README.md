@@ -4,10 +4,11 @@
 
 By **Varangian Forge**
 
-**An Elliott Wave scanner for stock price history.** TideWatch reads daily prices for Elliott
-impulse structures: charts with waves 1–4 in place and wave 5 still to come, or with wave 5
-complete. It ranks what it finds by how cleanly the pattern fits, and by how that *kind* of setup
-has actually done afterwards.
+**TideWatch ranks stocks by momentum and counts their Elliott waves, so you can study both readings
+together.** Momentum says how a stock's past year compares with other stocks. The wave count reads
+its chart for Elliott impulse structures: waves 1–4 in place and wave 5 still to come, or wave 5
+complete. The two are shown side by side, never blended into one score, and TideWatch says so when
+they disagree. It is for research and charting, not a way to beat the market.
 
 It comes in two forms with one engine. The Windows engine is a line-by-line port of the web one, and
 a test suite holds the two to the same answers across tens of thousands of checks.
@@ -20,6 +21,7 @@ a test suite holds the two to the same answers across tens of thousands of check
 > **Not investment advice.** Elliott Wave labelling is subjective and prone to hindsight-fitting.
 > TideWatch outputs *pattern-fit hypotheses* about wave structure, not predictions. Its fit score
 > measures how cleanly price matches an Elliott template; it is not a probability of any outcome.
+> A momentum rank says how a stock has done, not where it goes next.
 > Treat every result as a starting point for your own analysis, never as a trade instruction.
 
 ## Download
@@ -33,10 +35,14 @@ Get both files from the [Releases](../../releases) page.
 ## What it does
 
 - **Three modes.**
-  - *Universe* screens a list of stocks: the Dow 30, a large-cap sample, penny stocks, or your own
-    list.
+  - *Universe* screens a list of stocks: the Dow 30, a large-cap sample, momentum leaders, penny
+    stocks, or your own list.
   - *Watchlist* scans the tickers you name.
   - *Explore* charts one symbol in detail, with the wave count drawn on the candles.
+- **Momentum, ranked against the market.** The price change over the past year, leaving out the
+  latest month, ranked against the 1,000 most-traded US common stocks at $5 or more, or within the
+  scan. It has its own filter and sort, and *Momentum leaders* scans the top fifth of the market. It
+  never changes a wave count.
 - **Strength is measured, not asserted.** *Strong*, *Moderate* and *Low* come from what each kind
   of setup actually did next on years of real prices, beside what the market did by itself. The
   pattern-fit score is shown, but it decides nothing.
@@ -64,13 +70,13 @@ prices, pick a source and paste your own free API key.
 |---|---|
 | Demo | Built in: synthetic, offline, unlimited |
 | [Twelve Data](https://twelvedata.com) | 800 requests a day, 8 a minute |
-| [Massive](https://massive.com) (formerly Polygon.io) | 5 a minute, no daily cap, end-of-day, two years. Builds the penny-stock universe in one request. |
+| [Massive](https://massive.com) (formerly Polygon.io) | 5 a minute, no daily cap, end-of-day, two years. Also builds the penny-stock universe and the market list momentum is ranked against. |
 | [Financial Modeling Prep](https://financialmodelingprep.com) | 250 a day |
 | [Alpha Vantage](https://www.alphavantage.co) | 25 a day, the latest 100 sessions |
 | [Finnhub](https://finnhub.io) | History needs a paid plan; quotes are free |
 
-**Your key stays on your machine.** It is sent only to the source you chose, and only when you ask
-TideWatch for data.
+**Your key stays on your machine.** It is sent only to the source it belongs to, and only when you
+ask TideWatch for data.
 
 - The Windows app stores keys encrypted with Windows' own data protection (DPAPI) in
   `%APPDATA%\Tidewatch\keys.json`.
@@ -82,12 +88,14 @@ This program will not transfer any information to other networked systems unless
 requested by the user or the person installing or operating it.
 
 - **No telemetry, analytics, crash reporting or update checks.** Nothing is sent at startup.
-- **Network requests go only to the data source you select.** They are made when you run a scan,
-  load a chart in Explore, run the self-check, build the penny-stock universe or turn on live
-  quotes. A request carries the ticker symbols, the date range and your API key for that source.
-  Demo mode makes none.
-- **Everything TideWatch remembers stays on your machine:** settings, keys, scan history, and its
-  count of requests it has spent.
+- **Network requests go only to the data source you select, and to Massive if you have saved a key
+  for it.** They are made when you run a scan, load a chart in Explore, run the self-check or turn
+  on live quotes. With a saved Massive key, a scan on any source also asks Massive for the lists
+  behind the penny-stock and momentum-leaders universes and the market ranking, at most once a day;
+  set *Rank against* to *This scan only* and the ranking asks for nothing. A request carries ticker
+  symbols or dates and your API key for that source. Demo mode makes none.
+- **Everything TideWatch remembers stays on your machine:** settings, keys, scan history, the
+  market list, and its count of requests it has spent.
   - Windows: `%APPDATA%\Tidewatch\`.
   - Web: the browser's local storage, under keys starting `tidewatch:`.
 
@@ -116,7 +124,8 @@ The publish settings live in `TW/source/Tidewatch.csproj`: self-contained win-x6
 
 - `TW/smoke` replays fixtures captured from the JavaScript engine against the C# engine, and adds
   oracle-free invariants, a planted-pattern suite with a real oracle, and checks of price
-  formatting, data checks and the provider parsers.
+  formatting, data checks, momentum and the provider parsers.
+- `TW/ui/launch` opens the Windows app's own windows and runs a Demo scan in them.
 - The capture scripts (`TW/smoke/make_*.py`) need Python and Playwright. They drive headless Edge
   on Windows, or Chromium elsewhere (`TIDEWATCH_BROWSER=chromium`).
 - A few checks run on a pinned tape of real daily prices: the real-price soak, the engine study,
@@ -125,7 +134,7 @@ The publish settings live in `TW/source/Tidewatch.csproj`: self-contained win-x6
   `python TW/smoke/yahoo_soak.py` without `--cache-only` builds a local tape for your own use.
 
 CI (`.github/workflows/ci.yml`) re-captures every fixture set and fails on any difference, runs the
-suites, and builds the Windows app with warnings as errors.
+suites, builds the Windows app with warnings as errors, and runs it once in Demo mode.
 
 ## Code signing policy
 

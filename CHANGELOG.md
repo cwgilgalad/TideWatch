@@ -9,6 +9,53 @@ standardized across all of the author's repos.)
 
 ---
 
+- **2026-12-30 — Momentum beside the wave count (HTML app v1.29.0, Windows app v1.25.0).**
+
+  Asked for on 2026-12-30: build momentum measuring in, and present the program as a package of the
+  two methods in a coherent way. A design was shown first and approved the same day.
+  - **The sentence that ties it together:** TideWatch ranks stocks by momentum and counts their Elliott
+    waves, so you can study both readings together. Momentum says *which stocks*, the count says *where
+    one stands*. The header, the README, the guide and the first screen all say it that way.
+  - **The measure.** The price change from 252 to 21 trading days ago, so the latest month is left out;
+    that month is shown on its own line. It needs 253 closes, and says how many it has when there are
+    fewer. Price only, no dividends.
+  - **No combined score, and nothing fed to the engine.** `analyze` never sees momentum. All four
+    existing fixture sets re-capture byte for byte, which is the proof that no count moved. When a
+    leading stock's count points down, or a lagging one's points up, the detail view says the two
+    disagree.
+  - **The list it is ranked against.** The 1,000 most-traded US common stocks at $5 or more, from
+    Massive's grouped daily for three sessions (the latest, 21 before, 252 before): three requests a
+    day. Funds are left out using Massive's own ticker list, about six requests, kept 30 days. The
+    three sessions are named by an exchange calendar in the engine; a closure nobody planned comes back
+    empty and the build steps back a day. Without a Massive key, or with *This scan only*, stocks are
+    ranked within the scan, from 20 up. A filter ending on a past date gets the return and no market
+    rank. Failing to build the list never stops a scan.
+  - **On screen.** A strip on every card (five blocks, one lit, in plain ink so it is never read as a
+    signal), a *Momentum* section in the rail, a *Momentum rank* sort, the *Momentum leaders* universe,
+    a momentum half above the wave half in the detail view, a line in Explore, and four CSV columns at
+    the end. The filter works on the results on screen: the rank depends on the list, so it is read
+    when results are drawn, not when a stock is scanned.
+  - **Sources.** Twelve Data scans ask for 260 sessions, not 240, at the same one credit; the wave
+    engine still reads the last 240. Alpha Vantage's prices are not split-adjusted, so its stocks get
+    momentum from the market list or say why there is none. Demo gets a made-up earlier year and a
+    made-up market, offline.
+  - **One word, one meaning.** The RSI comparison that used to be headed *Momentum* is now *RSI, wave 5
+    against wave 3*, in both apps and the guide.
+  - **What the evidence says.** The guide's new chapter gives this project's own test: on 466 large US
+    companies, 1991 to 2015, the top fifth did +0.22% per 40-day trade after costs (−0.54% to +0.97%),
+    better in the first half of those years and worse in the second. That could be luck, and the
+    chapter says so. The two methods together are untested, and it says that too. The Strong / Moderate
+    / Low labels are untouched.
+  - **Checks.** `make_momentum_fixtures.py` and `MomentumSuite.cs` hold the two apps to the same ranks
+    and the same words (6,556 checks), and CI re-captures them. `TW/ui/launch` is new: CI now opens the
+    Windows app's windows, runs a Demo scan, and checks that every detail view fits at two widths, where
+    it used to stop at building. `guide_layout.py` measures the cards and the detail panel too.
+  - **Fixed on the way.** The Windows detail view's *Data check* called Massive's prices synthetic.
+    In a narrow detail window the row of chart buttons was cut off at the right; it wraps now. The new
+    launch check found that one.
+  - **Not yet checked by a person:** the Windows cards and detail window on a real desktop, and a live
+    build of the market list with a real Massive key.
+
 - **2026-12-30 — An icon, and Varangian Forge named as the author everywhere (HTML app v1.28.0,
   Windows app v1.24.0).**
 

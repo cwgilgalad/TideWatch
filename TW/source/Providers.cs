@@ -25,7 +25,7 @@ public static class Providers
         new() { Key="twelvedata", Label="Twelve Data", PaceMs=7500, PerMin=8, Daily=800, Batch=8, NeedsKey=true,
                 Help="Free: 800 requests/day, 8/min. Best free choice for screening a universe." },
         new() { Key="massive", Label="Massive", PaceMs=12500, PerMin=5, Daily=null, Batch=5, NeedsKey=true,
-                Help="Free Stocks Basic: 5 requests/min, no daily cap, end-of-day, 2 years, split-adjusted. A saved Massive key also builds the Penny stocks universe." },
+                Help="Free Stocks Basic: 5 requests/min, no daily cap, end-of-day, 2 years, split-adjusted. A saved Massive key also builds the Penny stocks universe and the market list momentum is ranked against." },
         new() { Key="fmp", Label="Financial Modeling Prep", PaceMs=400, PerMin=null, Daily=250, Batch=25, NeedsKey=true,
                 Help="Free: 250 requests/day, ~5 years of end-of-day US history. Good for mid-size screens." },
         new() { Key="alphavantage", Label="Alpha Vantage", PaceMs=12500, PerMin=5, Daily=25, Batch=5, NeedsKey=true,
@@ -206,7 +206,7 @@ public static class Providers
             {
                 string range = ranged
                     ? $"&start_date={from ?? "1990-01-01"}&end_date={to ?? Today()}&outputsize=5000"
-                    : "&outputsize=240";
+                    : $"&outputsize={TdAsk}";
                 using var j = await GetJson($"https://api.twelvedata.com/time_series?symbol={Enc(symbol)}&interval=1day{range}&apikey={Enc(key)}", ct);
                 var s = ParseTDValues(j.RootElement);
                 return ranged ? ClampByDate(s, from, to) : s;
@@ -292,7 +292,7 @@ public static class Providers
         IReadOnlyList<string> symbols, string key, CancellationToken ct = default)
     {
         string syms = string.Join(",", symbols.Select(Enc));
-        using var j = await GetJson($"https://api.twelvedata.com/time_series?symbol={syms}&interval=1day&outputsize=240&apikey={Enc(key)}", ct);
+        using var j = await GetJson($"https://api.twelvedata.com/time_series?symbol={syms}&interval=1day&outputsize={TdAsk}&apikey={Enc(key)}", ct);
         var outp = new Dictionary<string, (List<SeriesPoint>?, string?)>();
         if (symbols.Count == 1)
         {
@@ -397,6 +397,7 @@ public static class Providers
         {
             ct.ThrowIfCancellationRequested();
             if (back > 1) await Task.Delay(12500, ct);
+            _massiveAt = DateTime.UtcNow;
             string date = DateTime.UtcNow.AddDays(-back).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
             spend?.Invoke(1);
             try
@@ -419,6 +420,144 @@ public static class Providers
             }
         }
         throw last ?? new Exception("Massive returned no session in the last six days");
+    }
+
+    // ---- The market list momentum is ranked against (since v1.25.0) ----
+    // The same grouped daily, for three sessions: the latest, 21 sessions before it and 252 before it.
+    // That is a year's return for every listed stock in three requests a day. Kept: common stock only,
+    // $5 or more, a price on all three days, and then the 1,000 with the most dollars traded that day.
+    // Which tickers are common stock (and not funds, warrants, units or preferreds) is Massive's own
+    // list, about six requests, kept for 30 days. The HTML app's marketFromGrouped and commonFromPage.
+    public sealed record MarketRow(string Ticker, double Ret, double Last);
+    public sealed record MarketList(string Session, string Mid, string Base, List<MarketRow> Names);
+
+    static (string T, double C, double V, bool Otc) GroupedRow(JsonElement b) =>
+        (b.TryGetProperty("T", out var t) && t.ValueKind == JsonValueKind.String ? t.GetString()! : "",
+         b.TryGetProperty("c", out var c) ? Num(c) : double.NaN,
+         b.TryGetProperty("v", out var v) ? Num(v) : double.NaN,
+         b.TryGetProperty("otc", out var o) && o.ValueKind == JsonValueKind.True);
+
+    public static List<MarketRow> MarketFromGrouped(JsonElement latest, JsonElement mid, JsonElement year, ICollection<string> common)
+    {
+        static Dictionary<string, double> Closes(JsonElement root)
+        {
+            var m = new Dictionary<string, double>(StringComparer.Ordinal);
+            foreach (var e in MassiveCheck(root)) { var r = GroupedRow(e); if (r.T.Length > 0 && r.C > 0) m[r.T] = r.C; }
+            return m;
+        }
+        Dictionary<string, double> M = Closes(mid), B = Closes(year);
+        return MassiveCheck(latest).Select(GroupedRow)
+            .Where(b => common.Contains(b.T) && !b.Otc && b.C >= Momentum.Floor && b.V > 0 && M.ContainsKey(b.T) && B.ContainsKey(b.T))
+            .OrderByDescending(b => b.C * b.V).ThenBy(b => b.T, StringComparer.Ordinal).Take(Momentum.Top)
+            .Select(b => new MarketRow(b.T, M[b.T] / B[b.T] - 1, b.C / M[b.T] - 1))
+            .OrderByDescending(r => r.Ret).ThenBy(r => r.Ticker, StringComparer.Ordinal).ToList();
+    }
+
+    /// <summary>One page of the ticker list: its tickers, and where the next page starts. Only the
+    /// cursor is taken from next_url, never the address, so the key goes to Massive's host and nowhere
+    /// else.</summary>
+    public static (List<string> Tickers, string? Next) CommonFromPage(JsonElement root)
+    {
+        string? next = null;
+        if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("next_url", out var nu) && nu.ValueKind == JsonValueKind.String
+            && Uri.TryCreate(nu.GetString(), UriKind.Absolute, out var u))
+            foreach (string part in u.Query.TrimStart('?').Split('&'))
+                if (part.StartsWith("cursor=", StringComparison.Ordinal)) { next = Uri.UnescapeDataString(part[7..].Replace('+', ' ')); break; }
+        var tickers = MassiveCheck(root)
+            .Where(t => t.ValueKind == JsonValueKind.Object && t.TryGetProperty("type", out var ty) && ty.ValueKind == JsonValueKind.String && ty.GetString() == "CS"
+                        && t.TryGetProperty("ticker", out var tk) && tk.ValueKind == JsonValueKind.String)
+            .Select(t => t.GetProperty("ticker").GetString()!).ToList();
+        return (tickers, string.IsNullOrEmpty(next) ? null : next);
+    }
+
+    static DateTime _massiveAt = DateTime.MinValue;      // when the last list request went out, so two builds keep the pace
+
+    static async Task<JsonDocument> MassiveListGet(string path, string key, Action<int>? spend, CancellationToken ct)
+    {
+        var wait = _massiveAt.AddMilliseconds(12500) - DateTime.UtcNow;
+        if (wait > TimeSpan.Zero) await Task.Delay(wait, ct);
+        _massiveAt = DateTime.UtcNow;
+        spend?.Invoke(1);
+        return await GetJson($"{MassiveHost}{path}&apiKey={Enc(key)}", ct);
+    }
+
+    /// <summary>Every US-listed common stock's ticker, from Massive's own list.</summary>
+    public static async Task<HashSet<string>> CommonStocks(string key, Action<int>? spend, Action<string>? note, CancellationToken ct)
+    {
+        var all = new HashSet<string>(StringComparer.Ordinal);
+        string? cursor = null;
+        for (int page = 1; page <= 15; page++)
+        {
+            note?.Invoke($"which tickers are common stock, page {page}");
+            using var j = await MassiveListGet("/v3/reference/tickers?market=stocks&type=CS&active=true&limit=1000" +
+                                               (cursor != null ? $"&cursor={Enc(cursor)}" : ""), key, spend, ct);
+            var (tickers, next) = CommonFromPage(j.RootElement);
+            all.UnionWith(tickers);
+            if (next == null) break;
+            cursor = next;
+        }
+        if (all.Count == 0) throw new Exception("Massive sent no list of common stocks");
+        return all;
+    }
+
+    public static async Task<MarketList> BuildMarket(string key, ICollection<string> common, Action<int>? spend, Action<string>? note, CancellationToken ct)
+    {
+        // a planned session that turns out empty was an unplanned closure, or is not published yet
+        async Task<(string D, JsonDocument J)> Day(string from, string what)
+        {
+            string d = from;
+            for (int k = 0; k < 4; k++, d = Momentum.SessionBack(d, 1))
+            {
+                note?.Invoke(what);
+                var j = await MassiveListGet($"/v2/aggs/grouped/locale/us/market/stocks/{d}?adjusted=true&include_otc=false", key, spend, ct);
+                bool has = false;
+                try { has = MassiveCheck(j.RootElement).Count > 0; } finally { if (!has) j.Dispose(); }
+                if (has) return (d, j);
+            }
+            throw new Exception("Massive returned no session near " + from);
+        }
+        string yesterday = DateTime.UtcNow.AddDays(-1).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var l = await Day(Momentum.SessionBack(yesterday, 0), "the latest session");
+        using var lj = l.J;
+        var m = await Day(Momentum.SessionBack(l.D, Momentum.Skip), "a month ago");
+        using var mj = m.J;
+        var b = await Day(Momentum.SessionBack(l.D, Momentum.Need - 1), "a year ago");
+        using var bj = b.J;
+        var names = MarketFromGrouped(lj.RootElement, mj.RootElement, bj.RootElement, common);
+        if (names.Count < Momentum.Min) throw new Exception("Massive\u2019s sessions had too few stocks in common to rank");
+        return new MarketList(l.D, m.D, b.D, names);
+    }
+
+    // ---- One stock's momentum (since v1.25.0) ----
+    // A scan used to ask Twelve Data for 240 sessions, 13 short of a year. It asks for 260 now, at the
+    // same one credit, and the wave engine still reads the last 240, so every count is what it was.
+    public const int TdAsk = 260, TdWave = 240;
+
+    public static List<SeriesPoint> WaveBars(string source, List<SeriesPoint> s, bool ranged) =>
+        source == "twelvedata" && !ranged && s.Count > TdWave ? s.GetRange(s.Count - TdWave, TdWave) : s;
+
+    /// <summary>What one stock's prices say about its year, or the market list when they cannot.
+    /// <paramref name="to"/> is the date the prices were asked to end at, if any: a past one gets its
+    /// return and no market rank.</summary>
+    public static MomentumFacts MomentumFor(string source, string symbol, List<SeriesPoint> bars, string? to, MarketList? market, DateTime? localToday = null)
+    {
+        string today = (localToday ?? DateTime.Now).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        bool past = !string.IsNullOrEmpty(to) && string.CompareOrdinal(to, today) < 0;
+        bool unadj = TapeWords.Adjusted(source) == false;
+        var all = bars;
+        if (source == "demo")
+        {
+            all = Momentum.DemoYear(symbol, localToday);
+            if (!string.IsNullOrEmpty(to)) all = all.Where(p => string.CompareOrdinal(p.Date, to) <= 0).ToList();
+        }
+        var m = Momentum.Of(all.Select(p => p.Price).ToList());
+        string? end = all.Count > 0 ? all[^1].Date : null;
+        if (m.Ret != null && !unadj)
+            return new MomentumFacts { Have = m.Have, Ret = m.Ret, Last = m.Last, Past = past, AsOf = end, Bars = all.GetRange(all.Count - Momentum.Need, Momentum.Need) };
+        // too few closes, or closes no year can be read from: the market list may still have the stock
+        if (!past && source != "demo" && market?.Names.FirstOrDefault(r => r.Ticker == symbol) is { } hit)
+            return new MomentumFacts { Have = m.Have, Ret = hit.Ret, Last = hit.Last, AsOf = market.Session, Listed = true };
+        return new MomentumFacts { Have = m.Have, Unadjusted = unadj, Past = past, AsOf = end };
     }
 
     // ================= LIVE QUOTES (since v1.22.0, opt in) =================

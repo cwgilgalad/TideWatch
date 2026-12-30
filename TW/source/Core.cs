@@ -1262,7 +1262,7 @@ public static class TapeWords
     /// <summary>true = split-adjusted, false = not, null = synthetic (Demo).</summary>
     public static bool? Adjusted(string src) => src switch
     {
-        "twelvedata" or "fmp" or "finnhub" => true,
+        "twelvedata" or "massive" or "fmp" or "finnhub" => true,
         "alphavantage" => false,
         _ => null,
     };
@@ -1332,5 +1332,235 @@ public static class LiveQuote
         if (up ? price <= k.Stop : price >= k.Stop) return new QuoteReading("stopped", "past the stop");
         if (k.Target is double tgt && (up ? price >= tgt : price <= tgt)) return new QuoteReading("target", "at or past the target");
         return new QuoteReading("between", "between the stop and the target");
+    }
+}
+
+// ============================================================
+// Momentum (since v1.25.0): which stocks have been leading, beside the count's reading of where one
+// stands. The JS momentum block, function for function and word for word, pinned by
+// momentum_fixtures.json. The measure is the standard one: the price change from 252 to 21 trading
+// days ago, so the latest month is left out, because it often partly reverses. Price only.
+//
+// Kept apart from the count on purpose. Engine.Analyze never sees any of it, so it cannot move a
+// signal, a strength, a fit, a stage, a fixture or the calibration, and there is no combined score.
+// (Practitioner.Momentum is the older RSI reading of wave 5 against wave 3. The UI calls it RSI now;
+// the field keeps its name because the practitioner fixtures do.)
+// ============================================================
+public sealed record YearMove(int Have, double? Ret, double? Last);
+
+/// <summary>What one stock's prices, or the market list, say about its year: the JS `momentumFor`.</summary>
+public sealed class MomentumFacts
+{
+    public int Have;
+    public double? Ret, Last;
+    public bool Unadjusted;              // the source does not adjust for splits, so its year is not read
+    public bool Past;                    // the prices were asked to end on a past date
+    public string? AsOf;                 // the last bar's date, or the market list's session
+    public bool Listed;                  // read off the market list, not off the stock's own bars
+    public List<SeriesPoint>? Bars;      // the 253 bars the reading came from, for the chart
+}
+
+/// <summary>A list to rank against: today's US market, or Demo's made-up one.</summary>
+public sealed record MarketRef(double[] Returns, string? Session, bool Demo);
+
+public sealed class MomentumView
+{
+    public int Have, N;
+    public double? Ret, Last;
+    public bool Past;
+    public string? AsOf, Session, Scope, Why;
+    public int? Rank, Fifth;
+}
+
+public static class Momentum
+{
+    public const int Need = 253, Skip = 21, Min = 20, Top = 1000;
+    public const double Floor = 5;
+    public static readonly string[] Fifths = { "Bottom fifth", "Second-lowest fifth", "Middle fifth", "Second-highest fifth", "Top fifth" };
+    static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
+
+    public static YearMove Of(IReadOnlyList<double> closes)
+    {
+        int n = closes.Count;
+        if (n < Need) return new YearMove(n, null, null);
+        double a = closes[n - Need], b = closes[n - 1 - Skip], c = closes[n - 1];
+        if (!(a > 0 && b > 0 && c > 0)) return new YearMove(n, null, null);
+        return new YearMove(n, b / a - 1, c / b - 1);
+    }
+
+    /// <summary>"Ahead of N% of the list", rounded down so it never claims more than it has.</summary>
+    public static int Rank(double ret, IReadOnlyCollection<double> list)
+    {
+        int below = 0;
+        foreach (double x in list) if (x < ret) below++;
+        return Math.Min(99, 100 * below / list.Count);
+    }
+
+    public static int Fifth(int rank) => Math.Min(4, rank / 20);
+
+    /// <summary>One stock's reading beside the list it is ranked against. A rank against the market
+    /// needs today's list; with no list it falls back to the scan, and a scan under Min stocks is not
+    /// ranked at all. Why says what is missing when there is no rank.</summary>
+    public static MomentumView View(MomentumFacts? m, bool againstMarket, MarketRef? market, IReadOnlyCollection<double>? pool, bool busy)
+    {
+        var v = new MomentumView
+        {
+            Have = m?.Have ?? 0, Ret = m?.Ret, Last = m?.Last, Past = m?.Past ?? false,
+            AsOf = string.IsNullOrEmpty(m?.AsOf) ? null : m!.AsOf,
+        };
+        if (m?.Ret is not double ret) { v.Why = m is { Unadjusted: true } ? "unadjusted" : "short"; return v; }
+        IReadOnlyCollection<double> list;
+        if (againstMarket && market != null)
+        {
+            if (v.Past) { v.Why = "past"; return v; }
+            list = market.Returns; v.Scope = market.Demo ? "demo" : "market"; v.Session = market.Session;
+        }
+        else
+        {
+            if (pool == null) { v.Why = "nolist"; return v; }
+            if (busy) { v.Why = "busy"; return v; }
+            list = pool; v.Scope = "scan";
+        }
+        v.N = list.Count;
+        if (v.N < Min) { v.Why = "few"; return v; }
+        v.Rank = Rank(ret, list);
+        v.Fifth = Fifth(v.Rank.Value);
+        return v;
+    }
+
+    /// <summary>The filter chips' four bands: top, middle, bottom, none.</summary>
+    public static string Band(MomentumView v) => v.Rank == null ? "none" : v.Fifth == 4 ? "top" : v.Fifth == 0 ? "bottom" : "middle";
+
+    public static string Pct(double x, int digits = 0) => (x >= 0 ? "+" : "\u2212") + Fmt.ToFixed(Math.Abs(x * 100), digits) + "%";
+    public static string Group(int n) => n.ToString("N0", Inv);
+
+    /// <summary>The card's few words in place of a rank.</summary>
+    public static string Note(MomentumView v) => v.Why switch
+    {
+        "short" => $"needs {Need} days, has {v.Have}",
+        "unadjusted" => "prices not split-adjusted",
+        "past" => "no rank, past date",
+        "nolist" => "no rank, no market list",
+        "busy" => "ranked when the scan ends",
+        "few" => "no rank, list too short",
+        _ => "",
+    };
+
+    public static string Against(MomentumView v) => v.Scope switch
+    {
+        "market" => "US market" + (v.Session != null ? ", " + v.Session : ""),
+        "demo" => "Demo\u2019s made-up market",
+        "scan" => $"This scan, {v.N} stocks",
+        _ => "Nothing yet",
+    };
+
+    /// <summary>The detail view's sentence.</summary>
+    public static string Sentence(MomentumView v)
+    {
+        if (v.Ret is not double ret)
+            return v.Why == "unadjusted"
+                ? "This source does not adjust its prices for splits, so a year\u2019s change read from them could be wrong. With a saved Massive key, a scan builds the market list, and any stock on it gets its momentum from there."
+                : $"Momentum needs {Need} days of prices and there are {v.Have} here. A new listing gets its reading once it has traded that long.";
+        string how = $"{(ret >= 0 ? "Up" : "Down")} {Fmt.ToFixed(Math.Abs(ret * 100), 0)}% " +
+            (v.Past && v.AsOf != null ? $"over the year to {v.AsOf}, leaving out its latest month." : "over the past year, leaving out the latest month.");
+        if (v.Rank is int rank)
+            return $"{how} That is ahead of {rank}% of " + v.Scope switch
+            {
+                "market" => $"the {Group(v.N)} most-traded US stocks.",
+                "demo" => $"the {Group(v.N)} stocks in Demo\u2019s made-up market.",
+                _ => $"the {Group(v.N)} stocks in this scan.",
+            };
+        return v.Why switch
+        {
+            "past" => $"{how} The market list is today\u2019s, so a past date gets no rank.",
+            "nolist" => $"{how} There is no market list to rank it against yet. With a saved Massive key, a scan builds one.",
+            "few" => $"{how} This scan has {v.N} {(v.N == 1 ? "stock" : "stocks")} with a reading, and it takes {Min} to rank them.",
+            _ => how,
+        };
+    }
+
+    /// <summary>The two readings side by side, and plainly so when they disagree.</summary>
+    public static string Side(MomentumView v, string signal)
+    {
+        if (v.Rank == null) return "There is no momentum rank to set beside this count.";
+        string m = v.Fifth == 4 ? "This stock has been leading" : v.Fifth == 0 ? "This stock has been lagging" : "This stock has been in the pack";
+        string c = signal == "BUY" ? "the count points up" : signal == "SELL" ? "the count points down" : "there is no clear count";
+        bool clash = (v.Fifth == 4 && signal == "SELL") || (v.Fifth == 0 && signal == "BUY");
+        return $"{m}, {(clash ? "but" : "and")} {c}." + (clash ? " The two disagree, and Tidewatch shows that instead of averaging it away." : "");
+    }
+
+    /// <summary>Demo has 58 to 412 made-up sessions a symbol, often under a year. Its momentum reads a
+    /// made-up earlier stretch as well, walked back from the series' first price; the count never sees it.</summary>
+    public static List<double> DemoLead(string symbol, double first, int count)
+    {
+        var rnd = new Engine.Mulberry32(Engine.SeedFromString(symbol + "|year"));
+        double drift = (rnd.Next() - 0.5) * 0.005, p = first;
+        var outp = new List<double>(Math.Max(0, count));
+        for (int i = 0; i < count; i++) { p = Math.Max(0.01, p / (1 + drift + (rnd.Next() - 0.5) * 0.022)); outp.Add(p); }
+        outp.Reverse();
+        return outp;
+    }
+
+    /// <summary>Demo's symbol with its made-up earlier stretch, dated a day a bar like the rest of Demo.</summary>
+    public static List<SeriesPoint> DemoYear(string symbol, DateTime? today = null)
+    {
+        var s = Engine.GenerateDemoSeries(symbol);
+        return Engine.WithDemoDates(DemoLead(symbol, s[0].Price, Math.Max(0, 450 - s.Count))
+            .Select(p => new SeriesPoint(p, null)).Concat(s).ToList(), today);
+    }
+
+    /// <summary>A made-up market of Top stocks to rank against: most near the middle, a long upper tail.</summary>
+    public static double[] DemoMarket()
+    {
+        var rnd = new Engine.Mulberry32(Engine.SeedFromString("TIDEWATCH|MARKET"));
+        var outp = new double[Top];
+        for (int i = 0; i < Top; i++)
+        {
+            double z = (rnd.Next() + rnd.Next() + rnd.Next() + rnd.Next() + rnd.Next() + rnd.Next() - 3) * 1.4142;
+            outp[i] = Math.Max(-0.95, 0.06 + 0.42 * z + 0.08 * z * z);
+        }
+        return outp;
+    }
+
+    // --- the exchange's calendar ---
+    // The market list needs three sessions: the latest, 21 before it and 252 before it. Weekends and ten
+    // holidays are rules. A closure nobody planned is not; the fetch finds that day empty and steps back.
+    static DateTime D(string iso) => DateTime.ParseExact(iso, "yyyy-MM-dd", Inv);
+    static string Iso(DateTime d) => d.ToString("yyyy-MM-dd", Inv);
+
+    public static List<string> Holidays(int y)
+    {
+        var outp = new List<string>();
+        DateTime Nth(int m, int dow, int k) { var f = new DateTime(y, m, 1); return f.AddDays((dow - (int)f.DayOfWeek + 7) % 7 + (k - 1) * 7); }
+        // a fixed date moves to Friday from a Saturday and to Monday from a Sunday, except that New
+        // Year's Day on a Saturday is not made up for
+        void Fixed(int m, int d, bool sat)
+        {
+            var f = new DateTime(y, m, d);
+            if (f.DayOfWeek == DayOfWeek.Saturday) { if (sat) outp.Add(Iso(f.AddDays(-1))); }
+            else outp.Add(Iso(f.DayOfWeek == DayOfWeek.Sunday ? f.AddDays(1) : f));
+        }
+        Fixed(1, 1, false); outp.Add(Iso(Nth(1, 1, 3))); outp.Add(Iso(Nth(2, 1, 3)));
+        // Good Friday: two days before Easter (the anonymous Gregorian computus)
+        int a = y % 19, b = y / 100, c = y % 100, dd = b / 4, e = b % 4, ff = (b + 8) / 25, g = (b - ff + 1) / 3,
+            h = (19 * a + b - dd - g + 15) % 30, i = c / 4, k2 = c % 4, l = (32 + 2 * e + 2 * i - h - k2) % 7,
+            q = (a + 11 * h + 22 * l) / 451, r = h + l - 7 * q + 114;
+        outp.Add(Iso(new DateTime(y, r / 31, r % 31 + 1).AddDays(-2)));
+        var may31 = new DateTime(y, 5, 31);
+        outp.Add(Iso(may31.AddDays(-(((int)may31.DayOfWeek + 6) % 7))));       // the last Monday of May
+        Fixed(6, 19, true); Fixed(7, 4, true);
+        outp.Add(Iso(Nth(9, 1, 1))); outp.Add(Iso(Nth(11, 4, 4))); Fixed(12, 25, true);
+        return outp;
+    }
+
+    static bool IsSession(DateTime d) => d.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday) && !Holidays(d.Year).Contains(Iso(d));
+
+    /// <summary>The session n sessions before `iso`; n = 0 is `iso` itself, or the last session before it.</summary>
+    public static string SessionBack(string iso, int n)
+    {
+        var d = D(iso);
+        while (!IsSession(d)) d = d.AddDays(-1);
+        for (int k = 0; k < n; k++) { d = d.AddDays(-1); while (!IsSession(d)) d = d.AddDays(-1); }
+        return Iso(d);
     }
 }

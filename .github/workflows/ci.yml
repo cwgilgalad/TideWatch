@@ -44,7 +44,8 @@ jobs:
           python TW/smoke/make_fuzz_fixtures.py
           python TW/smoke/make_practitioner_fixtures.py
           python TW/smoke/make_tape_fixtures.py
-          git diff --exit-code -- TW/smoke/fixtures.json TW/smoke/fuzz_fixtures.json TW/smoke/practitioner_fixtures.json TW/smoke/tape_fixtures.json
+          python TW/smoke/make_momentum_fixtures.py
+          git diff --exit-code -- TW/smoke/fixtures.json TW/smoke/fuzz_fixtures.json TW/smoke/practitioner_fixtures.json TW/smoke/tape_fixtures.json TW/smoke/momentum_fixtures.json
 
       # The in-app guide is generated into both apps from docs/guide/guide.md (since HTML v1.27.0 /
       # Windows v1.23.0). An edit to the source that was never regenerated shows here.
@@ -70,7 +71,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: C# suites — parity, invariants, practitioner, planted, price format, data checks, guide
+      - name: C# suites — parity, invariants, practitioner, planted, price format, data checks, momentum, guide
         run: dotnet run --project TW/smoke -c Release
 
       # The pinned tape (TW/smoke/.yahoo_cache) is Yahoo's data. It is tracked in the private archive
@@ -97,11 +98,32 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # Build only. LAUNCHING the published exe and reading errors.log stays a laptop step: the
-      # faults it exists to catch (SplitContainer geometry, ShortcutKeys) throw only on a real
-      # desktop render, which a hosted runner does not give.
       - name: Build, warnings as errors
         run: dotnet build TW/source -c Release -warnaserror
+
+      # The app's own windows, opened and used on the runner (since v1.25.0): a Demo scan, the momentum
+      # settings, every card's detail at two widths, Explore. Launching the PUBLISHED exe, 125% scaling
+      # and a person's eyes stay laptop steps.
+      - name: The app opens, scans and draws
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force windows-screens | Out-Null
+          dotnet build TW/ui/launch -c Release -v minimal 2>&1 | Tee-Object windows-screens/launch.log
+          if ($LASTEXITCODE -eq 0) { dotnet run --no-build --project TW/ui/launch -c Release -- windows-screens 2>&1 | Tee-Object -Append windows-screens/launch.log }
+          if ($LASTEXITCODE -ne 0) {
+            # the last lines go on the run's summary, so a failure can be read without the full log
+            Write-Output ("::error title=Windows launch check::" + ((Get-Content windows-screens/launch.log -Tail 20) -join '%0A'))
+            exit 1
+          }
+
+      - name: Keep the windows' pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-screens
+          path: windows-screens
+          if-no-files-found: ignore
+          retention-days: 14
 
       # Read back off the built exe, the way Explorer reads it.
       - name: The exe carries its icon and its author

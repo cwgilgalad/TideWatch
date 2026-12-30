@@ -104,7 +104,7 @@ public class SourcesForm : Form
         Cell("Source", true); Cell("Free?", true); Cell("Free daily limit", true); Cell("Rate", true); Cell("Used today", true); Cell("Usable for wave analysis?", true);
         Cell("Demo (built-in)"); Cell("Free", c: Theme.Buy); Cell("Unlimited (offline)"); Cell("—"); Cell("—"); Cell("Synthetic — for trying the tool");
         Cell("Twelve Data"); Cell("Free", c: Theme.Buy); Cell("800 requests/day"); Cell("8/min"); Cell(Used("twelvedata", 800), c: Theme.Trace); Cell("Yes — best for screening a universe; split-adjusted");
-        Cell("Massive"); Cell("Free", c: Theme.Buy); Cell("No daily cap"); Cell("5/min"); Cell(Used("massive", null), c: Theme.Trace); Cell("Yes — end-of-day, 2 years, split-adjusted; builds the Penny stocks universe");
+        Cell("Massive"); Cell("Free", c: Theme.Buy); Cell("No daily cap"); Cell("5/min"); Cell(Used("massive", null), c: Theme.Trace); Cell("Yes — end-of-day, 2 years, split-adjusted; builds the Penny stocks universe and the market list momentum is ranked against");
         Cell("Financial Modeling Prep"); Cell("Free", c: Theme.Buy); Cell("250 requests/day"); Cell("no fixed/min"); Cell(Used("fmp", 250), c: Theme.Trace); Cell("Yes — ~5 years of end-of-day US history (FMP's /stable API)");
         Cell("Alpha Vantage"); Cell("Partly", c: Theme.Hold); Cell("25 requests/day"); Cell("5/min"); Cell(Used("alphavantage", 25), c: Theme.Trace); Cell("Watchlists only — latest 100 sessions, not split-adjusted");
         Cell("Finnhub"); Cell("Partly", c: Theme.Hold); Cell("60/min, no daily cap"); Cell("60/min"); Cell(Used("finnhub", null), c: Theme.Trace); Cell("No — historical candles are premium (403 on free keys); only quotes are free");
@@ -190,7 +190,7 @@ public class SourcesForm : Form
         _runBtn.Enabled = false;
         string prev = _runBtn.Text;
         _runBtn.Text = "Checking…";
-        const int total = 9;   // engine + data checks + storage + demo + 5 providers
+        const int total = 10;   // engine + data checks + momentum + storage + demo + 5 providers
         int done = 0;
         Prog(done, total, "analysis engine…");
         try
@@ -218,6 +218,25 @@ public class SourcesForm : Form
                 else Push("Data checks", "warn", "a planted split was not flagged where it was planted");
             }
             catch (Exception ex) { Push("Data checks", "fail", $"error: {ex.Message}"); }
+            Prog(++done, total, "momentum…");
+
+            // Momentum — a planted year must read back exactly, land in the right fifth, and leave the
+            // count alone: the extra sessions Twelve Data now sends are cut before the engine sees them
+            try
+            {
+                var c = Enumerable.Repeat(100.0, 300).ToArray();
+                c[300 - 253] = 80; c[300 - 22] = 120; c[299] = 126;
+                var m = Momentum.Of(c);
+                var v = Momentum.View(new MomentumFacts { Have = 300, Ret = m.Ret, Last = m.Last }, true,
+                    new MarketRef(Enumerable.Range(0, 1000).Select(i => i / 1000.0).ToArray(), null, false), null, false);
+                var year = Momentum.DemoYear("AAPL");
+                var cut = Providers.WaveBars("twelvedata", year.GetRange(year.Count - 260, 260), false);
+                bool same = cut.Count == 240 && cut[0].Price == year[^240].Price;
+                if (Math.Abs(m.Ret!.Value - 0.5) < 1e-9 && Math.Abs(m.Last!.Value - 0.05) < 1e-9 && v.Rank == 50 && v.Fifth == 2 && same)
+                    Push("Momentum", "ok", "working — a planted year read back as +50%, in the middle fifth, and the wave count did not see the extra days");
+                else Push("Momentum", "warn", "a planted year did not read back as planted");
+            }
+            catch (Exception ex) { Push("Momentum", "fail", $"error: {ex.Message}"); }
             Prog(++done, total, "saved-key storage…");
 
             // 2. Saved-key storage

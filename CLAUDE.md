@@ -1,11 +1,12 @@
 # TideWatch — Project Handoff & Preferences
 
-**Current versions: HTML app v1.28.0 (`APP_VERSION`) · Windows app v1.24.0
+**Current versions: HTML app v1.29.0 (`APP_VERSION`) · Windows app v1.25.0
 (`<Version>` in `TW/source/Tidewatch.csproj` — `AppInfo.AppVersion` reads it off the assembly,
 so bump the csproj and nothing else).**
 *(Keep this doc updated with every change — version table, CHANGELOG.md, affected sections.)*
 
-TideWatch scans stock price history for Elliott Wave structures. It ships in two forms:
+TideWatch ranks stocks by momentum and counts their Elliott waves, so the two readings can be studied
+together (since v1.29.0 / v1.25.0). It ships in two forms:
 
 - **`tidewatch-elliott-scanner.html`** — the original single self-contained HTML app, the
   **phone-side deliverable**. Began life in a Claude.ai chat on a phone (built
@@ -74,9 +75,10 @@ TideWatch scans stock price history for Elliott Wave structures. It ships in two
   data-check jumps at their own bar. The first view and **Fit** frame the whole count: `exFrame`
   in JS, `FitRecent` in C#. The window is Explore's, so its count can differ from a card's 240
   sessions.
-- **Universes:** Dow 30 (bundled), Large-cap sample (bundled), Custom list.
+- **Universes:** Dow 30 (bundled), Large-cap sample (bundled), Momentum leaders and Penny stocks
+  (both built from Massive), Custom list.
 - **Stage filter:** Any stage · Approaching wave 5 · Wave 5 complete. Sort by Signal,
-  pattern fit, risk/reward, track record vs market, or Symbol.
+  pattern fit, momentum rank, risk/reward, track record vs market, or Symbol.
 - **Strength is MEASURED, not computed (since v1.20.0 / v1.16.0).** Strong / Moderate / Low come
   from what each kind of setup did next on the pinned tape: one swing the right way before one
   swing against, beside the market's own rate for that direction. `confidence` is still there, as
@@ -149,6 +151,26 @@ TideWatch scans stock price history for Elliott Wave structures. It ships in two
   number in both engines' comments changes with it. The C# `Theme`
   class mirrors the CSS `:root` block — **keep the two in step**; GDI+ has no cheap text-shadow, so
   the Windows app carries the palette and the primary button's gradient and does not chase the glow.
+- **Momentum (since v1.29.0 / v1.25.0): which stocks, beside the count's where.** The price change
+  from 252 to 21 trading days ago, latest month left out, ranked as "ahead of N%" of a list, in
+  fifths. In JS the pure part is the momentum block at the end of the engine script (`momentumOf`,
+  `momentumView`, the words, the exchange calendar) and the providers' part is `marketFromGrouped`,
+  `buildMarket`, `momentumFor`; in C# it is `Momentum` in `Core.cs` and the same names in
+  `Providers.cs`. **Standing rules:**
+  - `analyze` never sees it, and there is **no combined score**. No engine fixture and no calibration
+    count may move with it; if one does, something is wired wrongly.
+  - The wave engine reads the last 240 sessions of the 260 a Twelve Data scan loads: `waveBars` /
+    `WaveBars`. Anything that calls `analyze` on scan data goes through it.
+  - A rank depends on its list, so it is worked out when results are **drawn** (`momView`,
+    `RefreshViews`), never stored at scan time. The momentum chips filter the results on screen.
+  - Plain ink, one lit block of five. Never `--buy` / `--sell`: a high rank is not a buy.
+  - Every printed word is in the engine and pinned by `momentum_fixtures.json`. A wording change means
+    re-capturing it and changing both apps.
+  - The market list is `tidewatch:market` + `tidewatch:common` in the browser, `market.json` +
+    `common.json` on Windows: rebuilt at most daily and every 30 days. Only the cursor of Massive's
+    `next_url` is used, never the address, because the key is added to it.
+  - An analysis's own `momentum` field is the older RSI reading of wave 5 against wave 3. The UI calls
+    it RSI; the field keeps its name because `practitioner_fixtures.json` has it.
 - **The practitioner layer (HTML v1.15.0, Windows v1.11.0).** Additive output beside the count:
   a thesis stop and a rule invalidation as separate rows, Fibonacci as prices, RSI at wave 3 vs
   wave 5, Elliott's guidelines as dots (never ✓/✕ — a guideline miss is legal, a rule miss is not),
@@ -204,7 +226,7 @@ TideWatch scans stock price history for Elliott Wave structures. It ships in two
   **Its geometry is set from a one-shot `SizeChanged`, never at construction** — that is the
   landmine a sibling project's notes name first, it throws on a real render only,
   and that project's `Split` helper is the pattern this follows.
-  **The Windows app centres instead of growing**, because a `CardControl` is a fixed 330×172:
+  **The Windows app centres instead of growing**, because a `CardControl` is a fixed 330×196 (172 until v1.25.0):
   `CenterGrid()` pads the `FlowLayoutPanel` by half of what the row does not use, capping the
   column count at the number of cards present, on `ClientSizeChanged` (a scrollbar changes the
   usable width without changing `Size`) and guarded against re-entry. **Its empty state is
@@ -216,17 +238,19 @@ TideWatch scans stock price history for Elliott Wave structures. It ships in two
 | File | Role |
 |---|---|
 | **`tidewatch-elliott-scanner.html`** | The HTML app — source and deliverable are the same file (~295 KB, ~3,100 lines; three `<script>` blocks: the engine first — the block containing `EWT ENGINE`, ending `window.EWT = {…}` — then providers + main app). |
-| `TW/source/*.cs` + `Tidewatch.csproj` | The Windows app. `Core.cs` = engine (exact JS port, incl. mulberry32 PRNG); `Providers.cs` = the 5 data providers; `Universes.cs`, `Storage.cs` (prefs + obfuscated keys + daily quota ledger under `%APPDATA%\Tidewatch`, all written atomically with a `.bak` fallback), `Theme.cs` (incl. the process-wide font cache — **fonts from `Theme.Disp`/`Theme.Mono` are borrowed, never dispose them**), `Charts.cs` (wave + candle GDI+ charts, shared `Axis` time-axis helper), `CardControl.cs`, `MainForm.cs`, `DetailForm.cs`, `Dialogs.cs` (changelog + sources/self-check), `AppInfo.cs` (version + changelog), `Program.cs` (global exception handling → `errors.log`). |
+| `TW/source/*.cs` + `Tidewatch.csproj` | The Windows app. `Core.cs` = engine (exact JS port, incl. mulberry32 PRNG); `Providers.cs` = the 5 data providers; `Universes.cs`, `Storage.cs` (prefs + obfuscated keys + daily quota ledger + the market list under `%APPDATA%\Tidewatch`, all written atomically with a `.bak` fallback), `Theme.cs` (incl. the process-wide font cache — **fonts from `Theme.Disp`/`Theme.Mono` are borrowed, never dispose them**), `Charts.cs` (wave + candle GDI+ charts, shared `Axis` time-axis helper), `CardControl.cs`, `MainForm.cs`, `DetailForm.cs`, `Dialogs.cs` (changelog + sources/self-check), `AppInfo.cs` (version + changelog), `Program.cs` (global exception handling → `errors.log`). |
 | **`TW/source/Menus.cs`** | The menu bar (File / Scan / View / Help) and **the one table every keyboard shortcut is read out of** (2026-09-02). `MainForm` is `partial` for it. The menu items, `ProcessCmdKey` and the Help ▸ Keyboard shortcuts window all read `Keys_`, so a key cannot be handled without being listed or listed without being handled. **`ToolStripMenuItem.ShortcutKeys` throws on any key without a modifier** — bare `Esc`, which is Stop, took the app down on the first real launch with a clean build and 29k green checks behind it; the menu offers the key and prints it as text if WinForms refuses it. |
-| `TW/smoke/` | Fixture-based smoke + fuzz suite. `make_fixtures.py` captures ground truth from the JS engine via headless Edge (Playwright) into `fixtures.json` (40 demo symbols); `make_fuzz_fixtures.py` captures ~150 seeded random/adversarial series into `fuzz_fixtures.json`. `Smoke.cs` replays the demo fixtures against `Core.cs`; `Fuzz.cs` replays the fuzz fixtures (cross-engine parity on random inputs) **and** runs oracle-free invariants + a 600-case C# crash-resistance sweep. One `dotnet run` executes all six suites — smoke, fuzz, practitioner, planted, format and tape (~73k checks). **Since v1.19.0 the fuzz set ends with 25 DATED cases** (their own RNG, appended so every earlier case stays byte-identical): dates feed the calendar-anchored volatility window, and fixtures record `w5date`/`w4date` — the only cross-engine check dates have. |
+| `TW/smoke/` | Fixture-based smoke + fuzz suite. `make_fixtures.py` captures ground truth from the JS engine via headless Edge (Playwright) into `fixtures.json` (40 demo symbols); `make_fuzz_fixtures.py` captures ~150 seeded random/adversarial series into `fuzz_fixtures.json`. `Smoke.cs` replays the demo fixtures against `Core.cs`; `Fuzz.cs` replays the fuzz fixtures (cross-engine parity on random inputs) **and** runs oracle-free invariants + a 600-case C# crash-resistance sweep. One `dotnet run` executes every suite — smoke, fuzz, practitioner, planted, format, tape, momentum and guide (~80k checks). **Since v1.19.0 the fuzz set ends with 25 DATED cases** (their own RNG, appended so every earlier case stays byte-identical): dates feed the calendar-anchored volatility window, and fixtures record `w5date`/`w4date` — the only cross-engine check dates have. |
 | **`TW/smoke/make_practitioner_fixtures.py`** + `practitioner_fixtures.json` + `PractitionerSuite.cs` | **Practitioner-layer parity (2026-08-13).** The two engine fixture sets were captured before the layer existed and are **deliberately never re-captured** — their passing unchanged is the proof that adding the layer did not move the preferred count. So the layer has its own oracle, because it emits numbers a person puts an order at (stop, invalidation, target, R:R, fib prices, RSI) and `Fuzz.cs`'s invariants only catch an *impossible* value, never the two apps disagreeing about which *possible* value is right. Three corpora: the 40 demo symbols, every series already pinned in `fuzz_fixtures.json` (**read out of that file, never regenerated**, so it stays byte-identical), and two hand-built bearish counts that project through zero — the withheld-target branch, which neither other corpus reaches. ~6.8k checks. Re-run the capture only if the **JS practitioner layer** changes. |
 | **`TW/smoke/yahoo_soak.py`** | **The real-tape soak** (2026-08-12). The other two suites ask *do the two apps agree?* — this asks *is the engine sound on data nobody generated for it?* Daily closes pulled from Yahoo's public chart endpoint, fed to `window.EWT.analyze` in headless Edge, checked against oracle-free invariants: there is no oracle for "the right Elliott count", but a great deal must hold regardless of what the count turns out to be. It is a **soak, not a fixed suite** — every round takes a fresh random window of each symbol's history and a fresh random parameter set, and it runs until N consecutive rounds find nothing, because a bug needing one particular window is found by running more windows. `--cache-only` re-runs offline on the pinned tape. It earned its keep on its first run (see the v1.15.0 CHANGELOG entry). |
 | **`TW/smoke/PlantedSuite.cs`** | **The one suite with a real oracle (2026-11-20).** Plants 1,200 textbook impulses (complete and approaching, three noise levels) and requires each to be found at *exactly* the planted bars; plants rule-breakers (wave 4 into wave-1 territory, wave 2 past the origin) that must never pass; re-analyzes every chart at 0.0001×–1000× its price and requires identical decisions (the property penny-stock support rests on). Runs inside `dotnet run --project TW/smoke`. Legs are drawn so the planted pivots are the true extremes — it tests the labeling logic exactly, not robustness to noise. |
 | **`TW/smoke/make_tape_fixtures.py`** + `tape_fixtures.json` + `TapeSuite.cs` | **Data-check parity and oracle (2026-11-23).** The capture builds 91 edge cases from a fixed seed: exact ×1.4 thresholds and a hair either side, halts, invalid and missing volumes, the median's odd and even branches, one-bar series, sub-cent prices. It stores the inputs with the JS `tapeCheck` output, plus the UI's words for a jump, a dollar volume and a split. `TapeSuite.cs` replays them exactly. It then plants 7,600 splits (3:2 to 1:50) into the pinned real tape: each must be flagged at its own bar whenever the rule says so, must raise no flag anywhere else, and must be named by its ratio when the split day's own move is small. It pins the clean tape's 16 flags. Since v1.24.0 it also pins the scan memory (`scanRecord` on real analyses, `scanDelta` on every branch), and since v1.26.0 the provider parsers: 71 replies covering the quotes, Massive bars, penny lists, the URL window, demo quotes and `quoteRead`. Re-run the capture only if `tapeCheck`, the scan memory, a provider parser or their words change. |
+| **`TW/smoke/make_momentum_fixtures.py`** + `momentum_fixtures.json` + `MomentumSuite.cs` | **Momentum parity (2026-12-30).** The year's return at the lengths where the rule changes, every reason a stock has no rank, ranks at the edges of the fifths, every sentence both apps print, Demo's made-up year and market, the exchange calendar 2020–2035 (checked against the exchange's own 2024–2027 holidays), the market list built from Massive's reply shapes, and what each source yields. It also proves the count is the same with 260 sessions loaded as with 240. ~6.6k checks. Re-run the capture only if the momentum code or its words change. |
 | **`TW/smoke/engine_study.py`** | **A report, not a test (2026-11-20).** Asks whether the output is *worth anything*: base rates on real tape vs zero-drift random walks, walk-forward forward returns by signal/strength/stage (no look-ahead, per-symbol means then ± s.e. across symbols), trading the practitioner layer's own stop/target, the repaint rate of confirmed pivots, the evidence counts, and (since 2026-11-23) whether labeled waves subdivide any more than noise does. ~9 s on the pinned tape. Re-run after any engine change and compare; read the caveats it prints. |
 | `TW/smoke/.yahoo_cache/` | The pinned tape — 40 symbols, ~50k real daily bars, **tracked on purpose**. It is named as a cache because that is what the tool treats it as, but it is kept in git so `--cache-only` reproduces a finding offline: a fresh pull would not necessarily contain the window that produced one. Deliberately mixed — mega-cap, dead-flat utility, meme volatility, a low-priced name where tick size is a large fraction of price, and an index proxy. **Not in the public repository**: Yahoo's terms do not allow redistribution. It is git-ignored there, the checks that need it skip with a message, and `make_public_repo.py --copy-tape` puts a local copy into the public clone. The calibration (`engine_study.py --check`) reproduces only on this exact tape, so keep it. |
-| **`TW/ui/ui_checks.cs`** | **The Windows UI driver (2026-11-26).** A file-based C# program: `dotnet run TW\ui\ui_checks.cs -- <path-to-Tidewatch.exe> <out-dir>`. It drives the published exe through UI Automation and posted mouse messages, with no global keystrokes, and checks the handoff's §4a list, screenshotting each step into the out dir. It covers the cards, the detail and its track record, the Changed badge, live demo quotes, the CSV (26 columns, byte-order mark), What's new, the self-check rows, the key help, Explore (including an approaching count), the rail grip at both stops with View ▸ Reset the layout, the 880×620 minimum and the rail fold. **It needs a fresh profile and your hands off the mouse**: back up `%APPDATA%\Tidewatch`, empty it, run, then restore it and compare hashes. The save dialog ignores the typed path, so the driver moves the export out of Documents itself. It lives outside `TW/source` and `TW/smoke` because both csprojs compile every `.cs` under them. It is not in CI, which has no desktop. It reads the UI's wording, so a copy change fails it on purpose. |
-| **`docs/guide/guide.md`** + `make_guide.py` | **The in-app guide (2026-12-29; HTML v1.27.0, Windows v1.23.0).** Investing 101 with Elliott Wave, and every feature, in 33 chapters. `guide.md` is the ONE source; `make_guide.py` writes it into the HTML's `GUIDE` array (between `/* GUIDE:BEGIN */` and `/* GUIDE:END */`) and into `TW/source/GuideContent.cs`. Edit `guide.md`, run `py docs/guide/make_guide.py`, commit all three; CI runs it with `--check`. `@web` / `@win` lines and `{TOKENS}` (top of the script) carry each app's own labels. **When a feature or a label changes, update its chapter in the same commit.** The *Strength and fit* table quotes `Engine.Calibration`, and `GuideSuite` fails when the two differ: after re-measuring, update the table and the sentences round it. **`TW/smoke/guide_layout.py`** measures the guide in headless Edge at 1280×900 and 390×844 (CI too, with screenshots); run it after any change to the guide's markup or styles. Windows: `Guide.cs` (shapes, no WinForms, also compiled by the smoke suite) and `GuideForm.cs` (Help ▸ Investing 101 guide, Shift+F1, modeless). HTML: the Guide pill, the `?` key, and `[data-guide="<chapter id>"]` links, wired by delegation. |
+| **`TW/ui/ui_checks.cs`** | **The Windows UI driver (2026-11-26).** A file-based C# program: `dotnet run TW\ui\ui_checks.cs -- <path-to-Tidewatch.exe> <out-dir>`. It drives the published exe through UI Automation and posted mouse messages, with no global keystrokes, and checks the handoff's §4a list, screenshotting each step into the out dir. It covers the cards, the detail and its track record, the Changed badge, live demo quotes, the CSV (30 columns, byte-order mark), What's new, the self-check rows, the key help, Explore (including an approaching count), the rail grip at both stops with View ▸ Reset the layout, the 880×620 minimum and the rail fold. **It needs a fresh profile and your hands off the mouse**: back up `%APPDATA%\Tidewatch`, empty it, run, then restore it and compare hashes. The save dialog ignores the typed path, so the driver moves the export out of Documents itself. It lives outside `TW/source` and `TW/smoke` because both csprojs compile every `.cs` under them. It is not in CI, which has no desktop. It reads the UI's wording, so a copy change fails it on purpose. |
+| **`TW/ui/launch/`** | **The Windows app, opened in CI (2026-12-30).** `dotnet run --project TW/ui/launch -c Release -- <out dir>` compiles the app's own source with a different `Main`, shows the real windows, scans Demo, works the momentum settings, opens every card's detail at 780 and 520 px, loads Explore and saves pictures. It catches what throws only on a render. It is not `ui_checks.cs`: that drives the published exe, on the laptop, before a release. |
+| **`docs/guide/guide.md`** + `make_guide.py` | **The in-app guide (2026-12-29; HTML v1.27.0, Windows v1.23.0).** Investing 101 with Elliott Wave, and every feature, in 34 chapters. `guide.md` is the ONE source; `make_guide.py` writes it into the HTML's `GUIDE` array (between `/* GUIDE:BEGIN */` and `/* GUIDE:END */`) and into `TW/source/GuideContent.cs`. Edit `guide.md`, run `py docs/guide/make_guide.py`, commit all three; CI runs it with `--check`. `@web` / `@win` lines and `{TOKENS}` (top of the script) carry each app's own labels. **When a feature or a label changes, update its chapter in the same commit.** The *Strength and fit* table quotes `Engine.Calibration`, and `GuideSuite` fails when the two differ: after re-measuring, update the table and the sentences round it. **`TW/smoke/guide_layout.py`** measures the guide in headless Edge at 1280×900 and 390×844 (CI too, with screenshots); run it after any change to the guide's markup or styles. Windows: `Guide.cs` (shapes, no WinForms, also compiled by the smoke suite) and `GuideForm.cs` (Help ▸ Investing 101 guide, Shift+F1, modeless). HTML: the Guide pill, the `?` key, and `[data-guide="<chapter id>"]` links, wired by delegation. |
 | **`docs/icon/make_icon.py`** | **The icon (2026-12-30; HTML v1.28.0, Windows v1.24.0).** The ONE source of every copy: `TW/source/Tidewatch.ico` (the exe's icon, and embedded for `Theme.AppIcon`, which every form sets), `tidewatch.svg` (README), `tidewatch-512.png`, `preview.png` (the sheet to look at), and the links between `<!-- ICON:BEGIN -->` and `<!-- ICON:END -->` in the HTML app. Edit the shapes in the script, run it, look at the preview, commit the lot; CI runs `--check`. **A new form sets `Icon = Theme.AppIcon`**, or it shows the WinForms default. If the Graphite redesign changes the palette, the colours at the top of the script change with it. |
 | `TW/publish/` | Self-contained win-x64 single-file build (`Tidewatch.exe`, ~111 MB since the net10.0 move; git-ignored — rebuild with the publish command below). Genuinely one file now: the net8.0 publish left six native DLLs loose beside it, and the exe copied alone took 17 s to open a window while it unpacked them. |
 | `.githooks/post-merge` | Pushes `main` to GitHub after a merge lands there, and does nothing on any other branch. Replaced the 30-minute autosync task on 2026-08-10. Enable per clone: `git config core.hooksPath .githooks`. |
@@ -250,7 +274,7 @@ the WindowsDesktop 10 runtime are on this machine):
 
 ```
 dotnet build TW/source -c Release          # 0 warnings / 0 errors expected
-dotnet run --project TW/smoke -c Release   # engine parity (demo + fuzz) + invariants + practitioner parity + planted + format + tape + guide — must PASS (~73k checks)
+dotnet run --project TW/smoke -c Release   # engine parity (demo + fuzz) + invariants + practitioner parity + planted + format + tape + momentum + guide — must PASS (~80k checks)
 py docs/guide/make_guide.py --check        # the guide in both apps matches docs/guide/guide.md (drop --check to rebuild them)
 py docs/icon/make_icon.py --check          # every copy of the icon is the one the script draws (drop --check to rewrite them)
 py TW/smoke/guide_layout.py [folder]       # the web guide in a real browser at 1280x900 and 390x844 (screenshots into the folder)
@@ -259,6 +283,8 @@ py TW/smoke/make_fixtures.py               # re-capture demo ground truth (only 
 py TW/smoke/make_fuzz_fixtures.py          # re-capture fuzz ground truth (only if the JS engine changed)
 py TW/smoke/make_practitioner_fixtures.py  # re-capture the practitioner oracle (only if the JS practitioner layer changed)
 py TW/smoke/make_tape_fixtures.py          # re-capture the data-check oracle (only if tapeCheck or its words changed)
+py TW/smoke/make_momentum_fixtures.py      # re-capture the momentum oracle (only if momentum or its words changed)
+dotnet run --project TW/ui/launch -c Release -- <out dir>   # the Windows windows, opened and used in Demo mode
 dotnet publish TW/source -c Release -o TW/publish
 ```
 
@@ -274,7 +300,7 @@ RID-qualified folder, so `-o` there has already shipped a previous version's exe
 
 **The DOM/JS contract — read before restructuring the body.** The page script reaches the
 markup by a small, fixed set of hooks, and the v1.14.0 rebuild only stayed safe because they
-were inventoried first. Every `getElementById` id must survive a move. `#sigchips`/`#strchips`
+were inventoried first. Every `getElementById` id must survive a move. `#sigchips`/`#strchips`/`#momchips`
 are queried for their descendant `input`s, so the chips must stay inside them; `.field.customlist`,
 `.scanbar`, `.tab[data-mode]` and `.card` are queried by selector. Mode switching is
 `setMode`'s `show()`, which writes **inline `display`** onto everything matching
@@ -292,7 +318,7 @@ replaced on every mode change and every finished scan, so anything inside it mus
   fine in a screenshot of the top of the page and was unusable the moment you needed a result.
 - **Demo mode end-to-end:** run a Discover scan in Demo mode — instant, offline, cards render.
 - **Self-check green:** run the in-app self-check and confirm all checks pass. Engine, data checks,
-  charts, storage, fonts, the guide and Demo are the seven the app owns; the provider rows warn without a saved key,
+  momentum, charts, storage, fonts, the guide and Demo are the eight the app owns; the provider rows warn without a saved key,
   which is the expected reading, not a failure.
 - **Soak it on real tape** if the analysis or the practitioner layer changed —
   `py TW/smoke/yahoo_soak.py --cache-only`. Demo data is generated by the same code the engine is
@@ -310,20 +336,21 @@ replaced on every mode change and every finished scan, so anything inside it mus
   laptop leave it unset; Edge stays the default.
 - **CI (`.github/workflows/ci.yml`, since 2026-11-20)** runs on pushes to `main` and on pull
   requests, never on a timer.
-  - Linux job: re-captures all four fixture sets and fails on any diff from what is committed,
+  - Linux job: re-captures all five fixture sets and fails on any diff from what is committed,
     runs every C# suite and the soak, and runs `engine_study.py --check`, which fails on a stale
     calibration table. Where the pinned tape is absent (the public repository), the soak and the
     study skip with a notice, and the tape suite skips only its planted splits.
-  - Windows job: builds with warnings as errors.
+  - Windows job: builds with warnings as errors, then opens the app's windows and runs a Demo scan in
+    them (`TW/ui/launch`, since v1.25.0).
 
-  It cannot launch the exe; that stays a laptop step.
+  It does not launch the published exe; that stays a laptop step.
 - **Responsive check:** render at a phone viewport (~390×844) — no horizontal scroll, cards
   and charts reflow, controls remain tappable. Responsive design is a standing priority.
 - `APP_VERSION` bumped + `CHANGELOG` entry added; this doc's version line + Changelog updated.
 - The file stays self-contained: no new external URLs beyond the four provider APIs.
 
 **Windows app:**
-- Build clean (0/0) and the smoke + fuzz + practitioner suites pass (engine changes additionally
+- Build clean (0/0) and every suite passes (engine changes additionally
   require re-capturing both engine fixture sets from the JS first; a change to the JS practitioner
   layer requires re-capturing `practitioner_fixtures.json`).
 - **A change to the practitioner layer in either app is a parity change.** Port it, re-capture
