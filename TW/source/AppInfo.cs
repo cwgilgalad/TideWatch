@@ -40,7 +40,8 @@ public static class AppInfo
             "reads the last 240. Result cards are 196px tall where they were 172px.",
             "The old reading called momentum, which compares RSI at waves 3 and 5, is now called RSI, wave 5 against wave 3, " +
             "so the word means one thing. The guide has a new chapter, Momentum: which stocks are leading.",
-            "The detail window's Data check called Massive's prices synthetic. They are real and split-adjusted, and it says so now.",
+            "The detail window's Data check called Massive's prices synthetic. They are real and split-adjusted, and it says so now. " +
+            "In a narrow detail window, the row of chart buttons wraps instead of being cut off.",
         }),
         new("1.24.0", "2026-12-30", false, new[]
         {

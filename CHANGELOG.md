@@ -51,6 +51,8 @@ standardized across all of the author's repos.)
     Windows app's windows, runs a Demo scan, and checks that every detail view fits at two widths, where
     it used to stop at building. `guide_layout.py` measures the cards and the detail panel too.
   - **Fixed on the way.** The Windows detail view's *Data check* called Massive's prices synthetic.
+    In a narrow detail window the row of chart buttons was cut off at the right; it wraps now. The new
+    launch check found that one.
   - **Not yet checked by a person:** the Windows cards and detail window on a real desktop, and a live
     build of the market list with a real Massive key.
 

@@ -56,6 +56,8 @@ public class DetailForm : Form
         int w = Math.Max(400, _scroll.ClientSize.Width - 40);
         foreach (var l in _wrapLabels) l.MaximumSize = new Size(w, 0);
         foreach (var l in _tableWhyLabels) l.MaximumSize = new Size(Math.Max(180, w - TableWhyInset), 0);
+        // a row of buttons wraps only when it knows how wide it may be; without this its end was cut off
+        foreach (var f in _stack.Controls.OfType<FlowLayoutPanel>()) f.MaximumSize = new Size(w, 0);
         _chart.Width = w;
         if (_year != null) _year.Width = w;
     }
