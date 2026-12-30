@@ -28,14 +28,13 @@ static class LaunchCheck
 
     static IEnumerable<Control> All(Control root) => root.Controls.Cast<Control>().SelectMany(c => All(c).Prepend(c));
 
-    static bool Pump(Func<bool> until, int seconds)
+    static async Task<bool> Until(Func<bool> until, int seconds)
     {
         var end = DateTime.UtcNow.AddSeconds(seconds);
         while (DateTime.UtcNow < end)
         {
-            Application.DoEvents();
             if (until()) return true;
-            Thread.Sleep(15);
+            await Task.Delay(15);
         }
         return until();
     }
@@ -55,13 +54,28 @@ static class LaunchCheck
         Directory.CreateDirectory(_out);
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         ApplicationConfiguration.Initialize();
-        try { Run(); }
-        catch (Exception ex) { Check("no exception", false, ex.ToString().ReplaceLineEndings(" | ")); }
+        try
+        {
+            Strips();
+            // Under the app's own message loop, as Program.cs runs it. Without one, an awaited scan resumes on
+            // a pool thread and fails in a way the app never can.
+            using var main = new MainForm();
+            main.Shown += async (_, _) =>
+            {
+                try { await Use(main); }
+                catch (Exception ex) { Failed(ex); }
+                main.Close();
+            };
+            Application.Run(main);
+        }
+        catch (Exception ex) { Failed(ex); }
         Console.WriteLine(_fails == 0 ? "PASS — the Windows app opens, scans and draws." : $"{_fails} failed");
         return _fails == 0 ? 0 : 1;
     }
 
-    static void Run()
+    static void Failed(Exception ex) => Check("no exception", false, ex.ToString().ReplaceLineEndings(" | "));
+
+    static void Strips()
     {
         // the strip's words fit the card at 100%, 125% and 150% scaling, where fonts grow and the card does not
         foreach (int dpi in new[] { 96, 120, 144 })
@@ -80,16 +94,17 @@ static class LaunchCheck
             foreach (var v in views)
                 Check($"the momentum strip fits a card at {dpi} dpi: {(v.Rank != null ? "rank " + v.Rank : Momentum.Note(v))}", MomentumArt.Strip(g, v, 16, 10, 302));
         }
+    }
 
-        using var main = new MainForm();
-        main.Show();
-        Check("the main window opens", Pump(() => main.Visible && All(main).OfType<SplitContainer>().Any(s => s.Panel1.Width > 200), 10), $"{main.Width}x{main.Height}");
+    static async Task Use(MainForm main)
+    {
+        Check("the main window opens", await Until(() => main.Visible && All(main).OfType<SplitContainer>().Any(s => s.Panel1.Width > 200), 10), $"{main.Width}x{main.Height}");
         var run = (Button)main.AcceptButton!;
         List<CardControl> Cards() => All(main).OfType<CardControl>().ToList();
         bool Idle() => run.Text != "Stop";
 
         run.PerformClick();
-        Check("a Demo watchlist scan finishes", Pump(() => Idle() && Cards().Count > 0, 60));
+        Check("a Demo watchlist scan finishes", await Until(() => Idle() && Cards().Count > 0, 60));
         var cards = Cards();
         Check("every card is 330x196 and has a momentum rank", cards.Count > 0 && cards.All(c => c.Size == new Size(330, 196) && c.Result.View.Rank != null),
               string.Join(" ", cards.Select(c => $"{c.Result.Sym}:{c.Result.View.Rank}")));
@@ -131,8 +146,7 @@ static class LaunchCheck
 
         All(main).OfType<Button>().Single(b => b.Text == "Explore a Stock").PerformClick();
         run.PerformClick();
-        Check("Explore loads with its momentum line", Pump(() => Idle() && All(main).OfType<MomentumStrip>().Any(s => s.Visible), 30));
+        Check("Explore loads with its momentum line", await Until(() => Idle() && All(main).OfType<MomentumStrip>().Any(s => s.Visible), 30));
         Shoot(main, "explore");
-        main.Close();
     }
 }
