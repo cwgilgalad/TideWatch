@@ -19,6 +19,7 @@ public class DetailForm : Form
     public DetailForm(ScanResult r)
     {
         Text = $"{r.Sym} — Tidewatch";
+        Icon = Theme.AppIcon;
         BackColor = Theme.Panel;
         ForeColor = Theme.Txt;
         Font = Theme.Disp(9f);

@@ -22,7 +22,7 @@
 % Start here
 
 # start | Welcome: how to use this guide
-TideWatch looks for **Elliott Wave patterns** in stock price history and tells you, in plain words, where each pattern says it is, where it would be proven wrong, and how that kind of setup has actually done in the past. This guide teaches the ideas behind it from the ground up, then walks through every part of the app.
+TideWatch looks for **Elliott Wave patterns** in stock price history and tells you, in plain words, where each pattern says it is, where it would be proven wrong, and how that kind of setup has actually done in the past. This guide teaches the ideas behind it from the ground up, then walks through every part of the app. TideWatch and this guide are made by **Varangian Forge**.
 
 It has four parts. You can read it in order, or jump to what you need:
 - **Investing 101** covers what a stock, a price chart and a trade are, and the risk habits that matter more than any pattern.
@@ -430,7 +430,7 @@ TideWatch shows two numbers that beginners often mix up.
 The **fit** score (the bar at the bottom of a card) measures how closely the swings match Elliott's ideal proportions. It is a **shape score, not a probability**. A beautiful pattern can still fail.
 
 ## Strength: has this kind of setup actually worked?
-**Strong**, **Moderate** and **Low** are **measured, not assumed**. TideWatch's author tested every kind of setup it produces on real daily prices: 40 US stocks from 2021 to 2026, walking forward in time without peeking ahead. For each kind (for example, "approaching-wave-5 longs") the test asked how often price moved **one swing the right way before one swing the wrong way**, and compared that with how often the market did the same thing by itself.
+**Strong**, **Moderate** and **Low** are **measured, not assumed**. Varangian Forge, TideWatch's author, tested every kind of setup it produces on real daily prices: 40 US stocks from 2021 to 2026, walking forward in time without peeking ahead. For each kind (for example, "approaching-wave-5 longs") the test asked how often price moved **one swing the right way before one swing the wrong way**, and compared that with how often the market did the same thing by itself.
 - **Strong:** at least 200 examples, better than the market even at the low end of its 95% range, and better in both halves of the test, 2021 to 2023 and 2024 to 2026.
 - **Moderate:** better than the market overall, but not by enough or not in both periods.
 - **Low:** no better than the market, fewer than 100 examples, or a HOLD.

@@ -217,7 +217,8 @@ public partial class MainForm
 
     void ShowAbout() => ShowText("About Tidewatch",
         $"Tidewatch v{AppInfo.AppVersion}{Environment.NewLine}"
-        + $"Recursive Elliott-wave scanner{Environment.NewLine}{Environment.NewLine}"
+        + $"Recursive Elliott-wave scanner{Environment.NewLine}"
+        + $"By {AppInfo.Author}. MIT License.{Environment.NewLine}{Environment.NewLine}"
         + $"The desktop half of a pair. The browser app and this one run the same engine, and a "
         + $"fixture suite of some 29,000 checks is what keeps that a fact rather than an "
         + $"intention: the C# engine is replayed against ground truth captured from the "
@@ -229,7 +230,7 @@ public partial class MainForm
     {
         using var f = new Form
         {
-            Text = title, BackColor = Theme.Panel, ForeColor = Theme.Txt,
+            Text = title, Icon = Theme.AppIcon, BackColor = Theme.Panel, ForeColor = Theme.Txt,
             StartPosition = FormStartPosition.CenterParent, Size = new Size(w, h),
             MinimumSize = new Size(420, 320), KeyPreview = true,
             MinimizeBox = false, MaximizeBox = false,

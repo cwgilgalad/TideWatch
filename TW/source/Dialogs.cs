@@ -6,6 +6,7 @@ public class ChangelogForm : Form
     public ChangelogForm()
     {
         Text = "What's new — Tidewatch";
+        Icon = Theme.AppIcon;
         BackColor = Theme.Panel;
         ForeColor = Theme.Txt;
         Font = Theme.Disp(9f);
@@ -31,7 +32,7 @@ public class ChangelogForm : Form
         }
 
         Line($"What's new — Tidewatch for Windows v{AppInfo.AppVersion}", Theme.Txt, 13f, bold: true);
-        Line("Version history for the desktop app — newest first. The HTML app keeps its own changelog.\n", Theme.Muted, 8.5f);
+        Line($"By {AppInfo.Author}. Version history for the desktop app — newest first. The HTML app keeps its own changelog.\n", Theme.Muted, 8.5f);
         foreach (var rel in AppInfo.Changelog)
         {
             Line($"v{rel.V}   {rel.Date}{(rel.Current ? "   — current" : "")}", Theme.Trace, 10.5f, bold: true);
@@ -63,6 +64,7 @@ public class SourcesForm : Form
         FormClosing += (_, _) => { try { _cts.Cancel(); } catch { } };
         Disposed += (_, _) => _cts.Dispose();
         Text = "Data sources & free limits — Tidewatch";
+        Icon = Theme.AppIcon;
         BackColor = Theme.Panel;
         ForeColor = Theme.Txt;
         Font = Theme.Disp(9f);

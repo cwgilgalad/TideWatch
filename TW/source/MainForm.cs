@@ -80,6 +80,7 @@ public partial class MainForm : Form
     public MainForm()
     {
         Text = $"Tidewatch v{AppInfo.AppVersion} — Elliott Wave Scanner";
+        Icon = Theme.AppIcon;
         BackColor = Theme.Bg;
         ForeColor = Theme.Txt;
         Font = Theme.Disp(9f);
@@ -526,6 +527,13 @@ public partial class MainForm : Form
         stack.Controls.Add(Field("", sources,
             "Keys stay on this device and are never sent anywhere except the data provider. Free-tier limits and " +
             "endpoints change — verify against each provider's current docs.", ""));
+
+        // who made it: the last line of the rail in every mode, as in the HTML app
+        stack.Controls.Add(new Label
+        {
+            Text = $"Tidewatch by {AppInfo.Author} · MIT License", Font = Theme.Disp(7.5f), ForeColor = Theme.Faint,
+            AutoSize = true, MaximumSize = new Size(296, 0), Margin = new Padding(3, 12, 3, 4),
+        });
     }
 
     static void Chip(FlowLayoutPanel row, CheckBox cb, string text, Color color, bool init)

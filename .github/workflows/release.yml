@@ -111,7 +111,7 @@ jobs:
           gh release view $env:TAG *> $null
           if ($LASTEXITCODE -ne 0) {
             gh release create $env:TAG --draft --verify-tag --title $env:TAG `
-              --notes "Built by GitHub Actions from $env:GITHUB_SHA. Signed: ${{ steps.pick.outputs.signed }}. Write the release notes, then publish."
+              --notes "TideWatch, by Varangian Forge. Built by GitHub Actions from $env:GITHUB_SHA. Signed: ${{ steps.pick.outputs.signed }}. Write the release notes, then publish."
             if ($LASTEXITCODE -ne 0) { throw 'could not create the draft release' }
           }
           gh release upload $env:TAG '${{ steps.pick.outputs.exe }}' tidewatch-elliott-scanner.html THIRD-PARTY-NOTICES.md LICENSE --clobber
