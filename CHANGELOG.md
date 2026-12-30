@@ -26,7 +26,8 @@ standardized across all of the author's repos.)
     *No edge found* for seven, *Worse than the market* for a completed five-wave decline, *No edge
     after costs* for wave 2 into 3 long, and *No lasting edge* for the unconfirmed impulse long, whose
     40-day gain shrank to 0.9% (−0.7% to +2.6%) on fresh prices. "Surviving stocks only" stands beside
-    them on the card, and the limits in full in the detail view.
+    them on the card, and the limits in full in the detail view. On a Windows screen scaled to 150%, where
+    the longest verdict ran out of room, the card says "Survivors only".
   - **Bullish / Bearish / No setup** on badges, chips, sort, messages and aria labels: the words the
     approved redesign plan already had (`docs/redesign/PLAN.md`, decision 4). The engine's values stay
     BUY / SELL / HOLD, because every fixture is pinned to them. The rationales now say what wave theory

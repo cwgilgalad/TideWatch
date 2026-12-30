@@ -312,9 +312,11 @@ public class CardControl : Control
         Row(y + 1, "Right way first", "pattern", "market", head, head, faint, faint);
         Row(y + 15, "2021–26", ev.N > 0 ? PatternRecord.Pct(ev.Rate!.Value) : "none seen", ev.N > 0 ? PatternRecord.Pct(ev.Base!.Value) : "", body, bold, muted, txt);
         Row(y + 29, "1990–2015", Fmt.ToFixed(lr.Right, 1) + "%", Fmt.ToFixed(lr.Market, 1) + "%", body, bold, muted, txt);
-        // the verdict and its limit on one line: it steps down a size rather than lose its end at 125%
-        string found = PatternRecord.Found(ev.Setup) + ", 1990–2015.", limit = "Surviving stocks only.";
-        foreach (float pt in new[] { 8f, 7.5f, 7f, 6.5f, 6f })
+        // the verdict and its limit on one line: it steps down a size rather than lose its end at 125%, and
+        // below 7 pt it says the limit in fewer words before it gets any smaller (150%, the longest verdict)
+        string found = PatternRecord.Found(ev.Setup) + ", 1990–2015.";
+        foreach (var (pt, limit) in new[] { (8f, "Surviving stocks only."), (7.5f, "Surviving stocks only."),
+                     (7f, "Surviving stocks only."), (7f, "Survivors only."), (6.5f, "Survivors only."), (6f, "Survivors only.") })
         {
             var f = Theme.Disp(pt);
             float fw = g.MeasureString(found, f).Width;
