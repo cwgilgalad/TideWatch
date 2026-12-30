@@ -105,7 +105,16 @@ jobs:
       # settings, every card's detail at two widths, Explore. Launching the PUBLISHED exe, 125% scaling
       # and a person's eyes stay laptop steps.
       - name: The app opens, scans and draws
-        run: dotnet run --project TW/ui/launch -c Release -- windows-screens
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force windows-screens | Out-Null
+          dotnet build TW/ui/launch -c Release -v minimal 2>&1 | Tee-Object windows-screens/launch.log
+          if ($LASTEXITCODE -eq 0) { dotnet run --no-build --project TW/ui/launch -c Release -- windows-screens 2>&1 | Tee-Object -Append windows-screens/launch.log }
+          if ($LASTEXITCODE -ne 0) {
+            # the last lines go on the run's summary, so a failure can be read without the full log
+            Write-Output ("::error title=Windows launch check::" + ((Get-Content windows-screens/launch.log -Tail 20) -join '%0A'))
+            exit 1
+          }
 
       - name: Keep the windows' pictures
         if: always()
