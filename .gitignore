@@ -23,3 +23,8 @@ _extracted_body.html
 # terms do not allow it to be redistributed. A local copy, for the soak, the engine study and the
 # tape suite's planted splits, lives here untracked.
 TW/smoke/.yahoo_cache/
+
+# --- prices the signal test downloads (TW/signal-test): never ours to publish ---
+TW/signal-test/panel-c/
+TW/signal-test/panels/
+TW/signal-test/forward-log/

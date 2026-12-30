@@ -1,6 +1,6 @@
 # TideWatch — Project Handoff & Preferences
 
-**Current versions: HTML app v1.29.0 (`APP_VERSION`) · Windows app v1.25.0
+**Current versions: HTML app v1.30.0 (`APP_VERSION`) · Windows app v1.26.0
 (`<Version>` in `TW/source/Tidewatch.csproj` — `AppInfo.AppVersion` reads it off the assembly,
 so bump the csproj and nothing else).**
 *(Keep this doc updated with every change — version table, CHANGELOG.md, affected sections.)*
@@ -61,6 +61,16 @@ together (since v1.29.0 / v1.25.0). It ships in two forms:
   the change to the other, re-capture BOTH fixture sets from the JS
   (`TW/smoke/make_fixtures.py` for the 40 demo symbols, `TW/smoke/make_fuzz_fixtures.py` for
   the random/adversarial cases), and re-run the C# smoke suite until it passes.
+- **No signal reaches the app before it has passed both rounds of the test (since 2026-12-30).** A new
+  setup type, filter, score, label, ranking or combination may be *shown* as a fact about the chart. It
+  may not be called strong, better, likely or an edge, or sorted "best first", until it has:
+  1. **a rule written down first**, in its own protocol file, with the pass marks in it;
+  2. **round one:** beaten the average stock after costs on Panel A (466 US stocks, 1990–2015);
+  3. **round two:** done it again, once, on prices it was not chosen on.
+
+  A fail is reported as a fail, and the app says so where it matters. The kit, the steps and what each
+  dataset has already been used for are in **`TW/signal-test/README.md`**. `engine_study.py` is not a
+  substitute: it reads the 40 stocks the engine was built with.
 
 ## The app — what it is
 
@@ -77,15 +87,28 @@ together (since v1.29.0 / v1.25.0). It ships in two forms:
   sessions.
 - **Universes:** Dow 30 (bundled), Large-cap sample (bundled), Momentum leaders and Penny stocks
   (both built from Massive), Custom list.
-- **Stage filter:** Any stage · Approaching wave 5 · Wave 5 complete. Sort by Signal,
-  pattern fit, momentum rank, risk/reward, track record vs market, or Symbol.
-- **Strength is MEASURED, not computed (since v1.20.0 / v1.16.0).** Strong / Moderate / Low come
-  from what each kind of setup did next on the pinned tape: one swing the right way before one
-  swing against, beside the market's own rate for that direction. `confidence` is still there, as
-  "Fit", and decides nothing. The counts live in `CALIBRATION` (JS) and `Engine.Calibration` (C#).
-  They are **measured, never tuned**: `py TW/smoke/engine_study.py --calibrate` prints both blocks,
-  and every study run says whether they are CURRENT or STALE. **Any engine change makes them
-  stale.** Re-measure, paste into both engines, re-capture the fixtures.
+- **Stage filter:** Any stage · Approaching wave 5 · Wave 5 complete. Sort by Direction,
+  pattern fit, momentum rank, risk/reward, or Symbol. There is no sort by track record on purpose.
+- **Patterns with a record, never a rating (since v1.30.0 / v1.26.0).** On screen the engine's BUY /
+  SELL / HOLD read **Bullish / Bearish / No setup** (`patternWord` / `PatternRecord.Word`), and a
+  rationale says what wave theory expects next, never what to do. The Strong /
+  Moderate / Low labels of v1.29.0 and before are gone from both engines, because the longer test did not find the edges they
+  claimed. **Do not bring them back under another name.** Each kind of setup has two records:
+  - `CALIBRATION` / `Engine.Calibration`: 40 stocks, 2021–26. **Measured, never tuned**:
+    `py TW/smoke/engine_study.py --calibrate` prints both blocks, and every study run says whether they
+    are CURRENT or STALE. **Any engine change makes them stale.** Re-measure, paste into both engines,
+    re-capture the fixtures.
+  - `LONG_RECORD` / `PatternRecord.Long`: 466 stocks, 1990–2015, copied from
+    `TW/signal-test/results/panel-a.json`. **An engine change makes this one stale too**: re-freeze the
+    kit's engine and re-run `study.py` on Panel A (the kit's README says how).
+
+  Both are shown on the card with "Surviving stocks only", and in full in the detail view. `found` gives
+  each kind its own words, because the tests did not end the same way for all ten. Every printed word
+  is in the engine and pinned by `record_fixtures.json`. `confidence` is still there, as "Fit", and
+  decides nothing.
+- **The 200-day trend (since v1.30.0 / v1.26.0) is background only:** `trendOf` / `PatternRecord.Trend`, a
+  sentence in the detail view and a CSV column. No filter, sort or colour, and `analyze` never sees it:
+  calls that agreed with it were tested and showed no edge.
 - **Data providers** (user picks one; API key entered in-app, stored obfuscated in
   localStorage — never baked into the file):
   - Demo — synthetic, offline, unlimited (`generateDemoSeries`, seeded PRNG `mulberry`)
@@ -175,7 +198,7 @@ together (since v1.29.0 / v1.25.0). It ships in two forms:
   a thesis stop and a rule invalidation as separate rows, Fibonacci as prices, RSI at wave 3 vs
   wave 5, Elliott's guidelines as dots (never ✓/✕ — a guideline miss is legal, a rule miss is not),
   the 2–4 trend channel as an opt-in chart layer, the runner-up count, and a target **withheld with
-  a reason** when the projection runs at or below zero. **None of it feeds signal, strength,
+  a reason** when the projection runs at or below zero. **None of it feeds signal,
   confidence, stage or the rule checks, and none of it touches `w5target`** — that is what keeps the
   two apps in analytical agreement and the engine fixtures passing un-recaptured. It lives in
   `Core.cs` (class `Practitioner`) on purpose: `Smoke.csproj` compiles `Core.cs` (and, since
@@ -226,7 +249,7 @@ together (since v1.29.0 / v1.25.0). It ships in two forms:
   **Its geometry is set from a one-shot `SizeChanged`, never at construction** — that is the
   landmine a sibling project's notes name first, it throws on a real render only,
   and that project's `Split` helper is the pattern this follows.
-  **The Windows app centres instead of growing**, because a `CardControl` is a fixed 330×196 (172 until v1.25.0):
+  **The Windows app centres instead of growing**, because a `CardControl` is a fixed 330×262 (196 until v1.26.0):
   `CenterGrid()` pads the `FlowLayoutPanel` by half of what the row does not use, capping the
   column count at the number of cards present, on `ClientSizeChanged` (a scrollbar changes the
   usable width without changing `Size`) and guarded against re-entry. **Its empty state is
@@ -240,17 +263,19 @@ together (since v1.29.0 / v1.25.0). It ships in two forms:
 | **`tidewatch-elliott-scanner.html`** | The HTML app — source and deliverable are the same file (~295 KB, ~3,100 lines; three `<script>` blocks: the engine first — the block containing `EWT ENGINE`, ending `window.EWT = {…}` — then providers + main app). |
 | `TW/source/*.cs` + `Tidewatch.csproj` | The Windows app. `Core.cs` = engine (exact JS port, incl. mulberry32 PRNG); `Providers.cs` = the 5 data providers; `Universes.cs`, `Storage.cs` (prefs + obfuscated keys + daily quota ledger + the market list under `%APPDATA%\Tidewatch`, all written atomically with a `.bak` fallback), `Theme.cs` (incl. the process-wide font cache — **fonts from `Theme.Disp`/`Theme.Mono` are borrowed, never dispose them**), `Charts.cs` (wave + candle GDI+ charts, shared `Axis` time-axis helper), `CardControl.cs`, `MainForm.cs`, `DetailForm.cs`, `Dialogs.cs` (changelog + sources/self-check), `AppInfo.cs` (version + changelog), `Program.cs` (global exception handling → `errors.log`). |
 | **`TW/source/Menus.cs`** | The menu bar (File / Scan / View / Help) and **the one table every keyboard shortcut is read out of** (2026-09-02). `MainForm` is `partial` for it. The menu items, `ProcessCmdKey` and the Help ▸ Keyboard shortcuts window all read `Keys_`, so a key cannot be handled without being listed or listed without being handled. **`ToolStripMenuItem.ShortcutKeys` throws on any key without a modifier** — bare `Esc`, which is Stop, took the app down on the first real launch with a clean build and 29k green checks behind it; the menu offers the key and prints it as text if WinForms refuses it. |
-| `TW/smoke/` | Fixture-based smoke + fuzz suite. `make_fixtures.py` captures ground truth from the JS engine via headless Edge (Playwright) into `fixtures.json` (40 demo symbols); `make_fuzz_fixtures.py` captures ~150 seeded random/adversarial series into `fuzz_fixtures.json`. `Smoke.cs` replays the demo fixtures against `Core.cs`; `Fuzz.cs` replays the fuzz fixtures (cross-engine parity on random inputs) **and** runs oracle-free invariants + a 600-case C# crash-resistance sweep. One `dotnet run` executes every suite — smoke, fuzz, practitioner, planted, format, tape, momentum and guide (~80k checks). **Since v1.19.0 the fuzz set ends with 25 DATED cases** (their own RNG, appended so every earlier case stays byte-identical): dates feed the calendar-anchored volatility window, and fixtures record `w5date`/`w4date` — the only cross-engine check dates have. |
+| `TW/smoke/` | Fixture-based smoke + fuzz suite. `make_fixtures.py` captures ground truth from the JS engine via headless Edge (Playwright) into `fixtures.json` (40 demo symbols); `make_fuzz_fixtures.py` captures ~150 seeded random/adversarial series into `fuzz_fixtures.json`. `Smoke.cs` replays the demo fixtures against `Core.cs`; `Fuzz.cs` replays the fuzz fixtures (cross-engine parity on random inputs) **and** runs oracle-free invariants + a 600-case C# crash-resistance sweep. One `dotnet run` executes every suite — smoke, fuzz, practitioner, planted, format, tape, momentum, record and guide (~80k checks). **Since v1.19.0 the fuzz set ends with 25 DATED cases** (their own RNG, appended so every earlier case stays byte-identical): dates feed the calendar-anchored volatility window, and fixtures record `w5date`/`w4date` — the only cross-engine check dates have. |
 | **`TW/smoke/make_practitioner_fixtures.py`** + `practitioner_fixtures.json` + `PractitionerSuite.cs` | **Practitioner-layer parity (2026-08-13).** The two engine fixture sets were captured before the layer existed and are **deliberately never re-captured** — their passing unchanged is the proof that adding the layer did not move the preferred count. So the layer has its own oracle, because it emits numbers a person puts an order at (stop, invalidation, target, R:R, fib prices, RSI) and `Fuzz.cs`'s invariants only catch an *impossible* value, never the two apps disagreeing about which *possible* value is right. Three corpora: the 40 demo symbols, every series already pinned in `fuzz_fixtures.json` (**read out of that file, never regenerated**, so it stays byte-identical), and two hand-built bearish counts that project through zero — the withheld-target branch, which neither other corpus reaches. ~6.8k checks. Re-run the capture only if the **JS practitioner layer** changes. |
 | **`TW/smoke/yahoo_soak.py`** | **The real-tape soak** (2026-08-12). The other two suites ask *do the two apps agree?* — this asks *is the engine sound on data nobody generated for it?* Daily closes pulled from Yahoo's public chart endpoint, fed to `window.EWT.analyze` in headless Edge, checked against oracle-free invariants: there is no oracle for "the right Elliott count", but a great deal must hold regardless of what the count turns out to be. It is a **soak, not a fixed suite** — every round takes a fresh random window of each symbol's history and a fresh random parameter set, and it runs until N consecutive rounds find nothing, because a bug needing one particular window is found by running more windows. `--cache-only` re-runs offline on the pinned tape. It earned its keep on its first run (see the v1.15.0 CHANGELOG entry). |
 | **`TW/smoke/PlantedSuite.cs`** | **The one suite with a real oracle (2026-11-20).** Plants 1,200 textbook impulses (complete and approaching, three noise levels) and requires each to be found at *exactly* the planted bars; plants rule-breakers (wave 4 into wave-1 territory, wave 2 past the origin) that must never pass; re-analyzes every chart at 0.0001×–1000× its price and requires identical decisions (the property penny-stock support rests on). Runs inside `dotnet run --project TW/smoke`. Legs are drawn so the planted pivots are the true extremes — it tests the labeling logic exactly, not robustness to noise. |
 | **`TW/smoke/make_tape_fixtures.py`** + `tape_fixtures.json` + `TapeSuite.cs` | **Data-check parity and oracle (2026-11-23).** The capture builds 91 edge cases from a fixed seed: exact ×1.4 thresholds and a hair either side, halts, invalid and missing volumes, the median's odd and even branches, one-bar series, sub-cent prices. It stores the inputs with the JS `tapeCheck` output, plus the UI's words for a jump, a dollar volume and a split. `TapeSuite.cs` replays them exactly. It then plants 7,600 splits (3:2 to 1:50) into the pinned real tape: each must be flagged at its own bar whenever the rule says so, must raise no flag anywhere else, and must be named by its ratio when the split day's own move is small. It pins the clean tape's 16 flags. Since v1.24.0 it also pins the scan memory (`scanRecord` on real analyses, `scanDelta` on every branch), and since v1.26.0 the provider parsers: 71 replies covering the quotes, Massive bars, penny lists, the URL window, demo quotes and `quoteRead`. Re-run the capture only if `tapeCheck`, the scan memory, a provider parser or their words change. |
 | **`TW/smoke/make_momentum_fixtures.py`** + `momentum_fixtures.json` + `MomentumSuite.cs` | **Momentum parity (2026-12-30).** The year's return at the lengths where the rule changes, every reason a stock has no rank, ranks at the edges of the fifths, every sentence both apps print, Demo's made-up year and market, the exchange calendar 2020–2035 (checked against the exchange's own 2024–2027 holidays), the market list built from Massive's reply shapes, and what each source yields. It also proves the count is the same with 260 sessions loaded as with 240. ~6.6k checks. Re-run the capture only if the momentum code or its words change. |
-| **`TW/smoke/engine_study.py`** | **A report, not a test (2026-11-20).** Asks whether the output is *worth anything*: base rates on real tape vs zero-drift random walks, walk-forward forward returns by signal/strength/stage (no look-ahead, per-symbol means then ± s.e. across symbols), trading the practitioner layer's own stop/target, the repaint rate of confirmed pivots, the evidence counts, and (since 2026-11-23) whether labeled waves subdivide any more than noise does. ~9 s on the pinned tape. Re-run after any engine change and compare; read the caveats it prints. |
+| **`TW/smoke/make_record_fixtures.py`** + `record_fixtures.json` + `RecordSuite.cs` | **What the apps say about a pattern (2026-12-30).** The word for its direction, both records of all ten kinds with every sentence made from them, and the 200-day trend at its edges, captured from the JS and replayed against `PatternRecord` in `Core.cs`. It also holds the longer record to the test's own `panel-a.json`, and fails when a wording does not fit its 95% range. Re-run the capture only if a record, its words or the trend change. |
+| **`TW/signal-test/`** | **The two-round test a new idea has to pass (2026-12-30).** The protocols written before each result, the frozen engine (v1.26.2) with its hash, the tools, their tests, and the results of both rounds. Start with its `README.md`. No price data is in it: the public sets are fetched, and Tiingo's stay on the laptop. |
+| **`TW/smoke/engine_study.py`** | **A report, not a test (2026-11-20).** Asks whether the output is *worth anything*: base rates on real tape vs zero-drift random walks, walk-forward forward returns by signal/setup type/stage (no look-ahead, per-symbol means then ± s.e. across symbols), trading the practitioner layer's own stop/target, the repaint rate of confirmed pivots, the evidence counts, and (since 2026-11-23) whether labeled waves subdivide any more than noise does. ~9 s on the pinned tape. Re-run after any engine change and compare; read the caveats it prints. |
 | `TW/smoke/.yahoo_cache/` | The pinned tape — 40 symbols, ~50k real daily bars, **tracked on purpose**. It is named as a cache because that is what the tool treats it as, but it is kept in git so `--cache-only` reproduces a finding offline: a fresh pull would not necessarily contain the window that produced one. Deliberately mixed — mega-cap, dead-flat utility, meme volatility, a low-priced name where tick size is a large fraction of price, and an index proxy. **Not in the public repository**: Yahoo's terms do not allow redistribution. It is git-ignored there, the checks that need it skip with a message, and `make_public_repo.py --copy-tape` puts a local copy into the public clone. The calibration (`engine_study.py --check`) reproduces only on this exact tape, so keep it. |
-| **`TW/ui/ui_checks.cs`** | **The Windows UI driver (2026-11-26).** A file-based C# program: `dotnet run TW\ui\ui_checks.cs -- <path-to-Tidewatch.exe> <out-dir>`. It drives the published exe through UI Automation and posted mouse messages, with no global keystrokes, and checks the handoff's §4a list, screenshotting each step into the out dir. It covers the cards, the detail and its track record, the Changed badge, live demo quotes, the CSV (30 columns, byte-order mark), What's new, the self-check rows, the key help, Explore (including an approaching count), the rail grip at both stops with View ▸ Reset the layout, the 880×620 minimum and the rail fold. **It needs a fresh profile and your hands off the mouse**: back up `%APPDATA%\Tidewatch`, empty it, run, then restore it and compare hashes. The save dialog ignores the typed path, so the driver moves the export out of Documents itself. It lives outside `TW/source` and `TW/smoke` because both csprojs compile every `.cs` under them. It is not in CI, which has no desktop. It reads the UI's wording, so a copy change fails it on purpose. |
+| **`TW/ui/ui_checks.cs`** | **The Windows UI driver (2026-11-26).** A file-based C# program: `dotnet run TW\ui\ui_checks.cs -- <path-to-Tidewatch.exe> <out-dir>`. It drives the published exe through UI Automation and posted mouse messages, with no global keystrokes, and checks the handoff's §4a list, screenshotting each step into the out dir. It covers the cards, the detail and its track record, the Changed badge, live demo quotes, the CSV (36 columns, byte-order mark), What's new, the self-check rows, the key help, Explore (including an approaching count), the rail grip at both stops with View ▸ Reset the layout, the 880×620 minimum and the rail fold. **It needs a fresh profile and your hands off the mouse**: back up `%APPDATA%\Tidewatch`, empty it, run, then restore it and compare hashes. The save dialog ignores the typed path, so the driver moves the export out of Documents itself. It lives outside `TW/source` and `TW/smoke` because both csprojs compile every `.cs` under them. It is not in CI, which has no desktop. It reads the UI's wording, so a copy change fails it on purpose. |
 | **`TW/ui/launch/`** | **The Windows app, opened in CI (2026-12-30).** `dotnet run --project TW/ui/launch -c Release -- <out dir>` compiles the app's own source with a different `Main`, shows the real windows, scans Demo, works the momentum settings, opens every card's detail at 780 and 520 px, loads Explore and saves pictures. It catches what throws only on a render. It is not `ui_checks.cs`: that drives the published exe, on the laptop, before a release. |
-| **`docs/guide/guide.md`** + `make_guide.py` | **The in-app guide (2026-12-29; HTML v1.27.0, Windows v1.23.0).** Investing 101 with Elliott Wave, and every feature, in 34 chapters. `guide.md` is the ONE source; `make_guide.py` writes it into the HTML's `GUIDE` array (between `/* GUIDE:BEGIN */` and `/* GUIDE:END */`) and into `TW/source/GuideContent.cs`. Edit `guide.md`, run `py docs/guide/make_guide.py`, commit all three; CI runs it with `--check`. `@web` / `@win` lines and `{TOKENS}` (top of the script) carry each app's own labels. **When a feature or a label changes, update its chapter in the same commit.** The *Strength and fit* table quotes `Engine.Calibration`, and `GuideSuite` fails when the two differ: after re-measuring, update the table and the sentences round it. **`TW/smoke/guide_layout.py`** measures the guide in headless Edge at 1280×900 and 390×844 (CI too, with screenshots); run it after any change to the guide's markup or styles. Windows: `Guide.cs` (shapes, no WinForms, also compiled by the smoke suite) and `GuideForm.cs` (Help ▸ Investing 101 guide, Shift+F1, modeless). HTML: the Guide pill, the `?` key, and `[data-guide="<chapter id>"]` links, wired by delegation. |
+| **`docs/guide/guide.md`** + `make_guide.py` | **The in-app guide (2026-12-29; HTML v1.27.0, Windows v1.23.0).** Investing 101 with Elliott Wave, and every feature, in 34 chapters. `guide.md` is the ONE source; `make_guide.py` writes it into the HTML's `GUIDE` array (between `/* GUIDE:BEGIN */` and `/* GUIDE:END */`) and into `TW/source/GuideContent.cs`. Edit `guide.md`, run `py docs/guide/make_guide.py`, commit all three; CI runs it with `--check`. `@web` / `@win` lines and `{TOKENS}` (top of the script) carry each app's own labels. **When a feature or a label changes, update its chapter in the same commit.** The *Track record and fit* table quotes both records, and `GuideSuite` fails when they differ: after re-measuring, update the table and the sentences round it. **`TW/smoke/guide_layout.py`** measures the guide in headless Edge at 1280×900 and 390×844 (CI too, with screenshots); run it after any change to the guide's markup or styles. Windows: `Guide.cs` (shapes, no WinForms, also compiled by the smoke suite) and `GuideForm.cs` (Help ▸ Investing 101 guide, Shift+F1, modeless). HTML: the Guide pill, the `?` key, and `[data-guide="<chapter id>"]` links, wired by delegation. |
 | **`docs/icon/make_icon.py`** | **The icon (2026-12-30; HTML v1.28.0, Windows v1.24.0).** The ONE source of every copy: `TW/source/Tidewatch.ico` (the exe's icon, and embedded for `Theme.AppIcon`, which every form sets), `tidewatch.svg` (README), `tidewatch-512.png`, `preview.png` (the sheet to look at), and the links between `<!-- ICON:BEGIN -->` and `<!-- ICON:END -->` in the HTML app. Edit the shapes in the script, run it, look at the preview, commit the lot; CI runs `--check`. **A new form sets `Icon = Theme.AppIcon`**, or it shows the WinForms default. If the Graphite redesign changes the palette, the colours at the top of the script change with it. |
 | `TW/publish/` | Self-contained win-x64 single-file build (`Tidewatch.exe`, ~111 MB since the net10.0 move; git-ignored — rebuild with the publish command below). Genuinely one file now: the net8.0 publish left six native DLLs loose beside it, and the exe copied alone took 17 s to open a window while it unpacked them. |
 | `.githooks/post-merge` | Pushes `main` to GitHub after a merge lands there, and does nothing on any other branch. Replaced the 30-minute autosync task on 2026-08-10. Enable per clone: `git config core.hooksPath .githooks`. |
@@ -274,7 +299,7 @@ the WindowsDesktop 10 runtime are on this machine):
 
 ```
 dotnet build TW/source -c Release          # 0 warnings / 0 errors expected
-dotnet run --project TW/smoke -c Release   # engine parity (demo + fuzz) + invariants + practitioner parity + planted + format + tape + momentum + guide — must PASS (~80k checks)
+dotnet run --project TW/smoke -c Release   # engine parity (demo + fuzz) + invariants + practitioner parity + planted + format + tape + momentum + record + guide — must PASS (~80k checks)
 py docs/guide/make_guide.py --check        # the guide in both apps matches docs/guide/guide.md (drop --check to rebuild them)
 py docs/icon/make_icon.py --check          # every copy of the icon is the one the script draws (drop --check to rewrite them)
 py TW/smoke/guide_layout.py [folder]       # the web guide in a real browser at 1280x900 and 390x844 (screenshots into the folder)
@@ -284,6 +309,8 @@ py TW/smoke/make_fuzz_fixtures.py          # re-capture fuzz ground truth (only 
 py TW/smoke/make_practitioner_fixtures.py  # re-capture the practitioner oracle (only if the JS practitioner layer changed)
 py TW/smoke/make_tape_fixtures.py          # re-capture the data-check oracle (only if tapeCheck or its words changed)
 py TW/smoke/make_momentum_fixtures.py      # re-capture the momentum oracle (only if momentum or its words changed)
+py TW/smoke/make_record_fixtures.py        # re-capture the records' words and the trend (only if one of them changed)
+py TW/signal-test/tests/test_kit.py        # the signal test's tools on made-up prices (its README has the real runs)
 dotnet run --project TW/ui/launch -c Release -- <out dir>   # the Windows windows, opened and used in Demo mode
 dotnet publish TW/source -c Release -o TW/publish
 ```
@@ -336,8 +363,8 @@ replaced on every mode change and every finished scan, so anything inside it mus
   laptop leave it unset; Edge stays the default.
 - **CI (`.github/workflows/ci.yml`, since 2026-11-20)** runs on pushes to `main` and on pull
   requests, never on a timer.
-  - Linux job: re-captures all five fixture sets and fails on any diff from what is committed,
-    runs every C# suite and the soak, and runs `engine_study.py --check`, which fails on a stale
+  - Linux job: re-captures all six fixture sets and fails on any diff from what is committed,
+    runs every C# suite, the signal test's own tests and the soak, and runs `engine_study.py --check`, which fails on a stale
     calibration table. Where the pinned tape is absent (the public repository), the soak and the
     study skip with a notice, and the tape suite skips only its planted splits.
   - Windows job: builds with warnings as errors, then opens the app's windows and runs a Demo scan in
@@ -423,11 +450,11 @@ replaced on every mode change and every finished scan, so anything inside it mus
   larger-degree context. **Subdivision was measured on 2026-11-23 and rejected** (`engine_study.py`
   section 6). A textbook 5-3-5-3-5 is 0.4% of real setups against 0.0% of noise. Real waves carry
   no more internal swings than random walks, at four degrees. Calls whose wave 3 subdivides did
-  worse, 51.4% against 55.9%. Re-run section 6 after any engine change before revisiting it. (2) Done in v1.20.0: strength is now the setup type's measured track
-  record (see "Strength is MEASURED" above). It showed approaching-wave-5 setups have **no measured
-  edge** in either direction, so they are Low. Only A-B-C pullback longs and wave-2 shorts beat the
-  market in both halves of the history. Robustness to a ±10% threshold change was measured and
-  rejected as a filter. Next: re-measure on survivorship-free data. (3) Repaint: v1.19.0 anchored the volatility window to six complete calendar months,
+  worse, 51.4% against 55.9%. Re-run section 6 after any engine change before revisiting it. (2) Done in v1.20.0, and undone in v1.30.0: strength became the setup type's measured track
+  record. It showed approaching-wave-5 setups have **no measured edge** in either direction. A-B-C
+  pullback longs and wave-2 shorts beat the market in both halves of 2021–26, and neither did on
+  466 stocks from 1990 to 2015, so there is no strength any more. Robustness to a ±10% threshold change was measured and
+  rejected as a filter. Next: the same test on a sample with delisted stocks (`TW/signal-test/tool/overnight.py`), which needs a free Tiingo key. (3) Repaint: v1.19.0 anchored the volatility window to six complete calendar months,
   which brought confirmed-pivot repaint from 2.18% → 1.51% (growing window) and 6.94% → 6.24%
   (rolling 240-bar window). **It did not end it**: a frozen threshold still repaints 5.3% under a
   rolling window, because the window's start moves daily. That remainder needs saved scans and a

@@ -43,7 +43,6 @@ public partial class MainForm : Form
     readonly ComboBox _stage = new();
     readonly DateTimePicker _from = new(), _to = new();
     readonly CheckBox _sigBuy = new(), _sigSell = new(), _sigHold = new();
-    readonly CheckBox _strStrong = new(), _strModerate = new(), _strLow = new();
     readonly ComboBox _liq = new();                 // the liquidity filter (since v1.18.0)
     readonly CheckBox _noJumps = new();             // hide charts with a one-day jump
     readonly ComboBox _momAgainst = new();          // what momentum is ranked against (since v1.25.0)
@@ -446,7 +445,7 @@ public partial class MainForm : Form
         stack.Controls.Add(Field("Show momentum", momRow, "Applies to the results on screen, with no new scan.", "scan",
             why: "Momentum is the price change over the past year, leaving out the latest month, which often partly reverses. " +
                  "The rank says how many of the stocks it is ahead of. It needs 253 days of prices. It never changes the wave " +
-                 "count, the signal or the strength, and there is no combined score: when the two readings disagree, you see " +
+                 "count or the way it points, and there is no combined score: when the two readings disagree, you see " +
                  "both. The US market is the 1,000 most-traded common stocks at $5 or more, from three Massive requests a day."));
 
         // threshold + depth
@@ -486,17 +485,12 @@ public partial class MainForm : Form
         stack.Controls.Add(Field("Pattern dated after (optional)", _from, "Filters by wave-5 end (complete) or wave-4 end (approaching).", "scan"));
         stack.Controls.Add(Field("Pattern dated before (optional)", _to, "Pulls deeper history when set.", "scan"));
 
-        // signal + strength chips
+        // which way the pattern points
         var sigRow = new FlowLayoutPanel { AutoSize = false, WrapContents = true, Width = 296, Height = 26 };
-        Chip(sigRow, _sigBuy, "Buy", Theme.Buy, true);
-        Chip(sigRow, _sigSell, "Sell", Theme.Sell, true);
-        Chip(sigRow, _sigHold, "Hold", Theme.Hold, false);
-        stack.Controls.Add(Field("Show signals", sigRow, "Which wave-position calls to surface.", "scan"));
-        var strRow = new FlowLayoutPanel { AutoSize = false, WrapContents = true, Width = 296, Height = 26 };
-        Chip(strRow, _strStrong, "Strong", Theme.Trace, true);
-        Chip(strRow, _strModerate, "Moderate", Theme.Sub, true);
-        Chip(strRow, _strLow, "Low", Theme.Muted, true);   // on by default since v1.16.0: Low holds the approaching-wave-5 calls
-        stack.Controls.Add(Field("Show strength", strRow, "Strength is how this kind of setup has actually done since 2021, not how clean it looks.", "scan"));
+        Chip(sigRow, _sigBuy, "Bullish", Theme.Buy, true);
+        Chip(sigRow, _sigSell, "Bearish", Theme.Sell, true);
+        Chip(sigRow, _sigHold, "No setup", Theme.Hold, false);
+        stack.Controls.Add(Field("Show patterns", sigRow, "The way the wave pattern points. It is a reading of the chart, not a reason to buy or sell.", "scan"));
 
         // liquidity + the jump check (since v1.18.0) — the HTML rail's "Liquidity & data checks"
         Theme.StyleInput(_liq);
@@ -668,9 +662,9 @@ public partial class MainForm : Form
         _scanTitle.Text = "Matches"; _scanTitle.Font = Theme.Disp(12f, FontStyle.Bold);
         _scanTitle.ForeColor = Theme.Txt; _scanTitle.AutoSize = true; _scanTitle.Location = new Point(2, 6);
         Theme.StyleInput(_sortSel);
-        _sortSel.Items.AddRange(new object[] { "Signal, then pattern fit", "Pattern fit (high → low)",
+        _sortSel.Items.AddRange(new object[] { "Direction, then pattern fit", "Pattern fit (high → low)",
                                                "Risk / reward (best first)", "Symbol A–Z",
-                                               "Track record vs market (best first)", "Momentum rank (high → low)" });
+                                               "Momentum rank (high → low)" });
         _sortSel.SelectedIndex = 0;
         _sortSel.Width = 190;
         _sortSel.SelectedIndexChanged += (_, _) => { SavePrefsFromUi(); if (_results.Count > 0) RenderGrid(); };
@@ -837,11 +831,8 @@ public partial class MainForm : Form
         _depthVal.Text = _depth.Value.ToString();
         _universe.SelectedIndex = Math.Max(0, Array.IndexOf(UniKeys, _prefs.Universe));
         _stage.SelectedIndex = _prefs.Stage switch { "approaching" => 1, "complete" => 2, _ => 0 };
-        _sortSel.SelectedIndex = _prefs.Sort switch { "confidence" => 1, "rr" => 2, "symbol" => 3, "edge" => 4, "momentum" => 5, _ => 0 };
+        _sortSel.SelectedIndex = _prefs.Sort switch { "confidence" => 1, "rr" => 2, "symbol" => 3, "momentum" => 4, _ => 0 };
         if (_prefs.Sig.Length == 3) { _sigBuy.Checked = _prefs.Sig[0]; _sigSell.Checked = _prefs.Sig[1]; _sigHold.Checked = _prefs.Sig[2]; }
-        // Strength changed meaning in v1.16.0 (measured track record, not fit), and Low now holds
-        // the approaching-wave-5 calls. Chips saved under the old meaning are dropped once.
-        if (_prefs.Str.Length == 3 && _prefs.StrV == 2) { _strStrong.Checked = _prefs.Str[0]; _strModerate.Checked = _prefs.Str[1]; _strLow.Checked = _prefs.Str[2]; }
         int li = Array.IndexOf(LiqValues, _prefs.MinLiq);
         _liq.SelectedIndex = li >= 0 ? li : 2;
         _noJumps.Checked = _prefs.NoJumps;
@@ -852,7 +843,7 @@ public partial class MainForm : Form
         foreach (var cb in MomChips) cb.CheckedChanged += (_, _) => RedrawMomentum();
         _exSym.Text = _prefs.ExSym;
         _offset.Text = Math.Max(0, _prefs.Offset).ToString();
-        foreach (var cb in new[] { _sigBuy, _sigSell, _sigHold, _strStrong, _strModerate, _strLow, _noJumps })
+        foreach (var cb in new[] { _sigBuy, _sigSell, _sigHold, _noJumps })
             cb.CheckedChanged += (_, _) => SavePrefsFromUi();
     }
 
@@ -866,10 +857,8 @@ public partial class MainForm : Form
         _prefs.Depth = _depth.Value;
         _prefs.Universe = CurrentUni();
         _prefs.Stage = _stage.SelectedIndex switch { 1 => "approaching", 2 => "complete", _ => "any" };
-        _prefs.Sort = _sortSel.SelectedIndex switch { 1 => "confidence", 2 => "rr", 3 => "symbol", 4 => "edge", 5 => "momentum", _ => "signal" };
+        _prefs.Sort = _sortSel.SelectedIndex switch { 1 => "confidence", 2 => "rr", 3 => "symbol", 4 => "momentum", _ => "signal" };
         _prefs.Sig = new[] { _sigBuy.Checked, _sigSell.Checked, _sigHold.Checked };
-        _prefs.Str = new[] { _strStrong.Checked, _strModerate.Checked, _strLow.Checked };
-        _prefs.StrV = 2;
         _prefs.MinLiq = LiqValues[Math.Clamp(_liq.SelectedIndex, 0, LiqValues.Length - 1)];
         _prefs.NoJumps = _noJumps.Checked;
         _prefs.LiveQuotes = _liveQuotes.Checked;
@@ -1107,7 +1096,7 @@ public partial class MainForm : Form
     // The desktop half of the fault the HTML app had: a FlowLayoutPanel left-aligns, so a
     // scan that returned one match left a 330px card against the left edge of a pane three
     // times that wide, with the rest of it empty. The HTML fix lets a lone card grow into
-    // the space; a CardControl is a fixed 330x196 and cannot, so the row is centred instead
+    // the space; a CardControl is a fixed 330x262 and cannot, so the row is centred instead
     // -- pad the grid by half of what the row does not use. The column count is capped at
     // the number of cards actually present, which is what makes one card centre rather than
     // sit at the left of a notional four-column row; once a row is genuinely full the
@@ -1124,7 +1113,7 @@ public partial class MainForm : Form
         // scan, and during one, stillness is worth more. SetBusy(false) centres it at the end.
         if (avail > 0 && n > 0 && !_busy)
         {
-            // Measured off a real card rather than hardcoded: the card is 330x196 today, but it
+            // Measured off a real card rather than hardcoded: the card is 330x262 today, but it
             // has been resized three times already (for the sparkline, the risk line, then momentum),
             // and a constant here would have gone quietly wrong the next time it changes.
             var card = _grid.Controls[0];
@@ -1152,7 +1141,7 @@ public partial class MainForm : Form
         _export.Enabled = false;
     }
 
-    string SortMode() => _sortSel.SelectedIndex switch { 1 => "confidence", 2 => "rr", 3 => "symbol", 4 => "edge", 5 => "momentum", _ => "signal" };
+    string SortMode() => _sortSel.SelectedIndex switch { 1 => "confidence", 2 => "rr", 3 => "symbol", 4 => "momentum", _ => "signal" };
 
     // Ordering key. The primary and the tie-break are separate slots now rather than
     // packed into one double — the signal mode used to encode both as `rank*10 - conf`,
@@ -1168,12 +1157,9 @@ public partial class MainForm : Form
             // with nothing to gain is worth less than a 55% fit paying four to one.
             // Setups without live levels sort last, at -1, exactly as the HTML app does.
             "rr" => -(r.A!.Risk is { Live: true, Rr: not null } k ? k.Rr!.Value : -1),
-            // The measured edge of the setup type over the market's own tendency (since
-            // v1.16.0). Holds and setups with no track record sort last, as in the HTML app.
             // By the return itself, which orders exactly as the rank does and splits its ties; a stock
             // with no reading sorts last (since v1.25.0).
             "momentum" => -(r.Mom?.Ret ?? -9),
-            "edge" => -(r.A!.Evidence is { N: > 0, Rate: double rt, Base: double bs } ? rt - bs : -1),
             _ => SigRank[r.A!.Signal] * 10.0,
         },
         // Pattern fit is the tie-break for every mode EXCEPT symbol, which the HTML app
@@ -1187,13 +1173,12 @@ public partial class MainForm : Form
     /// counted once, against the first filter that dropped it — the HTML app's rule and wording.</summary>
     sealed class Hidden
     {
-        public int Signal, Strength, Stage, Dates, Liquidity, Jumps, Momentum;
+        public int Signal, Stage, Dates, Liquidity, Jumps, Momentum;
         public void Add(string why)
         {
             switch (why)
             {
                 case "signal": Signal++; break;
-                case "strength": Strength++; break;
                 case "stage": Stage++; break;
                 case "dates": Dates++; break;
                 case "liquidity": Liquidity++; break;
@@ -1203,14 +1188,13 @@ public partial class MainForm : Form
         public override string ToString()
         {
             var parts = new List<string>();
-            if (Signal > 0) parts.Add($"{Signal} by signal");
-            if (Strength > 0) parts.Add($"{Strength} by strength");
+            if (Signal > 0) parts.Add($"{Signal} by direction");
             if (Stage > 0) parts.Add($"{Stage} by stage");
             if (Dates > 0) parts.Add($"{Dates} by date range");
             if (Liquidity > 0) parts.Add($"{Liquidity} by liquidity");
             if (Jumps > 0) parts.Add($"{Jumps} by jump check");
             if (Momentum > 0) parts.Add($"{Momentum} by momentum");
-            int n = Signal + Strength + Stage + Dates + Liquidity + Jumps + Momentum;
+            int n = Signal + Stage + Dates + Liquidity + Jumps + Momentum;
             return n > 0 ? $" · {n} hidden by your filters ({string.Join(", ", parts)})" : "";
         }
     }
@@ -1451,14 +1435,14 @@ public partial class MainForm : Form
     }
 
     /// <summary>The filters as one value, read once per scan.</summary>
-    sealed record ScanFilter(HashSet<string> Sig, HashSet<string> Str, string Stage, string? From, string? To,
+    sealed record ScanFilter(HashSet<string> Sig, string Stage, string? From, string? To,
                              double MinLiq, bool NoJumps)
     {
         public bool Ranged => From != null || To != null;
     }
 
-    ScanFilter CurrentFilter(HashSet<string> sig, HashSet<string> str, string stage, string? from, string? to) =>
-        new(sig, str, stage, from, to, LiqValues[Math.Clamp(_liq.SelectedIndex, 0, LiqValues.Length - 1)], _noJumps.Checked);
+    ScanFilter CurrentFilter(HashSet<string> sig, string stage, string? from, string? to) =>
+        new(sig, stage, from, to, LiqValues[Math.Clamp(_liq.SelectedIndex, 0, LiqValues.Length - 1)], _noJumps.Checked);
 
     /// <summary>ONE filter chain for both scan paths (since v1.18.0) — the HTML app's `filterMiss`,
     /// same order, same keys. The watchlist and the universe scan each carried their own copy, and two
@@ -1467,7 +1451,6 @@ public partial class MainForm : Form
     static string? FilterMiss(Analysis a, TapeCheck t, ScanFilter f)
     {
         if (!f.Sig.Contains(a.Signal)) return "signal";
-        if (!f.Str.Contains(a.Strength)) return "strength";
         if (f.Stage != "any" && a.Stage != f.Stage) return "stage";
         if (f.Ranged)
         {
@@ -1569,10 +1552,13 @@ public partial class MainForm : Form
         // check yourself against later, and "what was the stop I'd have taken?" is the
         // question that makes an old scan worth anything. `target` is blank rather than
         // negative when the projection ran below zero — same withholding as the UI.
-        sb.AppendLine("symbol,company,price,signal,strength,pattern_fit_pct,stage,tentative,wave_position," +
+        // `signal` keeps the engine's BUY / SELL / HOLD, so new files line up with old ones; `pattern`
+        // beside it, in the place `strength` had until v1.26.0, is the word on the card.
+        sb.AppendLine("symbol,company,price,signal,pattern,pattern_fit_pct,stage,tentative,wave_position," +
                       "wave4_end,wave5_end,wave5_target,stop,invalidation,target,risk_reward,live,rationale," +
                       "dollar_volume_20d,thin,penny,jumps,last_jump,changed_since_last_scan,live_price,live_vs_levels," +
-                      "momentum_return_pct,momentum_rank,momentum_fifth,momentum_ranked_against");
+                      "momentum_return_pct,momentum_rank,momentum_fifth,momentum_ranked_against," +
+                      "right_first_2021_2026_pct,market_2021_2026_pct,right_first_1990_2015_pct,market_1990_2015_pct,record_1990_2015,trend_200d");
         string mode = SortMode();
         foreach (var r in rows.OrderBy(r => SortKey(r, mode), Comparer<(int, double, double, string)>.Create(Cmp)))
         {
@@ -1581,7 +1567,7 @@ public partial class MainForm : Form
             sb.AppendLine(string.Join(",", new[]
             {
                 Q(r.Sym), Q(Universes.CompanyName(r.Sym)), Fmt.Num(a.CurrentPrice),
-                Q(a.Signal), Q(a.Strength), Math.Round(a.Confidence * 100).ToString(inv),
+                Q(a.Signal), Q(PatternRecord.Word(a.Signal)), Math.Round(a.Confidence * 100).ToString(inv),
                 Q(a.Stage), a.Tentative ? "yes" : "no", Q(a.WavePosition),
                 Q(a.W4Date), Q(a.W5Date),
                 a.W5TargetOut is double w5t ? Fmt.Num(w5t) : "",
@@ -1603,6 +1589,12 @@ public partial class MainForm : Form
                 r.View.Rank is int mk ? mk.ToString(inv) : "",
                 r.View.Fifth is int mf ? Momentum.Fifths[mf] : "",
                 r.View.Rank != null ? Q(Momentum.Against(r.View)) : "",
+                a.Evidence is { N: > 0 } e1 ? Fmt.ToFixed(e1.Rate!.Value * 100, 1) : "",
+                a.Evidence is { N: > 0 } e2 ? Fmt.ToFixed(e2.Base!.Value * 100, 1) : "",
+                a.Evidence is { } e3 ? Fmt.ToFixed(PatternRecord.Long[e3.Setup].Right, 1) : "",
+                a.Evidence is { } e4 ? Fmt.ToFixed(PatternRecord.Long[e4.Setup].Market, 1) : "",
+                a.Evidence is { } e5 ? Q(PatternRecord.Found(e5.Setup)) : "",
+                DetailForm.TrendOf(r).Up is bool tu ? (tu ? "up" : "down") : "",
             }));
         }
         try
@@ -1651,18 +1643,14 @@ public partial class MainForm : Form
         try { await Task.Delay(ms, ct); } catch (OperationCanceledException) { }
     }
 
-    (HashSet<string> sig, HashSet<string> str, string stage) Filters()
+    (HashSet<string> sig, string stage) Filters()
     {
         var sig = new HashSet<string>();
         if (_sigBuy.Checked) sig.Add("BUY");
         if (_sigSell.Checked) sig.Add("SELL");
         if (_sigHold.Checked) sig.Add("HOLD");
-        var str = new HashSet<string>();
-        if (_strStrong.Checked) str.Add("strong");
-        if (_strModerate.Checked) str.Add("moderate");
-        if (_strLow.Checked) str.Add("low");
         string stage = _stage.SelectedIndex switch { 1 => "approaching", 2 => "complete", _ => "any" };
-        return (sig, str, stage);
+        return (sig, stage);
     }
 
     // ============================================================ scans
@@ -1675,12 +1663,11 @@ public partial class MainForm : Form
         var tickers = Universes.ParseTickers(_tickers.Text);
         string? from = DateOf(_from), to = DateOf(_to);
         bool ranged = from != null || to != null;
-        var (selSig, selStr, stageSel) = Filters();
-        var F = CurrentFilter(selSig, selStr, stageSel, from, to);
+        var (selSig, stageSel) = Filters();
+        var F = CurrentFilter(selSig, stageSel, from, to);
 
         if (tickers.Count == 0) { _scanMeta.Text = "Add at least one ticker"; return; }
-        if (selSig.Count == 0) { _scanMeta.Text = "Select at least one signal (Buy / Sell / Hold)"; return; }
-        if (selStr.Count == 0) { _scanMeta.Text = "Select at least one strength tier"; return; }
+        if (selSig.Count == 0) { _scanMeta.Text = "Select at least one pattern to show (Bullish / Bearish / No setup)"; return; }
         if (from != null && to != null && string.CompareOrdinal(from, to) > 0) { _scanMeta.Text = "Pattern \"after\" date is later than \"before\" date"; return; }
         if (p.NeedsKey && key.Length == 0) { _scanMeta.Text = "API key required for live data"; return; }
 
@@ -1758,8 +1745,8 @@ public partial class MainForm : Form
         if (_results.Count == 0 && !aborted)
         {
             _empty.Visible = true;
-            _empty.Text = ranged || stageSel != "any" || !selSig.Contains("HOLD") || !selStr.Contains("low") || F.MinLiq > 0 || F.NoJumps
-                ? "None of your watchlist tickers matched those filters. Loosen the signal/strength/stage filters or clear the dates."
+            _empty.Text = ranged || stageSel != "any" || !selSig.Contains("HOLD") || F.MinLiq > 0 || F.NoJumps
+                ? "None of your watchlist tickers matched those filters. Loosen the pattern or stage filters or clear the dates."
                 : "No results — check your tickers and data source.";
         }
         Storage.SaveScans(last);
@@ -1788,12 +1775,11 @@ public partial class MainForm : Form
         var universe = CurrentUniverse();
         string? from = DateOf(_from), to = DateOf(_to);
         bool ranged = from != null || to != null;
-        var (selSig, selStr, stageSel) = Filters();
-        var F = CurrentFilter(selSig, selStr, stageSel, from, to);
+        var (selSig, stageSel) = Filters();
+        var F = CurrentFilter(selSig, stageSel, from, to);
 
         if (universe.Count == 0) { _scanMeta.Text = "Universe is empty"; return; }
-        if (selSig.Count == 0) { _scanMeta.Text = "Select at least one signal (Buy / Sell / Hold)"; return; }
-        if (selStr.Count == 0) { _scanMeta.Text = "Select at least one strength tier"; return; }
+        if (selSig.Count == 0) { _scanMeta.Text = "Select at least one pattern to show (Bullish / Bearish / No setup)"; return; }
         if (from != null && to != null && string.CompareOrdinal(from, to) > 0) { _scanMeta.Text = "Pattern \"after\" date is later than \"before\" date"; return; }
         if (p.NeedsKey && key.Length == 0) { _scanMeta.Text = "API key required for live data"; return; }
 
@@ -1918,8 +1904,8 @@ public partial class MainForm : Form
             _empty.Text = stoppedWhy != null
                 ? "The scan stopped because the data provider kept erroring. Check your key/quota with the connectivity self-check under \"Data sources & free limits\", or switch the source to Demo to confirm the app itself is healthy."
                 : ranged || stageSel != "any"
-                ? "No stocks in this batch matched those filters. Loosen the signal/strength/stage filters, widen the dates, or scan more of the universe."
-                : "No matches for your signal/strength filters in this batch. Loosen the filters or scan more of the universe.";
+                ? "No stocks in this batch matched those filters. Loosen the pattern or stage filters, widen the dates, or scan more of the universe."
+                : "No matches for your pattern filters in this batch. Loosen the filters or scan more of the universe.";
         }
         Storage.SaveScans(last);
         _quoteNote = "";
@@ -2009,7 +1995,7 @@ public partial class MainForm : Form
         {
             string when = a.Stage == "approaching" && a.W4Date != null ? $" · wave-4 end {a.W4Date}"
                         : a.W5Date != null ? $" · 5th-wave end {a.W5Date}" : "";
-            _exCall.Text = $"● {a.Signal} · {a.Strength}    {a.WavePosition}{when}";
+            _exCall.Text = $"● {PatternRecord.Word(a.Signal)}    {a.WavePosition}{when}";
             _exCall.ForeColor = Theme.SignalColor(a.Signal);
             _exFull.Visible = true;
         }

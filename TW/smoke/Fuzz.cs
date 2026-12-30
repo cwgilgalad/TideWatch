@@ -25,13 +25,6 @@ static class FuzzSuite
         return Math.Abs(a - b) <= scale * 1e-9;
     }
 
-    // Since v1.16.0 the tier comes from the measured evidence for the call's setup type. The rule
-    // is restated here rather than calling the engine's, so the check is not the code checking itself.
-    static string ExpectedStrength(Evidence? ev) =>
-        ev == null || ev.N < 100 ? "low"
-        : ev.N >= 200 && ev.Lo!.Value > ev.Base!.Value && ev.Held ? "strong"
-        : ev.Rate!.Value > ev.Base!.Value ? "moderate" : "low";
-
     // The setup type a call belongs to, re-derived from what the card says and the stage.
     static string? ExpectedSetup(Analysis a) =>
         a.Signal is not ("BUY" or "SELL") ? null
@@ -48,8 +41,6 @@ static class FuzzSuite
 
         check(id, "confidence in [0.1,0.95]", a.Confidence >= 0.1 - 1e-9 && a.Confidence <= 0.95 + 1e-9,
             $"got {a.Confidence}");
-        check(id, "strength matches the measured evidence", a.Strength == ExpectedStrength(a.Evidence),
-            $"strength {a.Strength}, evidence {a.Evidence?.Setup} n={a.Evidence?.N} rate={a.Evidence?.Rate} base={a.Evidence?.Base}");
         check(id, "evidence exactly when there is a call", (a.Evidence == null) == (a.Signal == "HOLD"),
             $"signal {a.Signal}, evidence {a.Evidence?.Setup}");
         check(id, "evidence is for the call's own setup type", a.Evidence?.Setup == ExpectedSetup(a),
@@ -244,7 +235,6 @@ static class FuzzSuite
                 $"got {a.Stage}, want {fx.GetProperty("stage").GetString()}");
             check(id, "signal", a.Signal == fx.GetProperty("signal").GetString(),
                 $"got {a.Signal}, want {fx.GetProperty("signal").GetString()}");
-            check(id, "strength", a.Strength == fx.GetProperty("strength").GetString(), "");
             if (fx.TryGetProperty("evidenceSetup", out var evs))
                 check(id, "evidence setup", a.Evidence?.Setup == StrOrNull(evs), $"got {a.Evidence?.Setup}, want {StrOrNull(evs)}");
             check(id, "confidence", Close(a.Confidence, fx.GetProperty("confidence").GetDouble()),

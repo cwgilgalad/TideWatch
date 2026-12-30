@@ -1,0 +1,35 @@
+Gate 1: Panel A, 466 stocks, 458,113 samples, 1991-01-04 to 2015-10-30, halves split at 2003-06-18, 20 bp a trade
+
+    idea                                                 trades  edge per trade after costs      p   Holm  halves          right   edge  against plain signals      gate
+W1  A-B-C pullback, long, in an uptrend                  12,482  -0.10% (-0.37 to +0.18)     0.755  1.000  -0.06 / -0.12    58.0   +0.3  +0.06% (-0.23 to +0.34)    no: not above zero after costs, not in both halves, adds nothing to plain signals
+W2  Wave 2 to 3, long, in an uptrend                     26,850  -0.23% (-0.51 to +0.04)     0.952  1.000  +0.02 / -0.39    60.0   +2.0  -0.08% (-0.35 to +0.18)    no: not above zero after costs, not in both halves, adds nothing to plain signals
+W3  Completed impulse, long, in an uptrend                3,383  -1.47% (-2.33 to -0.61)     0.999  1.000  -1.14 / -1.80    52.8   -4.8  -1.18% (-2.06 to -0.29)    no: not above zero after costs, not in both halves, not right more often, adds nothing to plain signals
+W4  Unconfirmed impulse, long, in an uptrend                 15  +0.61% (-5.53 to +6.75)     0.416  1.000  -3.95 / +2.89    40.0  -17.3  +3.22% (-3.54 to +9.97)    no: too few, not above zero after costs, not in both halves, not right more often, adds nothing to plain signals
+W5  Wave 2 to 3, short, in a downtrend                   17,298  +0.12% (-0.35 to +0.59)     0.303  1.000  +0.03 / +0.18    44.2   +0.8  +0.09% (-0.29 to +0.47)    no: not above zero after costs, adds nothing to plain signals
+W6  Completed impulse, short, in a downtrend              3,103  -0.03% (-1.13 to +1.07)     0.523  1.000  +0.53 / -0.40    40.7   -1.5  +0.33% (-0.66 to +1.33)    no: not above zero after costs, not in both halves, not right more often, adds nothing to plain signals
+W7  Wave 2 to 3, long, as it is                          36,624  -0.38% (-0.64 to -0.13)     0.998  1.000  -0.28 / -0.45    59.0   +1.7  -0.19% (-0.43 to +0.04)    no: not above zero after costs, not in both halves, adds nothing to plain signals
+W8  Unconfirmed impulse, long, as it is                     704  +3.20% (+1.01 to +5.39)     0.003  0.036  +4.91 / +2.08    58.7   +4.1  +2.68% (+0.77 to +4.60)    PASS
+P1  Momentum, top fifth, long                            91,106  +0.22% (-0.54 to +0.97)     0.284  1.000  +0.84 / -0.21    56.2   -0.5                             no: not above zero after costs, not in both halves, not right more often
+P2  Any stock in an uptrend, long                       307,484  -0.23% (-0.41 to -0.04)     0.992  1.000  -0.20 / -0.24    57.4   +0.1                             no: not above zero after costs, not in both halves
+P3  Near its 52-week high, top fifth, long               91,106  -0.67% (-1.21 to -0.12)     0.991  1.000  -0.68 / -0.65    57.2   +0.5                             no: not above zero after costs, not in both halves
+P4  Pullback in an uptrend, long                         38,216  +0.26% (-0.11 to +0.62)     0.080  1.000  +0.48 / +0.13    58.1   -0.1                             no: not above zero after costs, not right more often
+P5  Any stock while the market is in an uptrend, long   394,069  -0.32% (-0.97 to +0.32)     0.841  1.000  -0.58 / -0.14    57.3   +0.6                             no: not above zero after costs, not in both halves
+P6  Momentum, bottom fifth, short                        92,139  -0.27% (-1.07 to +0.54)     0.747  1.000  -0.12 / -0.37    44.7   +1.5                             no: not above zero after costs, not in both halves
+
+Before costs, at 50 bp a trade, and with the app's own exit (first swing either way, 20 bp or the panel's cost)
+  W1  +0.10% (-0.17 to +0.38)    -0.40%   -0.24% (-0.39 to -0.08)
+  W2  -0.03% (-0.31 to +0.24)    -0.53%   -0.07% (-0.20 to +0.07)
+  W3  -1.27% (-2.13 to -0.41)    -1.77%   -0.83% (-1.23 to -0.42)
+  W4  +0.81% (-5.33 to +6.95)    +0.31%   -2.25% (-6.92 to +2.42)
+  W5  +0.32% (-0.15 to +0.79)    -0.18%   -0.09% (-0.27 to +0.10)
+  W6  +0.17% (-0.93 to +1.27)    -0.33%   -0.45% (-0.91 to +0.00)
+  W7  -0.18% (-0.44 to +0.07)    -0.68%   -0.09% (-0.20 to +0.02)
+  W8  +3.40% (+1.21 to +5.59)    +2.90%   +0.76% (+0.07 to +1.46)
+  P1  +0.42% (-0.34 to +1.17)    -0.08%   -0.18% (-0.39 to +0.02)
+  P2  -0.03% (-0.21 to +0.16)    -0.53%   -0.23% (-0.29 to -0.17)
+  P3  -0.47% (-1.01 to +0.08)    -0.97%   -0.35% (-0.52 to -0.17)
+  P4  +0.46% (+0.09 to +0.82)    -0.04%   -0.16% (-0.30 to -0.02)
+  P5  -0.12% (-0.77 to +0.52)    -0.62%   -0.15% (-0.30 to +0.00)
+  P6  -0.07% (-0.87 to +0.74)    -0.57%   -0.15% (-0.34 to +0.04)
+
+Finalists: W8

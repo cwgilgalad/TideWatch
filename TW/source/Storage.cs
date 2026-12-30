@@ -18,9 +18,7 @@ public class Prefs
     public string Universe { get; set; } = "dow30";
     public string Stage { get; set; } = "any";
     public string Sort { get; set; } = "signal";
-    public bool[] Sig { get; set; } = { true, true, false };   // BUY, SELL, HOLD
-    public bool[] Str { get; set; } = { true, true, true };    // strong, moderate, low
-    public int StrV { get; set; }          // 2 = Str saved under the measured-evidence meaning (v1.16.0+)
+    public bool[] Sig { get; set; } = { true, true, false };   // bullish, bearish, no setup
     public double MinLiq { get; set; } = 250000;   // the liquidity filter, median dollar volume (v1.18.0+); 0 = any
     public bool NoJumps { get; set; }              // hide charts with a one-day jump (v1.18.0+)
     public string MomAgainst { get; set; } = "market";      // rank momentum against the US market, or "scan" (v1.25.0+)

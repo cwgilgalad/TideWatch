@@ -155,7 +155,7 @@ JS = """(cases) => cases.map(c => {
     id: c.id, pct: c.pct, depth: c.depth, series: c.series, ...(c.dates ? {dates: c.dates} : {}),
     w5date: a.w5date == null ? null : a.w5date, w4date: a.w4date == null ? null : a.w4date,
     pivots: a.pivots.map(p => ({i: p.i, price: p.price, type: p.type, prov: !!p.provisional})),
-    stage: a.stage, signal: a.signal, strength: a.strength,
+    stage: a.stage, signal: a.signal,
     evidenceSetup: a.evidence ? a.evidence.setup : null,
     confidence: a.confidence, wavePosition: a.wavePosition, tentative: !!a.tentative,
     subwaveGroups: a.subwaves.length,

@@ -38987,7 +38987,7 @@
     },
     "expect": {
      "kind": "call",
-     "text": "was “Approaching wave 5 · BUY”, now “Approaching wave 5 (target reached) · HOLD”"
+     "text": "was “Approaching wave 5 · Bullish”, now “Approaching wave 5 (target reached) · No setup”"
     }
    },
    {
@@ -39013,7 +39013,7 @@
     },
     "expect": {
      "kind": "call",
-     "text": "was “Approaching wave 5 · BUY”, now “Wave 5 complete · BUY”"
+     "text": "was “Approaching wave 5 · Bullish”, now “Wave 5 complete · Bullish”"
     }
    },
    {

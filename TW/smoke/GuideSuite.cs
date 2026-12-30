@@ -10,9 +10,9 @@ using Tidewatch;
 //  3. The two apps have the same chapters, in the same order (read from the HTML's GUIDE block).
 //  4. The worked example's numbers are what the engine's formulas and the one price formatter
 //     give, so the guide cannot teach a target the app would never print.
-//  5. What the guide says each kind of setup did is what Engine.Calibration holds, tier included,
-//     and it says in words that approaching wave 5 has no measured edge for as long as that is true.
-//     A re-measured calibration fails here until the guide's table is brought up to date.
+//  5. What the guide says each kind of pattern did is what Engine.Calibration and PatternRecord.Long
+//     hold, and it says in words that no edge was found. A re-measured record fails here until the
+//     guide's table is brought up to date. No chapter tells anyone to buy, sell or hold.
 // ============================================================
 
 static class GuideSuite
@@ -71,31 +71,36 @@ static class GuideSuite
         foreach (var want in new[] { Fmt.Price(target), Fmt.Price(w4end), Fmt.Price(60), $"{rr:F1} : 1", Fmt.Price(target - price) })
             if (!exText.Contains(want)) fails.Add($"the worked example does not show {want}");
 
-        // 5. the track-record table against the calibration the engine actually uses
-        var strength = ch.FirstOrDefault(c => c.Id == "strength");
-        var rows = strength == null ? Array.Empty<string[]>()
-            : strength.Blocks.Where(b => b.Kind == BlockKind.Table).SelectMany(b => b.Text.Split('\n')).Select(r => r.Split('\t')).ToArray();
+        // 5. the track-record table against the two records the app shows
+        var record = ch.FirstOrDefault(c => c.Id == "record");
+        var rows = record == null ? Array.Empty<string[]>()
+            : record.Blocks.Where(b => b.Kind == BlockKind.Table).SelectMany(b => b.Text.Split('\n')).Select(r => r.Split('\t')).ToArray();
         foreach (var (label, key) in new[]
         {
-            ("Approaching wave 5, long", "approaching long"), ("Approaching wave 5, short", "approaching short"),
-            ("A-B-C pullback, long", "abc long"), ("A-B-C bounce, short", "abc short"),
-            ("Wave 2 into 3, long", "wave2 long"), ("Wave 2 into 3, short", "wave2 short"),
-            ("After five waves down, long", "complete long"), ("After five waves up, short", "complete short"),
+            ("Approaching wave 5, bullish", "approaching long"), ("Approaching wave 5, bearish", "approaching short"),
+            ("A-B-C pullback, bullish", "abc long"), ("A-B-C bounce, bearish", "abc short"),
+            ("Wave 2 into 3, bullish", "wave2 long"), ("Wave 2 into 3, bearish", "wave2 short"),
+            ("After five waves down, bullish", "complete long"), ("After five waves up, bearish", "complete short"),
+            ("Unconfirmed five down, bullish", "impulse long"), ("Unconfirmed five up, bearish", "impulse short"),
         })
         {
             var ev = Engine.EvidenceFor(key)!;
-            string tier = Engine.StrengthFromEvidence(ev);
-            var want = new[] { label, Fmt.ToFixed((ev.Rate ?? 0) * 100, 1) + "%", Fmt.ToFixed((ev.Base ?? 0) * 100, 1) + "%", ev.N.ToString(), char.ToUpperInvariant(tier[0]) + tier[1..] };
+            var lr = PatternRecord.Long[key];
+            var want = new[] { label, PatternRecord.Pct(ev.Rate!.Value), PatternRecord.Pct(ev.Base!.Value),
+                               Fmt.ToFixed(lr.Right, 1) + "%", Fmt.ToFixed(lr.Market, 1) + "%", PatternRecord.Found(key) };
             var got = rows.FirstOrDefault(r => r[0] == label);
             if (got == null) fails.Add($"the track-record table has no row for '{label}'");
-            else if (!got.SequenceEqual(want)) fails.Add($"the track-record table says {string.Join(" · ", got)}; the calibration says {string.Join(" · ", want)}");
+            else if (!got.SequenceEqual(want)) fails.Add($"the track-record table says {string.Join(" · ", got)}; the app says {string.Join(" · ", want)}");
         }
-        bool noEdge = new[] { "approaching long", "approaching short" }.All(k => Engine.StrengthFromEvidence(Engine.EvidenceFor(k)) == "low");
-        foreach (var id in new[] { "impulse", "strength" })
-        {
-            bool says = ch.Any(c => c.Id == id && c.Blocks.Any(b => b.Kind == BlockKind.Caution && b.Text.Contains("no measured edge")));
-            if (says != noEdge) fails.Add($"'{id}' {(says ? "says" : "does not say")} that approaching wave 5 has no measured edge, and the calibration disagrees");
-        }
+        // the guide says plainly what the longer test found, wherever it introduces the headline pattern
+        foreach (var id in new[] { "impulse", "record" })
+            if (!ch.Any(c => c.Id == id && c.Blocks.Any(b => b.Kind == BlockKind.Caution && (b.Text.Contains("no edge") || b.Text.Contains("no kind of pattern showed an edge")))))
+                fails.Add($"'{id}' does not say that no edge was found");
+        // and no chapter goes back to the labels or to telling anyone to trade
+        foreach (var c in ch)
+            foreach (var b in c.Blocks)
+                foreach (var word in new[] { "BUY", "SELL", "HOLD", "Show strength", "Show signals", "Strength and fit" })
+                    if (b.Text.Contains(word)) fails.Add($"'{c.Id}' still says {word}: {b.Text[..Math.Min(80, b.Text.Length)]}");
 
         Console.WriteLine($"Guide: {ch.Length} chapters, {ch.Sum(c => c.Blocks.Length)} blocks, {fails.Count} failures");
         foreach (var f in fails) Console.WriteLine("  " + f);

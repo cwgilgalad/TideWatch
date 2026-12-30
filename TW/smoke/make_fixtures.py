@@ -37,7 +37,7 @@ JS = """(symbols) => symbols.map(sym => {
     priceFirst: s[0].price, priceLast: s[s.length-1].price,
     priceMid: s[Math.floor(s.length/2)].price,
     pivots: a.pivots.map(p => ({i: p.i, price: p.price, type: p.type, prov: !!p.provisional})),
-    stage: a.stage, signal: a.signal, strength: a.strength,
+    stage: a.stage, signal: a.signal,
     evidenceSetup: a.evidence ? a.evidence.setup : null,
     confidence: a.confidence, wavePosition: a.wavePosition, tentative: !!a.tentative,
     subwaveGroups: a.subwaves.length,

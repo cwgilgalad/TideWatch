@@ -1,0 +1,6 @@
+# Nothing to install for the Tiingo test or the forward log if Node is on the PATH.
+# Without Node they use Edge through Playwright, which TideWatch's own studies already need:
+#   pip install playwright
+# Only prepare_public_panels.py (rebuilding Panels A and B) needs these:
+rdata
+numpy

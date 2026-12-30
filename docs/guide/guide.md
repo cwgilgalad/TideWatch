@@ -36,7 +36,7 @@ It has four parts. You can read it in order, or jump to what you need:
 3. Click any card to open its labeled chart and its full analysis.
 [[try:demo|Run a demo scan now]]
 
-! **Know this before you trust a signal.** TideWatch tested its own setups on past prices. Its headline pattern, **approaching wave 5, did no better than the market by itself**. A few other kinds did somewhat better, but only on 40 stocks that all survived to today. The numbers are in *Strength and fit*.
+! **Know this before you trust a pattern.** TideWatch tested its own wave patterns twice on past prices. A few looked good on 40 stocks from 2021 to 2026. On 466 large US stocks from 1990 to 2015, **no kind of pattern showed an edge worth trading**. TideWatch draws and explains wave counts. It does not tell you what to buy or sell. The numbers are in *Track record and fit*.
 
 ! **This guide is education, not financial advice.** Elliott Wave labeling is subjective and easy to fit after the fact. Nothing in TideWatch or in this guide tells you to buy or sell anything. Every result is a starting point for your own thinking, and every decision, and every dollar, is yours.
 
@@ -59,7 +59,7 @@ A **share of stock** is a small piece of ownership in a company. Its price moves
 ## Long and short
 - Going **long** means buying, hoping to sell higher later.
 - Going **short** means borrowing shares to sell now, hoping to buy them back cheaper. Shorting can lose more than you put in, and most beginners should not do it.
-- When TideWatch says **SELL**, read it as "the pattern points down from here". For someone who owns the stock, that might mean taking some profit. It never means you have to short.
+- When TideWatch says **Bullish** or **Bearish**, it means the wave pattern points up or down from here. That is what the theory expects next. It is not advice to buy, sell or short.
 
 ## Orders you will meet at a broker
 - **Market order:** buy or sell now at whatever the price is. Fast, but the price can surprise you on thinly traded stocks.
@@ -82,7 +82,7 @@ Every experienced trader says the same thing: **managing risk matters more than 
 That is why the first goal is to avoid large losses, not to find the biggest winner.
 
 ## Decide where you are wrong before you enter
-A **stop** is the price at which your idea is proven wrong. You decide it before you buy, and you honor it. Elliott Wave is unusually helpful here, because every count comes with prices where the count stops being valid. TideWatch prints them on every actionable card.
+A **stop** is the price at which your idea is proven wrong. You decide it before you buy, and you honor it. Elliott Wave is unusually helpful here, because every count comes with prices where the count stops being valid. TideWatch prints them on every card whose pattern has them.
 
 ## The 1% habit and position size
 Many traders risk at most **1% to 2% of their account** on any one trade. "Risk" means what you lose if the stop is hit, not the size of the position.
@@ -94,7 +94,7 @@ Example: a $10,000 account risking 1% is willing to lose $100. Entry $69.00, sto
 ## Risk / reward and expectancy
 - **Risk / reward (R:R)** compares what you stand to gain (target minus entry) with what you stand to lose (entry minus stop). A setup with $9 of reward and $1.50 of risk is **6 : 1**.
 - **Expectancy** puts win rate and R:R together. If you win 40% of the time, your average win is 2 times your risk, and your average loss is 1 times your risk: 0.4 × 2 − 0.6 × 1 = **+0.2** of your risk per trade, on average. You can be wrong more often than right and still come out ahead, if the winners are bigger than the losers.
-- No pattern gives certainty. TideWatch's **track record** numbers show how often each kind of setup worked on past prices, so you can think in odds instead of hopes.
+- No pattern gives certainty. TideWatch's **track record** shows how often each kind of pattern went the way it points on past prices, beside the market, so you can think in odds instead of hopes.
 
 ## Habits that protect beginners
 - **Paper trade first.** Write down entry, stop and target, and follow the result for a few months before you use real money.
@@ -157,7 +157,7 @@ TideWatch is built around the two moments in an impulse where the theory gives t
 
 It also recognizes two earlier setups, the end of a wave 2 (with wave 3 ahead) and a finishing A-B-C correction, which you will see on cards as their own wave positions.
 
-! That is what the **theory** says. In TideWatch's own test, approaching wave 5 showed **no measured edge**, long or short, so those cards are marked **Low**. See *Strength and fit* for the figures.
+! That is what the **theory** says. In TideWatch's own testing, approaching wave 5 showed **no edge**, up or down, in either test. See *Track record and fit* for the figures.
 
 # rules | The three rules that cannot be broken
 Elliott's theory has a few **hard rules**. If a count breaks one, it is not a valid impulse, however nice it looks.
@@ -197,7 +197,7 @@ Corrections are harder to read than impulses, because they come in more shapes. 
 | Running flat | Like a flat, but C falls short, a sign the main trend is pushing hard | B is 81% to 105% of A, and C is under 90% of A |
 | Expanded flat | B overshoots the start of A, then C runs past the end of A | B is more than 105% of A |
 
-On a card you will see a finishing correction as **Maturing A-B-C pullback** (a dip inside an uptrend, read as BUY) or **Maturing A-B-C bounce** (a rally inside a downtrend, read as SELL). The detail view adds the shape as a tag.
+On a card you will see a finishing correction as **Maturing A-B-C pullback** (a dip inside an uptrend, which points up) or **Maturing A-B-C bounce** (a rally inside a downtrend, which points down). The detail view adds the shape as a tag.
 
 ! Corrections are where Elliott counts go wrong most often. Many real corrections are longer and messier (triangles, double threes) than these simple shapes, and TideWatch does not try to label those.
 
@@ -257,7 +257,7 @@ A stock rallies from **$50 to $60** (wave 1), pulls back to **$55** (wave 2, a 0
 | Stop · thesis | $67.50 | the wave-4 low |
 | Invalidation · by rule | $60.00 | the top of wave 1 |
 | Risk / reward | 6.0 : 1 | reward $9.01 against risk $1.50, from $69 |
-All the rule checks pass, and all four guidelines that apply before wave 5 are met. Wave 3 is more than 1.618 times wave 1, so the count also gets a **wave 3 extended** tag. A card for it would read **BUY · low**, "Waves 1–4 in place — wave 5 up likely ahead". The strength is **Low** however tidy the pattern is, because this kind of setup has not beaten the market in TideWatch's test.
+All the rule checks pass, and all four guidelines that apply before wave 5 are met. Wave 3 is more than 1.618 times wave 1, so the count also gets a **wave 3 extended** tag. A card for it would read **Bullish**, "Waves 1–4 in place — wave 5 up likely ahead". Under that it would say **No edge found**, however tidy the pattern is, because this kind has not beaten the market in TideWatch's tests.
 
 ## After a completed five
 When five waves have just finished, the call is the **reversal**, so the levels flip:
@@ -268,7 +268,7 @@ When five waves have just finished, the call is the **reversal**, so the levels 
 ## When the numbers are withheld
 - If price has already moved past the stop or the target, there is **no live risk / reward**, and TideWatch says so instead of showing a misleading ratio.
 - If a projection lands at or below zero (it can happen on a stock that has already fallen most of the way to nothing), TideWatch **withholds the target** and explains why. The stop and invalidation still hold.
-- If waves 1 to 4 are in place but price has already reached the wave-5 target, the card says **target already reached** and reads HOLD, because the move it pointed at has happened.
+- If waves 1 to 4 are in place but price has already reached the wave-5 target, the card says **target already reached** and reads **No setup**, because the move it pointed at has happened.
 
 # momentum | RSI divergence: wave 5 against wave 3
 A real wave 3 is usually strong in every way. A wave 5 often makes a new price extreme with **less momentum** behind it. That mismatch is called **divergence**, and it is one of the classic signs that a move is late.
@@ -289,14 +289,14 @@ This is about the strength of one wave inside one chart. It is a different thing
 - **Moving the stop when the count fails.** Re-labeling waves so you can keep a losing trade is the single most common way Elliott traders lose money.
 - **Ignoring the alternate count.** Most charts can be counted more than one way. TideWatch shows the runner-up count; when it scores close to the preferred one, hold the preferred one loosely.
 - **Mixing degrees.** A five-wave move on a daily chart can be wave 1, 3 or C of something bigger. Your threshold and depth settings decide which degree you see.
-- **Trading every signal.** Patterns are common. Good risk / reward and a measured track record are rarer. Filter hard.
+- **Trading every pattern.** Patterns are common, and none of them has shown a lasting edge here. Finding one is the start of the work, not a reason to act.
 
 ## Limits of any automated count
 - **Hindsight.** A pattern is clearest after it is over. The last swing point on a chart is never final until price moves far enough away from it.
 - **Repainting.** Because the last pivot can still change, a call can change when new days arrive. TideWatch marks calls that depend on an unconfirmed pivot with **· unconfirmed** and a tag, and it tells you when a symbol's call or count has **changed** since your last scan.
 - **Simple shapes only.** TideWatch labels impulses and simple A-B-C corrections. It does not label triangles, diagonals, or complex combined corrections.
-- **No proven edge in the headline setup.** Approaching wave 5 did no better than the market in TideWatch's own test. Treat it as a way to read a chart, not as a reason to trade.
-- **Past results.** The track record figures come from only 40 US stocks from 2021 to 2026, mostly a rising market. They were picked in 2026, so companies that failed or were delisted are missing, and that can flatter the results. They are a guide, not a promise.
+- **No proven edge in any pattern.** On 1990 to 2015 prices, no kind of wave pattern did better than the market once costs were counted. Treat a count as a way to read a chart, not as a reason to trade.
+- **Past results.** Both tests used stocks that survived to the end of them, so companies that failed are missing. The longer test covers large US companies only. Small stocks could behave differently.
 - **Fit is not probability.** The fit score says how cleanly price matches the template. It does not say how likely the next move is.
 
 ! If TideWatch and your own judgement disagree, your judgement and your risk plan win. The tool's job is to point at charts worth a closer look.
@@ -401,7 +401,7 @@ Momentum asks a simple question: how has this stock done over the past year, nex
 - **past date:** you asked for an older date, and the market list is today's.
 
 ## Reading the two together
-The detail view shows momentum first and the wave count second, with one line that sets them side by side. When a leading stock's count points down, or a lagging stock's count points up, TideWatch says plainly that **the two disagree**. It does not blend them into one score, and momentum never changes the count, the signal, the fit or the strength.
+The detail view shows momentum first and the wave count second, with one line that sets them side by side. When a leading stock's count points down, or a lagging stock's count points up, TideWatch says plainly that **the two disagree**. It does not blend them into one score, and momentum never changes the count, the way it points or the fit.
 
 ## What the test found
 Momentum is one of the most studied patterns in stock prices, and its effect has shrunk since it became widely known. TideWatch's author tested this exact measure on 466 large US companies from 1991 to 2015. The top fifth did **0.22% better per 40-day trade** than the average stock, after costs. The likely range runs from −0.54% to +0.97%, so **it could be luck**. It did 0.84% better in the first half of those years and 0.21% worse in the second.
@@ -424,8 +424,7 @@ These settings apply to scans and to Explore. TideWatch remembers your choices b
 @win The filter settings in the rail decide which results come back. Everything here filters what you see; none of it changes the analysis itself.
 - **Pattern stage:** *Any stage*, *Approaching wave 5* (waves 1 to 4 done, wave 5 pending), or *Wave 5 complete*.
 - **{DATED}:** keep only patterns whose wave 5 ended (complete) or whose wave 4 ended (approaching) inside a date range. Setting a date pulls deeper history, which costs more requests on some sources.
-- **Show signals:** Buy, Sell and Hold. Hold is off by default because it usually means "nothing to do".
-- **Show strength:** Strong, Moderate and Low. See *Strength and fit*.
+- **Show patterns:** Bullish, Bearish and No setup. A bullish pattern points up and a bearish one points down. No setup is off by default. It covers charts with no clean count, an old pattern, or a target already reached.
 - **Liquidity:** hide stocks that trade less than a dollar amount per day (median of the last 20 sessions). The default is $250k a day. A source that sends no volume is never hidden by this filter.
 - **Momentum:** has its own setting, **Show momentum**. See *Momentum: which stocks are leading*.
 - **Hide charts with a one-day jump:** hide charts that contain a one-day move the size of a stock split. See *Data checks*.
@@ -438,66 +437,71 @@ Each match is a card. From top to bottom:
 - **Symbol and flags.** Small badges can appear: **Changed** (the call or count moved since your last scan), **Jump**, **Thin** and **Penny** (see *Data checks*). Hover over a badge to see the details.
 - **Price.** The last daily close, or a **live price** with a dot and its change, if live quotes are on.
 - **Momentum.** Which fifth of the list the stock's past year puts it in, its rank out of 100, and the year's change. If there is no rank, it says why. See *Momentum: which stocks are leading*.
-- **Signal · strength.** For example **BUY · strong**. The signal is the direction the count points. The strength is how this *kind* of setup has done in the past.
+- **Bullish, Bearish or No setup.** The way the pattern points. It is a reading of the chart, not advice.
 - **Wave position.** Where the count says price is, with the date wave 4 or wave 5 ended.
 - **Sparkline.** A small line of the last 64 closes, so you can judge the shape before opening the card.
+- **Right way first.** How often this *kind* of pattern went the way it points, beside the market, in both tests, and what the longer one found. See *Track record and fit*.
 - **Risk line.** Stop, target and R:R, shown when the setup is live.
 - **Live line.** With live quotes on: where the live price sits against the levels.
-- **Track record.** How often this kind of setup moved the right way, beside how often the market did by itself.
 - **Fit bar.** How cleanly the pattern matches the Elliott template, from 0 to 100.
 
 ## What each wave position means
-| Wave position | Signal | What it says |
-| Waves 1–4 in place — wave 5 up likely ahead | BUY | an approaching wave 5 in an uptrend |
-| Waves 1–4 in place — wave 5 down likely ahead | SELL | an approaching wave 5 in a downtrend |
-| Wave 5 … under way — target already reached | HOLD | the expected move has already happened |
-| End of impulse wave 5 (up) | SELL | five waves up just finished; a correction is likely |
-| End of impulse wave 5 (down) | BUY | five waves down just finished; a rebound is likely |
-| Completing wave 2 — wave 3 ahead | BUY or SELL | a pullback held, and the strongest wave may be next |
-| Maturing A-B-C pullback / bounce | BUY / SELL | a correction looks finished inside the larger trend |
-| Past 5-wave advance / decline (stale) | HOLD | an old pattern; new swings have formed since |
-| No high-confidence count | HOLD | nothing clean at this degree |
+| Wave position | Reads as | What the theory says |
+| Waves 1–4 in place — wave 5 up likely ahead | Bullish | an approaching wave 5 in an uptrend |
+| Waves 1–4 in place — wave 5 down likely ahead | Bearish | an approaching wave 5 in a downtrend |
+| Wave 5 … under way — target already reached | No setup | the expected move has already happened |
+| End of impulse wave 5 (up) | Bearish | five waves up just finished; a correction comes next |
+| End of impulse wave 5 (down) | Bullish | five waves down just finished; a rebound comes next |
+| Completing wave 2 — wave 3 ahead | Bullish or Bearish | a pullback held, and wave 3 comes next |
+| Maturing A-B-C pullback / bounce | Bullish / Bearish | a correction looks finished inside the larger trend |
+| Past 5-wave advance / decline (stale) | No setup | an old pattern; new swings have formed since |
+| No high-confidence count | No setup | nothing clean at this degree |
 A position ending in **· unconfirmed** depends on a swing point that could still change.
 
 @web Click a card, or tab to it and press Enter, to open its full analysis.
 @win Click a card to open its full analysis in a detail window.
 
-# strength | Strength and fit: two different questions
-TideWatch shows two numbers that beginners often mix up.
+# record | Track record and fit: two different questions
+TideWatch shows two things that beginners often mix up.
 
 ## Fit: how clean is the pattern?
 The **fit** score (the bar at the bottom of a card) measures how closely the swings match Elliott's ideal proportions. It is a **shape score, not a probability**. A beautiful pattern can still fail.
 
-## Strength: has this kind of setup actually worked?
-**Strong**, **Moderate** and **Low** are **measured, not assumed**. Varangian Forge, TideWatch's author, tested every kind of setup it produces on real daily prices: 40 US stocks from 2021 to 2026, walking forward in time without peeking ahead. For each kind (for example, "approaching-wave-5 longs") the test asked how often price moved **one swing the right way before one swing the wrong way**, and compared that with how often the market did the same thing by itself.
-- **Strong:** at least 200 examples, better than the market even at the low end of its 95% range, and better in both halves of the test, 2021 to 2023 and 2024 to 2026.
-- **Moderate:** better than the market overall, but not by enough or not in both periods.
-- **Low:** no better than the market, fewer than 100 examples, or a HOLD.
+## Track record: has this kind of pattern actually worked?
+Varangian Forge, TideWatch's author, tested every kind of pattern it finds on real daily prices, walking forward in time without peeking ahead. The question was how often price moved **one swing the way the pattern points before one swing against it**, compared with how often the market did that by itself. It was asked twice:
+- **2021 to 2026:** 40 US stocks, the same ones TideWatch was built with.
+- **1990 to 2015:** 466 large US stocks that TideWatch had never seen, with the pass and fail rules written down first.
 
-## What the test found
-| Kind of setup | Right way first | The market by itself | Examples | Strength |
-| Approaching wave 5, long | 51.7% | 54.3% | 294 | Low |
-| Approaching wave 5, short | 44.3% | 45.7% | 115 | Low |
-| A-B-C pullback, long | 59.5% | 54.3% | 647 | Strong |
-| Wave 2 into 3, short | 52.4% | 45.7% | 525 | Strong |
-| After five waves down, long | 58.4% | 54.3% | 329 | Moderate |
-| After five waves up, short | 52.9% | 45.7% | 263 | Moderate |
-| A-B-C bounce, short | 43.3% | 45.7% | 906 | Low |
-| Wave 2 into 3, long | 52.7% | 54.3% | 619 | Low |
+## What the tests found
+| Kind of pattern | 2021–26 | Market | 1990–2015 | Market | Longer test |
+| Approaching wave 5, bullish | 51.7% | 54.3% | 55.6% | 56.7% | No edge found |
+| Approaching wave 5, bearish | 44.3% | 45.7% | 41.6% | 43.2% | No edge found |
+| A-B-C pullback, bullish | 59.5% | 54.3% | 57.3% | 56.7% | No edge found |
+| A-B-C bounce, bearish | 43.3% | 45.7% | 41.8% | 43.2% | No edge found |
+| Wave 2 into 3, bullish | 52.7% | 54.3% | 59.0% | 56.7% | No edge after costs |
+| Wave 2 into 3, bearish | 52.4% | 45.7% | 43.2% | 43.2% | No edge found |
+| After five waves down, bullish | 58.4% | 54.3% | 52.9% | 56.7% | Worse than the market |
+| After five waves up, bearish | 52.9% | 45.7% | 41.9% | 43.2% | No edge found |
+| Unconfirmed five down, bullish | 46.9% | 54.3% | 58.7% | 56.7% | No lasting edge |
+| Unconfirmed five up, bearish | 51.7% | 45.7% | 42.1% | 43.2% | No edge found |
 
-! **Approaching wave 5, TideWatch's headline setup, has no measured edge.** It moved the right way slightly less often than the market did by itself, both long and short.
+! **In the longer test, no kind of pattern showed an edge worth trading.** Four kinds had looked better than the market from 2021 to 2026. None of the four held up.
 
-Read the better rows with care too:
-- **Strong means a few percentage points**, not a sure thing. A-B-C pullback longs still went the wrong way first about four times in ten.
-- **The two Moderate rows lost to the market from 2021 to 2023** and beat it only from 2024 on.
-- **All of it comes from 40 stocks that survived to 2026**, in a mostly rising market. Stocks that collapsed or were delisted were never tested, and many examples overlap in time, so the real uncertainty is larger than the 95% range suggests.
-- **Trading costs are not included.** Spreads and fees come out of an edge this small.
+Two rows need a word more:
+- **Wave 2 into 3, bullish** was right a little more often, but it gained about 0.1% a trade, and a 0.2% trading cost uses that up.
+- **Unconfirmed five down, bullish** is rare: 704 examples in 25 years. Its gain over 40 days looked large at first, so it was tested again on newer US stocks and in three other markets. There it shrank to 0.9% a trade, which could be luck.
 
-Until these results hold up on stocks the test has never seen, treat every signal as something to study or paper trade, not a reason to put money in.
+## Why the first test looked better
+Forty stocks over five years is a small sample, because stocks move together. When the author drew 40 random stocks and five random years from the longer data 1,000 times, at least one kind of pattern looked good enough to be called strong in **56%** of the draws, with nothing but luck at work. TideWatch used to label patterns Strong, Moderate or Low from the first test. It no longer does.
 
-The detail view's **Track record** section gives the exact rate, its 95% range, the number of examples and the market's own rate for the setup you are looking at.
+## What the tests can't tell you
+- **Every stock survived.** Companies that failed are missing from both tests, which flatters patterns that buy a fall.
+- **Large US companies only.** Small stocks, and other years, could behave differently.
+- **A small edge could still exist.** The longer test rules out the size of edge the first one suggested, not an edge of about one point.
 
-> When you sort or filter, ask "has this worked?" (strength) before "does this look nice?" (fit).
+The detail view's **Track record of this kind of pattern** section gives both rates, their 95% ranges and the number of examples for the pattern you are looking at.
+
+> A clean fit answers "does this look like the textbook?" The track record answers "has that ever helped?" So far, the honest answer is no.
 
 # detail | The detail view, section by section
 @web Opening a card slides in a panel from the right. Press **Esc** or click outside it to close.
@@ -507,7 +511,7 @@ The detail view's **Track record** section gives the exact rate, its 95% range, 
 The symbol, price and company name (for well-known tickers) come first. Then **Momentum**: the rank, the fifth, and a chart of the year it is measured on, with the latest month dashed and marked as left out. One line under it sets momentum beside the wave count and says so when they disagree.
 
 ## The wave count
-The badge gives signal, strength and fit. Short lines under it can note a **data-check jump**, a **change since your last scan**, the **live price**, the date wave 4 or 5 ended with the projected target, and the analyzed date range.
+The badge gives the way the pattern points, and its fit. Short lines under it can note a **data-check jump**, a **change since your last scan**, the **live price**, the date wave 4 or 5 ended with the projected target, and the analyzed date range.
 
 ## The chart and its tools
 - **Fit pattern** frames the labeled waves. **Zoom in**, **Zoom out** and **Full view** do what they say.
@@ -517,7 +521,8 @@ The badge gives signal, strength and fit. Short lines under it can note a **data
 
 ## The sections
 - **Hypothesis:** the wave position and a plain-words rationale, plus tags such as *wave 3 extended*, *truncated fifth*, the correction's shape, or *hinges on an unconfirmed pivot*.
-- **Track record:** the measured odds for this kind of setup (see *Strength and fit*).
+- **Track record of this kind of pattern:** both tests in full (see *Track record and fit*).
+- **Background: the 200-day trend:** whether the last close is above or below its average over the last 200 trading days. It needs 200 closes. It is there to read beside the count and changes nothing: patterns that agreed with this trend were tested too, and showed no edge.
 - **Data check:** the last bar's date and source, whether the source adjusts for splits, liquidity, penny status and any jumps.
 - **Invalidation & targets:** the target, the thesis stop, the rule invalidation, the **{CHAN}** where wave 5 meets the 2–4 trend channel, and the risk / reward from today's price.
 - **RSI, wave 5 against wave 3:** see *RSI divergence*.
@@ -542,7 +547,7 @@ Explore charts one stock in depth.
 - **Candles** with volume underneath. Hover or tap a candle for its date, open, high, low, close and volume.
 - The **wave count** in white, read by the same engine and settings as a scan, on exactly this window of dates.
 - The **momentum line**, the same as on a card. Explore ranks against the market list a scan has built; it does not build one itself.
-- A **call line** with the signal badge, the wave position and any data-check badges, and a **Full analysis** button that opens the full detail view for this window.
+- A **call line** with the way the pattern points, the wave position and any data-check badges, and a **Full analysis** button that opens the full detail view for this window.
 - **Stat tiles:** last close, day change, period change, period high and low, average and last volume, and the number of sessions.
 
 ## Chart tools
@@ -564,7 +569,7 @@ The **Liquidity** and **Hide charts with a one-day jump** filters use the same c
 
 # changed | What changed since your last scan
 TideWatch remembers the last result for each symbol, separately for each source and each wave setting. On your next scan, a **Changed** badge appears when:
-- the **call changed**, for example from "Waves 1–4 in place · BUY" to "End of impulse wave 5 (up) · SELL", or
+- the **call changed**, for example from "Waves 1–4 in place · Bullish" to "End of impulse wave 5 (up) · Bearish", or
 - the **count was redrawn**: same call, but its swing points moved.
 The tooltip and the detail view say exactly what changed and since when. The status line counts how many symbols changed. This is the quickest way to follow a watchlist day to day.
 
@@ -580,15 +585,14 @@ Each quote costs one request. Massive's free plan has no quotes, and in Demo mod
 # sortexport | Sorting and CSV export
 ## Sort
 The **Sort** menu above the cards orders them by:
-- **Signal, then pattern fit** (the default),
+- **Direction, then pattern fit** (the default): bearish patterns, then bullish ones,
 - **Pattern fit**, high to low,
-- **Track record vs market**, best first,
 - **Risk / reward**, best first,
 - **Momentum rank**, high to low,
 - **Symbol A–Z**.
 
 ## Export
-{EXPORT} saves the matches on screen, in the order shown, as a CSV file that opens in Excel or any spreadsheet. It has 30 columns, including signal, strength, fit, stage, wave dates, target, stop, invalidation, risk / reward, liquidity, data-check flags, what changed, the live price, and the momentum return, rank, fifth and what it was ranked against. A scan is otherwise replaced by the next one, so export the ones you want to track or journal.
+{EXPORT} saves the matches on screen, in the order shown, as a CSV file that opens in Excel or any spreadsheet. It has 36 columns, including the pattern's direction, fit, stage, wave dates, target, stop, invalidation, risk / reward, liquidity, data-check flags, what changed, the live price, the momentum return, rank, fifth and what it was ranked against, both track records and the 200-day trend. The **signal** column keeps the engine's own codes, buy, sell and hold in capitals, so a new file lines up with an old one. The **pattern** column beside it has the word on the card. A scan is otherwise replaced by the next one, so export the ones you want to track or journal.
 
 # selfcheck | Self-check, privacy and your data
 ## Self-check
@@ -616,15 +620,15 @@ There is no account, no telemetry and no update check.
 
 # session | A worked session, start to finish
 Here is one sensible way to use TideWatch, practiced in Demo mode first.
-1. **Pick the question.** "Which of my watchlist stocks are near the end of wave 4?" Set **Pattern stage** to *Approaching wave 5*. It is the clearest pattern to learn on, but it has shown no edge over the market, so this is practice and not a trade idea.
+1. **Pick the question.** "Which of my watchlist stocks are near the end of wave 4?" Set **Pattern stage** to *Approaching wave 5*. It is the clearest pattern to learn on. It has shown no edge over the market, and neither has any other kind, so this is practice and not a trade idea.
 2. **Keep the defaults.** Threshold 6%, depth 2. Leave the liquidity filter on.
 3. **Scan.** Read the status line: how many matched, and what the filters hid.
-4. **Sort by Track record vs market** so the kinds of setup with the best measured history come first. Approaching-wave-5 cards will all read **Low**.
+4. **Read the track record on a card.** Compare the pattern's rate with the market's in both tests, and read the line under them. It is the same for every card of that kind.
 5. **Triage by eye.** Skip cards with a **Jump** or **Thin** badge unless you understand why. Look at the sparkline and the risk line.
 6. **Open the best one.** Read the hypothesis. Check that every **rule** passes. Count the guidelines met. Look at the **alternate count**: is it close?
 7. **Check the levels.** Is the stop close enough that a sensible position size is possible? Is the risk / reward at least 2 : 1? Do several Fibonacci projections cluster?
 8. **Check RSI and momentum.** For a complete five, RSI divergence supports the call. For an approaching wave 5, RSI that still confirms supports it. Then read the momentum rank: has this stock been leading or lagging, and does that agree with the count?
-9. **Look wider.** Open the stock in **Explore** with a longer date range. Does the count still make sense at a larger degree? What is the 50-day average doing?
+9. **Look wider.** Open the stock in **Explore** with a longer date range. Does the count still make sense at a larger degree? Which way is the 200-day trend pointing?
 10. **Write the plan.** Entry, stop, target, position size from the 1% formula, and what would make you exit early.
 11. **Track it.** Export the CSV. Scan again tomorrow and watch for the **Changed** badge.
 [[try:demo|Try steps 1 to 6 with a demo scan]]
@@ -640,7 +644,7 @@ Here is one sensible way to use TideWatch, practiced in Demo mode first.
 
 ## Before any real trade, ask
 - Do all three rules pass, and does the count still hold on a longer Explore window?
-- Is the strength Moderate or Strong? How many examples is that based on, and am I remembering that they come from 40 stocks that all survived?
+- What is my reason beyond the wave pattern? No kind of pattern has shown a lasting edge in TideWatch's tests.
 - Are there data-check warnings?
 - Is the alternate count close?
 - Is the risk / reward at least 2 : 1 from today's price?
@@ -655,6 +659,8 @@ Here is one sensible way to use TideWatch, practiced in Demo mode first.
 | A-B-C | the three waves of a simple correction |
 | Alternation | the guideline that waves 2 and 4 tend to differ in character |
 | Approaching wave 5 | waves 1 to 4 complete, with price turning into wave 5 |
+| Bearish | the pattern points down |
+| Bullish | the pattern points up |
 | Candle | one day's open, high, low and close drawn as a body and wicks |
 | Correction | a move against the larger trend, usually in three waves |
 | Degree | the size level of a wave; waves contain smaller waves of lower degree |
@@ -679,10 +685,10 @@ Here is one sensible way to use TideWatch, practiced in Demo mode first.
 | Rule | one of Elliott's three laws; breaking one kills the count |
 | SMA | simple moving average |
 | Stop | the price at which you exit because the idea failed |
-| Strength | TideWatch's measured track record of a setup type: Strong, Moderate or Low |
-| Track record | how often a setup type moved the right way first, beside the market's own rate |
+| Track record | how often a kind of pattern went the way it points first, beside the market's own rate |
 | Truncation | a fifth wave that fails to pass the end of wave 3 |
 | Unconfirmed | a call that depends on a swing point that may still change |
+| 200-day trend | whether price is above or below its average over the last 200 trading days |
 | Zigzag | a sharp three-wave correction (5-3-5) |
 
 This guide is education, not financial advice. TideWatch outputs pattern-fit hypotheses, not predictions.
