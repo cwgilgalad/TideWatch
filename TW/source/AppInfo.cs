@@ -18,7 +18,22 @@ public static class AppInfo
 
     public static readonly Release[] Changelog =
     {
-        new("1.22.4", "2026-12-07", true, new[]
+        new("1.23.0", "2026-12-29", true, new[]
+        {
+            "A built-in guide, Help > Investing 101 guide (Shift+F1): Elliott Wave investing from the ground up, and " +
+            "every feature of Tidewatch. Thirty-three chapters in four parts: the basics of stocks, orders and risk " +
+            "(position sizing, stops, reward-to-risk), Elliott Wave theory (the five-wave impulse, the three rules, the " +
+            "guidelines, corrections, Fibonacci, degree, invalidation with a worked example, momentum, and the honest " +
+            "limits), a walk through every control and every section of a result, and a worked session, a practice " +
+            "plan and a glossary.",
+            "It opens beside the app rather than over it, so you can try what a chapter describes while you read. " +
+            "Search as you type marks every match; Ctrl+F jumps to the search box, Alt+Left and Alt+Right turn the page.",
+            "The guide says plainly what the measurements found, with the figures: approaching wave 5 has no measured edge, " +
+            "and the setups that did better were measured on only 40 stocks that all survived.",
+            "The same guide is in the HTML app, word for word apart from each app's own labels. Both are built from " +
+            "one source, docs/guide/guide.md, and the smoke suite checks the Windows copy on every build.",
+        }),
+        new("1.22.4", "2026-12-07", false, new[]
         {
             "A card's target price is readable at 125% display scaling, the Windows default on most laptops. " +
             "The card stays the same size while its text grows with the display, and the reward-to-risk ratio " +

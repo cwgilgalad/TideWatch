@@ -9,7 +9,7 @@
     <AssemblyName>Tidewatch</AssemblyName>
     <RootNamespace>Tidewatch</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <Version>1.22.4</Version>
+    <Version>1.23.0</Version>
     <!-- File properties (since v1.22.1, the open-source release). SignPath's free signing checks that the
          product name is the project's name and stays the same in every build; the title is what
          Windows shows as the file description. The publisher is Varangian Forge (since v1.22.2): no

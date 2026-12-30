@@ -176,4 +176,9 @@ if (!TapeSuite.Run(Path.Combine(smokeDir, "tape_fixtures.json"), Path.Combine(sm
 Console.WriteLine(TapeSuite.TapeSkipped
     ? "PASS — both apps flag the same data. (The planted-split oracle needs the pinned tape, which is absent here.)"
     : "PASS — both apps flag the same data, and every planted split is found where the rule says.");
+
+// The in-app guide (since v1.23.0): well formed, the same chapters in both apps, and a worked example
+// whose prices are the ones the engine and the formatter would print.
+if (!GuideSuite.Run(smokeDir)) return 1;
+Console.WriteLine("PASS — the guide is complete, matches the HTML app chapter for chapter, and its worked example adds up.");
 return 0;

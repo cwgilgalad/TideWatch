@@ -9,6 +9,59 @@ standardized across all of the author's repos.)
 
 ---
 
+- **2026-12-29 — A built-in guide: Investing 101 with Elliott Wave theory, and every feature
+  (HTML app v1.27.0, Windows app v1.23.0).**
+
+  Asked for on 2026-12-14: a beginner's guide to investing with Elliott Wave that uses every feature
+  of the app, built into both programs as help.
+  - **What it covers.** 33 chapters in four parts. *Investing 101:* stocks, orders, long and short,
+    diversification; risk first (the drawdown table, the 1% habit, position size, risk / reward,
+    expectancy, paper trading); reading a chart. *Elliott Wave:* the big idea and degrees, the
+    impulse wave by wave, the three rules as the engine checks them, the guidelines with the
+    engine's own tolerances, corrections and how the app names their shape, Fibonacci and the app's
+    wave-5 projection, threshold and depth, stops versus rule invalidation with a worked example,
+    momentum, and the honest limits. *Using TideWatch:* a screen tour and every control and result
+    section. *Putting it together:* a worked session, a practice plan with a pre-trade checklist,
+    and a glossary. Every figure the guide quotes (tolerances, thresholds, limits, the signal table)
+    was read from the engine and the UI, not from memory.
+  - **What it says about the evidence.** The guide gives the calibration's own figures, setup by setup,
+    in *Strength and fit*, and says in the first chapter, the impulse chapter, the limits chapter and
+    the worked session that **approaching wave 5 has no measured edge** (51.7% against 54.3% long,
+    44.3% against 45.7% short). It says as plainly that the better rows were measured on 40 stocks that
+    all survived to 2026, in a mostly rising market, with overlapping samples and no trading costs.
+  - **One source.** `docs/guide/guide.md`, turned into both apps by `docs/guide/make_guide.py`
+    (standard-library Python). `@web` / `@win` lines and a few tokens carry each app's own labels
+    ("Universe" / "Scan a Universe" and the like). CI runs the script with `--check`.
+  - **HTML app.** A **Guide** pill in the header and the `?` key open a dialog with contents,
+    search-as-you-type that marks matches, Previous / Next, and a chapter menu on a phone. Links
+    into it from the first screen, the detail panel ("How to read this view"), the Explore tools and
+    the Sources section. Three chapters carry a button that does what they describe in Demo mode
+    (run a demo scan, open a demo chart, open the Sources section); none of them stops a scan that is
+    running. Escape closes only the guide, even over the detail panel. The self-check gains a
+    **Guide** row. No new network address.
+  - **Windows app.** **Help ▸ Investing 101 guide** (Shift+F1; F1 stays Keyboard shortcuts) opens
+    `GuideForm`: a themed contents tree, search with highlighting (Ctrl+F), Previous / Next
+    (Alt+Left / Alt+Right), tables laid out in columns where they fit and as short paragraphs where
+    they do not. It is modeless, so you can try what a chapter says while you read; one instance is
+    kept. Its Keyboard chapter prints the live shortcut table (`ShortcutLines()`, split out of
+    `ShowShortcuts`).
+  - **Checks.** The smoke suite gains `GuideSuite`: unique ids, no empty or ragged block, nothing
+    left unconverted, the same chapters as the HTML app, and the worked example's target, stop,
+    invalidation and ratio equal to what the engine's formula and `Fmt.Price` produce (it fails if
+    the target is edited to a wrong price). It also holds the guide's track-record table to
+    `Engine.Calibration`, tier by tier, so **a re-measured calibration fails the suite until the guide
+    is brought up to date**. The HTML side was checked headless in jsdom: 34 checks,
+    including a demo scan started from the guide, Escape over the drawer, `?` ignored in a text box,
+    and the self-check row.
+  - **Measured in a real browser.** `TW/smoke/guide_layout.py` opens the guide in headless Edge or
+    Chromium at 1280×900 and 390×844, turns every page, and fails on anything that scrolls sideways,
+    leaves the screen or is too small to touch on a phone; it also works the pill, the keys, search,
+    the demo button and Escape over the detail panel. CI runs it and keeps its screenshots. The phone
+    layout's guide buttons, search box and chapter menu were 34px tall and are now 44px, like the rest
+    of the phone controls.
+  - **Not yet checked by a person:** the Windows guide window on a desktop (it was compiled, not
+    launched).
+
 - **2026-12-07 — A card's target price is readable at 125% display scaling, and the Windows checks
   run themselves (Windows app v1.22.4; the HTML app is unchanged at v1.26.2).**
 
