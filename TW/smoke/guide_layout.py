@@ -10,7 +10,8 @@ CLAUDE.md's standard for the HTML app is "measure the layout, don't eyeball it",
   - search finds, marks and brings the first match into view;
   - "Run a demo scan now" fills the grid, and Escape over the detail panel closes only the guide;
   - the page's icons open at the sizes they claim, and the rail ends with the author's name;
-  - the self-check has a green Guide row, and nothing reached the console or the network.
+  - the cards and the detail panel fit with momentum on them, and its filter redraws in place;
+  - the self-check has green Guide and Momentum rows, and nothing reached the console or the network.
 
   python TW/smoke/guide_layout.py [folder for screenshots]
 
@@ -168,9 +169,26 @@ def run(browser, name, w, h, shots):
     ok(not is_open(), "the demo button leaves the guide open")
     page.wait_for_selector(".card")
     page.wait_for_function("() => !document.querySelector('#run').dataset.busy")
+    # momentum on the results (since HTML v1.29.0): one line on every card, nothing past an edge
+    cards = page.evaluate("""() => [...document.querySelectorAll('.card')].map(c => { const m = c.querySelector('.mom'), C = c.getBoundingClientRect();
+        return { sym: c.querySelector('.sym').textContent, rank: +m.querySelector('b').textContent, h: Math.round(m.getBoundingClientRect().height),
+                 out: [...m.children].some(e => e.getBoundingClientRect().right > C.right - 4) }; })""")
+    ok(len(cards) > 5 and all(not c["out"] and c["h"] <= 34 for c in cards), f"the momentum line does not fit its card: {[c for c in cards if c['out'] or c['h'] > 34][:3]}")
+    ok(page.evaluate("() => document.documentElement.scrollWidth") <= w, "the results scroll the page sideways")
+    shot("5-cards")
+    page.evaluate("""() => { const c = document.querySelector('#momchips input[value=middle]'); c.checked = false; c.dispatchEvent(new Event('change', { bubbles: true })); }""")
+    left = page.locator(".card").count()
+    ok(left == sum(1 for c in cards if c["rank"] >= 80 or c["rank"] < 20), f"the Middle chip left {left} of {len(cards)} cards")
+    ok("by momentum" in page.locator("#scanmeta").inner_text(), "the scan line does not count what the momentum filter hid")
+    page.evaluate("""() => { const c = document.querySelector('#momchips input[value=middle]'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }""")
+    notes.append(f"{len(cards)} cards, momentum lines {sorted({c['h'] for c in cards})}px tall")
     page.locator(".card").first.click()
     page.wait_for_selector("#drawer.open")
     page.wait_for_timeout(400)   # the panel slides in
+    over = page.evaluate("""() => { const d = document.querySelector('#drawer'), R = d.getBoundingClientRect().left + d.clientWidth;
+        return [...d.querySelectorAll('.half, .mhead, .mhead *, .sidebyside, .momt, .still svg, .badge')].filter(e => e.getBoundingClientRect().right > R + 1).map(e => e.className || e.tagName).slice(0, 3); }""")
+    ok(not over and page.locator("#drawer .still svg").count() == 1, f"momentum in the detail panel runs past its edge: {over}")
+    shot("6-detail")
     page.click("#drawer [data-guide=detail]")
     ok(is_open() and page.evaluate("() => GUIDE[GUIDE_AT].id") == "detail", "'How to read this view' does not open its chapter")
     shot("4-over-detail")
@@ -183,9 +201,10 @@ def run(browser, name, w, h, shots):
     # last, because the self-check is allowed to look at the providers
     page.evaluate("() => { document.querySelector('#srctable').open = true; }")
     page.click("#selfcheckbtn")
-    row = page.locator("#selfcheck-results .scrow", has=page.locator(".lbl", has_text="Guide"))
-    row.wait_for()
-    ok("ok" in (row.get_attribute("class") or "").split(), f"the self-check's Guide row: {row.inner_text()}")
+    for label in ("Momentum", "Guide"):
+        row = page.locator("#selfcheck-results .scrow", has=page.locator(".lbl", has_text=label)).first
+        row.wait_for()
+        ok("ok" in (row.get_attribute("class") or "").split(), f"the self-check's {label} row: {row.inner_text()}")
     ctx.close()
     return fails, notes
 

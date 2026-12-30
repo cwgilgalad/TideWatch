@@ -221,11 +221,12 @@ try
         byte[] raw = File.ReadAllBytes(csv);
         var rows = U.Csv(Encoding.UTF8.GetString(raw).TrimStart('﻿'));
         var head = rows[0]; var body = rows.Skip(1).Where(r => r.Count > 1).ToList();
-        Check("the CSV has 26 columns ending changed_since_last_scan, live_price, live_vs_levels",
-            head.Count == 26 && head.Skip(23).SequenceEqual(new[] { "changed_since_last_scan", "live_price", "live_vs_levels" }),
-            $"{head.Count} columns, last three {string.Join(", ", head.Skip(Math.Max(0, head.Count - 3)))}");
-        Check("a CSV row per card, each with 26 cells", body.Count == cards3.Count && body.All(r => r.Count == 26), $"{body.Count} rows for {cards3.Count} cards");
+        Check("the CSV has 30 columns, live_vs_levels then the four for momentum",
+            head.Count == 30 && head.Skip(25).SequenceEqual(new[] { "live_vs_levels", "momentum_return_pct", "momentum_rank", "momentum_fifth", "momentum_ranked_against" }),
+            $"{head.Count} columns, last five {string.Join(", ", head.Skip(Math.Max(0, head.Count - 5)))}");
+        Check("a CSV row per card, each with 30 cells", body.Count == cards3.Count && body.All(r => r.Count == 30), $"{body.Count} rows for {cards3.Count} cards");
         Check("the CSV's live_price is filled on every row", body.Count > 0 && body.All(r => r[24].Length > 0), $"{body.Count(r => r[24].Length > 0)}/{body.Count}");
+        Check("the CSV's momentum_rank is filled on every row (Demo always has a market)", body.Count > 0 && body.All(r => r[27].Length > 0), $"{body.Count(r => r[27].Length > 0)}/{body.Count}");
         Check("the CSV is UTF-8 with a byte-order mark (Excel reads it ungarbled)", raw.Length > 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF);
         Check("the scan line reports the export", ScanMeta().Length >= 0 && U.All(main, ControlType.Text).Any(t => t.Current.Name.StartsWith("exported ")),
             U.All(main, ControlType.Text).Select(t => t.Current.Name).FirstOrDefault(n => n.StartsWith("exported ")) ?? "");

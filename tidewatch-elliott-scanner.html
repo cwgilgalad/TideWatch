@@ -14,7 +14,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080611">
-<title>Tidewatch — Elliott Wave Scanner</title>
+<title>Tidewatch — Momentum and Elliott Wave Scanner</title>
 <meta name="application-name" content="TideWatch">
 <meta name="apple-mobile-web-app-title" content="TideWatch">
 <meta name="author" content="Varangian Forge">
@@ -310,6 +310,30 @@
   .cardtop{display:flex;align-items:baseline;gap:8px}
   .card .sym{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:-.01em}
   .card .px{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto}
+  /* momentum (since v1.29.0): five fifths, one lit. Plain ink, never a signal colour. */
+  .mom{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;font:11.5px var(--mono);color:var(--muted);
+    padding:0 0 9px;border-bottom:1px solid var(--hair)}
+  .mom b{font-weight:600;font-size:13px}
+  .mom.end b{color:var(--txt)}
+  .mom .mr,.mom .mn{margin-left:auto}
+  .mom .mn{color:var(--faint);text-align:right}
+  .mom.exmom{flex:1 1 100%;border:0;padding:4px 0 0}
+  .mom.exmom .mr,.mom.exmom .mn{margin-left:0}
+  .ruler{display:inline-flex;gap:2px}
+  .ruler i{width:11px;height:7px;border-radius:1.5px;background:var(--hair2);display:block}
+  .ruler i.on{background:var(--txt)}
+  .ruler.big{gap:4px} .ruler.big i{width:clamp(26px,8vw,38px);height:12px;border-radius:3px}
+  .chip.mom-chip:has(input:checked){color:var(--txt);border-color:var(--muted)}
+  .nomatch{grid-column:1/-1;color:var(--muted);font-size:14px;margin:0;padding:18px 2px}
+  .half{font:700 18px/1.3 var(--disp);margin:22px 0 10px;display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap}
+  .half span{font:400 13.5px var(--body);color:var(--muted)}
+  .mhead{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap;margin:0 0 10px}
+  .mbig{font:700 48px/1 var(--disp);letter-spacing:-.03em}
+  .mbig span{font:400 14px var(--mono);color:var(--muted);letter-spacing:0;margin-left:8px}
+  .mside{display:flex;flex-direction:column;gap:7px} .mside b{font:600 14px var(--disp)}
+  .chartwrap.still{cursor:default;touch-action:auto;margin-top:12px} .chartwrap.still:active{cursor:default}
+  table.momt td:last-child{text-align:right;color:var(--txt)}
+  .sidebyside{border:1px solid var(--hair2);border-radius:10px;padding:12px 15px;margin:16px 0 0;font:500 15px/1.45 var(--disp)}
   .badge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-weight:600;font-size:10.5px;
     letter-spacing:.08em;padding:4px 9px;border-radius:6px;text-transform:uppercase;align-self:flex-start}
   .badge.buy{background:var(--buy-dim);color:var(--buy)} .badge.sell{background:var(--sell-dim);color:var(--sell)}
@@ -680,6 +704,7 @@
     .card .sym{font-size:18px}
     .spark{height:27px}
     .pos{font-size:12px;line-height:1.35}
+    .mom{padding:0 0 6px;column-gap:6px} .mom .ruler i{width:8px}
     .rail-act{padding:9px 16px}
     .keynote{font-size:10px;margin:6px 0 0}
   }
@@ -702,7 +727,7 @@
 
 <header>
   <div class="logo">Tide<span class="tick">watch</span></div>
-  <div class="tag">// recursive elliott-wave scanner</div>
+  <div class="tag">// momentum and elliott-wave scanner</div>
   <details class="noticewrap">
     <summary class="notice"><b>Not investment advice</b></summary>
     <div class="noticebox">
@@ -748,6 +773,7 @@
             <select id="universe">
               <option value="dow30">Dow 30 (bundled)</option>
               <option value="largecap">Large-cap sample (bundled)</option>
+              <option value="leaders">Momentum leaders · top fifth of the US market (Massive)</option>
               <option value="penny">Penny stocks · under $5, liquid (Massive)</option>
               <option value="custom">Custom list →</option>
             </select>
@@ -847,7 +873,7 @@
             <tbody>
               <tr><td>Demo (built-in)</td><td class="yes">Free</td><td>Unlimited (offline)</td><td>—</td><td>Synthetic — for trying the tool</td></tr>
               <tr><td>Twelve Data</td><td class="yes">Free</td><td>800 requests/day</td><td>8/min</td><td>Yes — best for screening a universe; split-adjusted, real-time US prices</td></tr>
-              <tr><td>Massive</td><td class="yes">Free</td><td>No daily cap</td><td>5/min</td><td>Yes — end-of-day, 2 years, split-adjusted; its one-request grouped daily builds the Penny stocks universe</td></tr>
+              <tr><td>Massive</td><td class="yes">Free</td><td>No daily cap</td><td>5/min</td><td>Yes — end-of-day, 2 years, split-adjusted; its grouped daily builds the Penny stocks universe and the market list momentum is ranked against</td></tr>
               <tr><td>Financial Modeling Prep</td><td class="yes">Free</td><td>250 requests/day</td><td>no fixed/min</td><td>Yes — ~5 years of end-of-day US history (via FMP’s current <code>/stable</code> API)</td></tr>
               <tr><td>Alpha Vantage</td><td class="part">Partly</td><td>25 requests/day</td><td>5/min</td><td>Watchlists only — a free key gets the latest 100 sessions, not adjusted for splits (full history is premium)</td></tr>
               <tr><td>Finnhub</td><td class="part">Partly</td><td>60/min, no daily cap</td><td>60/min</td><td>No — historical candles are premium (403 on free keys); only quotes are free</td></tr>
@@ -866,6 +892,37 @@
           </div>
           </div>
         </details>
+
+      <!-- ---- which stocks: momentum, since v1.29.0 ---- -->
+      <details class="sect scan-only">
+        <summary>Momentum<span class="sum">rank, top fifth</span></summary>
+        <div class="sectbody">
+          <div class="field">
+            <label for="momagainst">Rank against</label>
+            <select id="momagainst">
+              <option value="market">The US market</option>
+              <option value="scan">This scan only</option>
+            </select>
+            <p class="help" id="momhelp">Demo ranks against a made-up market of 1,000 stocks.</p>
+          </div>
+          <div class="field">
+            <label>Show momentum</label>
+            <div class="chips" id="momchips">
+              <label class="chip mom-chip"><input type="checkbox" value="top" checked>Top fifth</label>
+              <label class="chip mom-chip"><input type="checkbox" value="middle" checked>Middle</label>
+              <label class="chip mom-chip"><input type="checkbox" value="bottom" checked>Bottom fifth</label>
+              <label class="chip mom-chip"><input type="checkbox" value="none" checked>No rank</label>
+            </div>
+            <p class="help">Applies to the results on screen, with no new scan.</p>
+            <details class="why"><summary>What momentum measures</summary>
+              <div class="whybody">The price change over the past year, <b>leaving out the latest month</b>, which often partly
+                reverses. The rank says how many of the stocks it is ahead of. It needs 253 days of prices. It never changes the
+                wave count, the signal or the strength, and there is no combined score: when the two readings disagree, you see
+                both. <b>The US market</b> is the 1,000 most-traded common stocks at $5 or more, from three Massive requests a day.</div>
+            </details>
+          </div>
+        </div>
+      </details>
 
       <!-- ---- how the waves are read ---- -->
       <details class="sect scan-only">
@@ -979,6 +1036,7 @@
         <select id="sortsel">
           <option value="signal">Signal, then pattern fit</option>
           <option value="confidence">Pattern fit (high → low)</option>
+          <option value="momentum">Momentum rank (high → low)</option>
           <option value="edge">Track record vs market (best first)</option>
           <option value="rr">Risk / reward (best first)</option>
           <option value="symbol">Symbol A–Z</option>
@@ -990,11 +1048,11 @@
     <div class="gridfoot" id="gridfoot"><button type="button" class="linkbtn" id="exportcsv" title="Save these matches as a CSV file, in the order shown">Export these matches as CSV</button></div>
     <div id="empty" class="empty">
       <h3>Nothing scanned yet</h3>
-      <p>Tidewatch reads price history for Elliott impulse structures and ranks what it finds by how cleanly the pattern fits.</p>
+      <p>Tidewatch ranks stocks by momentum and counts their Elliott waves, so you can study both readings together.</p>
       <ol>
         <li>Pick what to scan — a watchlist, a universe, or one symbol.</li>
         <li>Press <b>Scan</b>. Demo mode works offline, with no key.</li>
-        <li>Open any card for the labeled chart, the rule checks and the Fibonacci table.</li>
+        <li>Open any card for its momentum, the labeled chart, the rule checks and the Fibonacci table.</li>
       </ol>
       <button type="button" class="demorun" id="demorun">Run a demo scan</button>
       <p class="guidehint">New to Elliott Wave, or to Tidewatch? <button type="button" class="linkbtn" data-guide="start">Open the Investing 101 guide</button></p>
@@ -1957,8 +2015,167 @@ function quoteRead(k, price) {
   return { state: 'between', text: 'between the stop and the target' };
 }
 
+/* ---- Momentum (since v1.29.0) --------------------------------------------------------------------
+   Which stocks have been leading, beside the count's reading of where one stands. The measure is the
+   standard one: the price change from 252 to 21 trading days ago, so the latest month is left out,
+   because it often partly reverses. Price only, no dividends.
+   Kept apart from the count on purpose. analyze() never sees any of it, so it cannot move a signal, a
+   strength, a fit, a stage, a fixture or the calibration; and nothing here reads the count except
+   momentumSide, which only says the two readings next to each other. There is no combined score:
+   nobody has shown that the two together do better, and a blend would hide it when they disagree.
+   The words live here, not in the UI, so the Windows app is held to them by fixture. */
+const MOM_NEED = 253;               // closes: 252 trading days back, and today
+const MOM_SKIP = 21;                // the latest month, left out
+const MOM_MIN = 20;                 // fewer stocks than this is a list, not a ranking
+const MOM_TOP = 1000;               // the market list: this many of the most-traded
+const MOM_FLOOR = 5;                // at this price or more
+const MOM_FIFTHS = ['Bottom fifth', 'Second-lowest fifth', 'Middle fifth', 'Second-highest fifth', 'Top fifth'];
+
+// closes, oldest first -> the year's change without its last month, and that month by itself
+function momentumOf(closes) {
+  const n = closes.length;
+  if (n < MOM_NEED) return { have: n, ret: null, last: null };
+  const a = closes[n - MOM_NEED], b = closes[n - 1 - MOM_SKIP], c = closes[n - 1];
+  if (!(a > 0 && b > 0 && c > 0)) return { have: n, ret: null, last: null };
+  return { have: n, ret: b / a - 1, last: c / b - 1 };
+}
+// "ahead of N% of the list", rounded down so it never claims more than it has
+function momentumRank(ret, list) {
+  let below = 0;
+  for (const x of list) if (x < ret) below++;
+  return Math.min(99, Math.floor(100 * below / list.length));
+}
+const momentumFifth = rank => Math.min(4, Math.floor(rank / 20));
+
+/* One stock's reading beside the list it is ranked against.
+   m:   {have, ret, last, unadj?, past?, asOf?}, what momentumFor found for the stock
+   ctx: {against:'market'|'scan', market:{returns, session, demo}|null, pool:[returns]|null, busy}
+   why says what is missing when there is no rank. A rank against the market needs today's list; with
+   no list it falls back to the scan, and a scan under MOM_MIN stocks is not ranked at all. */
+function momentumView(m, ctx) {
+  const v = { have: m ? m.have : 0, ret: m ? m.ret : null, last: m ? m.last : null,
+              past: !!(m && m.past), asOf: (m && m.asOf) || null,
+              rank: null, fifth: null, scope: null, n: 0, session: null, why: null };
+  if (!m || m.ret == null) { v.why = m && m.unadj ? 'unadjusted' : 'short'; return v; }
+  let list = null;
+  if (ctx.against === 'market' && ctx.market) {
+    if (v.past) { v.why = 'past'; return v; }
+    list = ctx.market.returns; v.scope = ctx.market.demo ? 'demo' : 'market'; v.session = ctx.market.session || null;
+  } else {
+    if (!ctx.pool) { v.why = 'nolist'; return v; }
+    if (ctx.busy) { v.why = 'busy'; return v; }
+    list = ctx.pool; v.scope = 'scan';
+  }
+  v.n = list.length;
+  if (v.n < MOM_MIN) { v.why = 'few'; return v; }
+  v.rank = momentumRank(m.ret, list);
+  v.fifth = momentumFifth(v.rank);
+  return v;
+}
+// the filter chips' four bands
+const momentumBand = v => v.rank == null ? 'none' : v.fifth === 4 ? 'top' : v.fifth === 0 ? 'bottom' : 'middle';
+const momentumPct = (x, d) => (x >= 0 ? '+' : '−') + Math.abs(x * 100).toFixed(d || 0) + '%';
+const groupNum = n => String(n).replace(/\B(?=(\d{3})+$)/g, ',');
+
+// the card's few words in place of a rank
+function momentumNote(v) {
+  switch (v.why) {
+    case 'short': return `needs ${MOM_NEED} days, has ${v.have}`;
+    case 'unadjusted': return 'prices not split-adjusted';
+    case 'past': return 'no rank, past date';
+    case 'nolist': return 'no rank, no market list';
+    case 'busy': return 'ranked when the scan ends';
+    case 'few': return 'no rank, list too short';
+    default: return '';
+  }
+}
+function momentumAgainst(v) {
+  return v.scope === 'market' ? `US market${v.session ? ', ' + v.session : ''}`
+       : v.scope === 'demo' ? 'Demo’s made-up market'
+       : v.scope === 'scan' ? `This scan, ${v.n} stocks` : 'Nothing yet';
+}
+// the detail view's sentence
+function momentumSentence(v) {
+  if (v.ret == null) return v.why === 'unadjusted'
+    ? 'This source does not adjust its prices for splits, so a year’s change read from them could be wrong. With a saved Massive key, a scan builds the market list, and any stock on it gets its momentum from there.'
+    : `Momentum needs ${MOM_NEED} days of prices and there are ${v.have} here. A new listing gets its reading once it has traded that long.`;
+  const how = `${v.ret >= 0 ? 'Up' : 'Down'} ${Math.abs(v.ret * 100).toFixed(0)}% ` +
+    (v.past && v.asOf ? `over the year to ${v.asOf}, leaving out its latest month.` : 'over the past year, leaving out the latest month.');
+  if (v.rank != null) return `${how} That is ahead of ${v.rank}% of ` +
+    (v.scope === 'market' ? `the ${groupNum(v.n)} most-traded US stocks.`
+     : v.scope === 'demo' ? `the ${groupNum(v.n)} stocks in Demo’s made-up market.`
+     : `the ${groupNum(v.n)} stocks in this scan.`);
+  switch (v.why) {
+    case 'past': return `${how} The market list is today’s, so a past date gets no rank.`;
+    case 'nolist': return `${how} There is no market list to rank it against yet. With a saved Massive key, a scan builds one.`;
+    case 'few': return `${how} This scan has ${v.n} ${v.n === 1 ? 'stock' : 'stocks'} with a reading, and it takes ${MOM_MIN} to rank them.`;
+    default: return how;
+  }
+}
+// the two readings side by side, and plainly so when they disagree
+function momentumSide(v, signal) {
+  if (v.rank == null) return 'There is no momentum rank to set beside this count.';
+  const m = v.fifth === 4 ? 'This stock has been leading' : v.fifth === 0 ? 'This stock has been lagging' : 'This stock has been in the pack';
+  const c = signal === 'BUY' ? 'the count points up' : signal === 'SELL' ? 'the count points down' : 'there is no clear count';
+  const clash = (v.fifth === 4 && signal === 'SELL') || (v.fifth === 0 && signal === 'BUY');
+  return `${m}, ${clash ? 'but' : 'and'} ${c}.` + (clash ? ' The two disagree, and Tidewatch shows that instead of averaging it away.' : '');
+}
+
+/* Demo has 58 to 412 made-up sessions a symbol, often under a year. Its momentum reads a made-up
+   earlier stretch as well, walked back from the series' first price; the count never sees it. */
+function demoLead(symbol, first, count) {
+  const rnd = mulberry32(seedFromString(symbol + '|year')), drift = (rnd() - 0.5) * 0.005, out = [];
+  let p = first;
+  for (let i = 0; i < count; i++) { p = Math.max(0.01, p / (1 + drift + (rnd() - 0.5) * 0.022)); out.push(p); }
+  return out.reverse();
+}
+// and a made-up market of MOM_TOP stocks to rank against: most near the middle, a long upper tail
+function demoMarket() {
+  const rnd = mulberry32(seedFromString('TIDEWATCH|MARKET')), out = [];
+  for (let i = 0; i < MOM_TOP; i++) {
+    const z = (rnd() + rnd() + rnd() + rnd() + rnd() + rnd() - 3) * 1.4142;
+    out.push(Math.max(-0.95, 0.06 + 0.42 * z + 0.08 * z * z));
+  }
+  return out;
+}
+
+/* The market list needs three sessions: the latest, 21 before it and 252 before it. Naming them takes
+   the exchange's calendar, which is rules: weekends and ten holidays. A closure nobody planned (a
+   national day of mourning) is not in the rules; the fetch finds that day empty and steps back one. */
+const dayAdd = (iso, d) => new Date(Date.parse(iso + 'T00:00:00Z') + d * 864e5).toISOString().slice(0, 10);
+const dayOfWeek = iso => new Date(iso + 'T00:00:00Z').getUTCDay();
+function marketHolidays(y) {
+  const p2 = n => String(n).padStart(2, '0'), out = [];
+  const nth = (m, dow, k) => { const f = `${y}-${p2(m)}-01`; return dayAdd(f, (dow - dayOfWeek(f) + 7) % 7 + (k - 1) * 7); };
+  // a fixed date moves to Friday from a Saturday and to Monday from a Sunday, except that New Year's
+  // Day on a Saturday is not made up for
+  const fixed = (m, d, sat) => { const f = `${y}-${p2(m)}-${p2(d)}`, w = dayOfWeek(f);
+    if (w === 6) { if (sat) out.push(dayAdd(f, -1)); } else out.push(w === 0 ? dayAdd(f, 1) : f); };
+  fixed(1, 1, false); out.push(nth(1, 1, 3), nth(2, 1, 3));
+  // Good Friday: two days before Easter (the anonymous Gregorian computus)
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, q = Math.floor((a + 11 * h + 22 * l) / 451), r = h + l - 7 * q + 114;
+  out.push(dayAdd(`${y}-${p2(Math.floor(r / 31))}-${p2(r % 31 + 1)}`, -2));
+  const may31 = `${y}-05-31`; out.push(dayAdd(may31, -((dayOfWeek(may31) + 6) % 7)));     // the last Monday of May
+  fixed(6, 19, true); fixed(7, 4, true);
+  out.push(nth(9, 1, 1), nth(11, 4, 4)); fixed(12, 25, true);
+  return out;
+}
+const isSession = iso => { const w = dayOfWeek(iso); return w > 0 && w < 6 && !marketHolidays(+iso.slice(0, 4)).includes(iso); };
+// the session n sessions before `iso`; n = 0 is `iso` itself, or the last session before it
+function sessionBack(iso, n) {
+  let d = iso;
+  while (!isSession(d)) d = dayAdd(d, -1);
+  for (let k = 0; k < n; k++) { d = dayAdd(d, -1); while (!isSession(d)) d = dayAdd(d, -1); }
+  return d;
+}
+
 window.EWT = { generateDemoSeries, zigzag, analyze, adaptiveThreshold, CALIBRATION, fmtPrice, tapeCheck,
   scanRecord, scanDelta, quoteRead,
+  momentumOf, momentumRank, momentumFifth, momentumView, momentumBand, momentumPct, momentumNote, momentumAgainst,
+  momentumSentence, momentumSide, demoLead, demoMarket, marketHolidays, sessionBack, groupNum,
+  MOM: { NEED: MOM_NEED, SKIP: MOM_SKIP, MIN: MOM_MIN, TOP: MOM_TOP, FLOOR: MOM_FLOOR, FIFTHS: MOM_FIFTHS },
   TAPE: { JUMP: TAPE_JUMP, DAYS: TAPE_DAYS, THIN: TAPE_THIN, PENNY: TAPE_PENNY } };
 </script>
 
@@ -1968,7 +2185,7 @@ window.EWT = { generateDemoSeries, zigzag, analyze, adaptiveThreshold, CALIBRATI
 const PROVIDERS={
   demo:        {label:'Demo',          paceMs:0,     perMin:Infinity, daily:Infinity, batch:50, needsKey:false, help:'No key needed. Generates wave structures locally.'},
   twelvedata:  {label:'Twelve Data',   paceMs:7500,  perMin:8,        daily:800,      batch:8,  needsKey:true,  help:'Free: 800 requests/day, 8/min. Best free choice for screening a universe.'},
-  massive:     {label:'Massive',        paceMs:12500, perMin:5,        daily:Infinity, batch:5,  needsKey:true,  help:'Free Stocks Basic: 5 requests/min, no daily cap, end-of-day, 2 years, split-adjusted. A saved Massive key also builds the Penny stocks universe.'},
+  massive:     {label:'Massive',        paceMs:12500, perMin:5,        daily:Infinity, batch:5,  needsKey:true,  help:'Free Stocks Basic: 5 requests/min, no daily cap, end-of-day, 2 years, split-adjusted. A saved Massive key also builds the Penny stocks universe and the market list momentum is ranked against.'},
   fmp:         {label:'Financial Modeling Prep', paceMs:400, perMin:Infinity, daily:250, batch:25, needsKey:true, help:'Free: 250 requests/day, ~5 years of end-of-day US history. Good for mid-size screens.'},
   alphavantage:{label:'Alpha Vantage', paceMs:12500, perMin:5,        daily:25,       batch:5,  needsKey:true,  help:'Free: 25 requests/day, latest 100 sessions only, not split-adjusted (full history is premium). A short watchlist at most.'},
   finnhub:     {label:'Finnhub',        paceMs:1100,  perMin:55,       daily:Infinity, batch:10, needsKey:true,  help:'Historical candles now need a paid Finnhub plan — a free key gets 403 (only live quotes are free). Kept for paid keys; the self-check confirms yours.'},
@@ -2033,7 +2250,7 @@ async function pennyUniverse(){
   for(let back=1;back<=6&&!ABORT;back++){
     const date=isoDay(Date.now()-back*864e5);
     if(back>1) await sleep(PROVIDERS.massive.paceMs);        // 5 a minute
-    quotaSpend('massive',1);
+    MASSIVE_AT=Date.now(); quotaSpend('massive',1);
     try{
       const j=await (await fetch(`${MASSIVE}/v2/aggs/grouped/locale/us/market/stocks/${date}?adjusted=true&include_otc=false&apiKey=${encodeURIComponent(key)}`)).json();
       if(!(Array.isArray(j.results)&&j.results.length)){ massiveCheck(j); continue; }   // no session that day
@@ -2043,6 +2260,114 @@ async function pennyUniverse(){
     }catch(e){ lastErr=e; if(/Unknown API Key|not provided/i.test(e.message)) break; }
   }
   throw lastErr||new Error('Massive returned no session in the last six days');
+}
+
+/* ---- The market list momentum is ranked against (since v1.29.0) ----
+   The same grouped daily, for three sessions: the latest, 21 sessions before it and 252 before it. That
+   is a year's return for every listed stock in three requests a day. Kept: common stock only, $5 or
+   more, a price on all three days, and then the 1,000 with the most dollars traded that day. Which
+   tickers are common stock (and not funds, warrants, units or preferreds) is Massive's own list,
+   about six requests, kept for 30 days. Both live in localStorage; nothing about you is in them. */
+const MARKET_KEY='tidewatch:market', COMMON_KEY='tidewatch:common', COMMON_DAYS=30;
+function marketFromGrouped(latest,mid,base,common){
+  const closes=j=>{ const m=new Map(); for(const b of massiveCheck(j)) if(typeof b.T==='string'&&b.c>0) m.set(b.T,b.c); return m; };
+  const M=closes(mid), B=closes(base), E=window.EWT.MOM;
+  return massiveCheck(latest)
+    .filter(b=>typeof b.T==='string'&&common.has(b.T)&&!b.otc&&b.c>=E.FLOOR&&b.v>0&&M.has(b.T)&&B.has(b.T))
+    .sort((a,b)=>(b.c*b.v-a.c*a.v)||(a.T<b.T?-1:a.T>b.T?1:0)).slice(0,E.TOP)
+    .map(b=>[b.T, M.get(b.T)/B.get(b.T)-1, b.c/M.get(b.T)-1])
+    .sort((a,b)=>(b[1]-a[1])||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+}
+// one page of the ticker list: its tickers, and where the next page starts. Only the cursor is taken
+// from next_url, never the address, so the key goes to Massive's host and nowhere else.
+function commonFromPage(j){
+  let next=null; try{ next=j&&j.next_url?new URL(j.next_url).searchParams.get('cursor'):null; }catch(_){}
+  return {tickers:massiveCheck(j).filter(t=>t&&t.type==='CS'&&typeof t.ticker==='string').map(t=>t.ticker), next};
+}
+let MARKET;                       // undefined = not read from storage yet, null = none
+const storeGet=k=>{ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(_){ return null; } };
+const storeSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(_){} };
+function marketCached(){
+  if(MARKET===undefined){ const u=storeGet(MARKET_KEY);
+    MARKET=u&&Array.isArray(u.names)&&u.names.length?{...u,returns:u.names.map(x=>x[1])}:null; }
+  // a list more than a week old says too little about today to rank against
+  return MARKET&&MARKET.session>=isoDay(Date.now()-8*864e5)?MARKET:null;
+}
+let DEMOMARKET=null;
+function marketNow(source){
+  if(source!=='demo') return marketCached();
+  return DEMOMARKET||(DEMOMARKET={demo:true, session:null, names:[], returns:window.EWT.demoMarket()});
+}
+const massiveKey=()=>loadKey('massive')||($('#src').value==='massive'?$('#apikey').value.trim():'');
+let MASSIVE_AT=0;                 // when the last list request went out, so two builds in a row keep the pace
+async function massiveList(path){
+  const wait=MASSIVE_AT+PROVIDERS.massive.paceMs-Date.now(); if(wait>0) await sleep(wait);
+  if(ABORT) throw new Error('stopped');
+  MASSIVE_AT=Date.now(); quotaSpend('massive',1);
+  return (await fetch(`${MASSIVE}${path}&apiKey=${encodeURIComponent(massiveKey())}`)).json();
+}
+async function commonStocks(note){
+  const c=storeGet(COMMON_KEY), fresh=c&&c.tickers&&c.built>isoDay(Date.now()-COMMON_DAYS*864e5);
+  if(fresh) return new Set(c.tickers.split(','));
+  try{
+    const all=[]; let cursor='';
+    for(let page=1;page<=15;page++){
+      note(`which tickers are common stock, page ${page}`);
+      const p=commonFromPage(await massiveList(`/v3/reference/tickers?market=stocks&type=CS&active=true&limit=1000${cursor?`&cursor=${encodeURIComponent(cursor)}`:''}`));
+      all.push(...p.tickers); if(!p.next) break; cursor=p.next;
+    }
+    if(!all.length) throw new Error('Massive sent no list of common stocks');
+    storeSet(COMMON_KEY,{built:isoDay(Date.now()), tickers:all.join(',')});
+    return new Set(all);
+  }catch(e){ if(!ABORT&&c&&c.tickers) return new Set(c.tickers.split(',')); throw e; }   // an old list beats none
+}
+async function buildMarket(note){
+  const c=marketCached(); if(c&&c.built===quotaDay()) return c;
+  if(!massiveKey()) throw new Error('The market list is built from Massive. Choose Massive as the data source, paste your free key, tick Remember, then scan from any source.');
+  const common=await commonStocks(note), E=window.EWT;
+  // a planned session that turns out empty was an unplanned closure, or is not published yet
+  const day=async(from,what)=>{ let d=from;
+    for(let k=0;k<4;k++,d=E.sessionBack(d,1)){
+      note(what);
+      const j=await massiveList(`/v2/aggs/grouped/locale/us/market/stocks/${d}?adjusted=true&include_otc=false`);
+      if(massiveCheck(j).length) return {d,j};
+    }
+    throw new Error('Massive returned no session near '+from); };
+  const L=await day(E.sessionBack(isoDay(Date.now()-864e5),0),'the latest session');
+  const M=await day(E.sessionBack(L.d,E.MOM.SKIP),'a month ago'), B=await day(E.sessionBack(L.d,E.MOM.NEED-1),'a year ago');
+  const names=marketFromGrouped(L.j,M.j,B.j,common);
+  if(names.length<E.MOM.MIN) throw new Error('Massive’s sessions had too few stocks in common to rank');
+  storeSet(MARKET_KEY,{built:quotaDay(), session:L.d, mid:M.d, base:B.d, names}); MARKET=undefined;
+  return marketCached();
+}
+// the top fifth of the market list, best first: the Momentum leaders universe
+function leaders(source){
+  const E=window.EWT, m=marketNow(source); if(!m) return [];
+  const names=source==='demo'
+    ? [...new Set([...UNIVERSES.dow30,...UNIVERSES.largecap])].map(t=>[t,E.momentumOf(demoYear(t).map(p=>p.price)).ret]).sort((a,b)=>b[1]-a[1])
+    : m.names;
+  return names.filter(x=>E.momentumRank(x[1],m.returns)>=80).map(x=>x[0]);
+}
+
+/* ---- One stock's momentum (since v1.29.0) ----
+   A scan used to ask Twelve Data for 240 sessions, 13 short of a year. It asks for 260 now, at the same
+   one credit, and the wave engine still reads the last 240, so every count is what it was. */
+const TD_ASK=260, TD_WAVE=240;
+const waveBars=(source,s,ranged)=>source==='twelvedata'&&!ranged&&s.length>TD_WAVE?s.slice(-TD_WAVE).map((p,i)=>({...p,t:i})):s;
+function demoYear(symbol){
+  const s=window.EWT.generateDemoSeries(symbol);
+  return withDemoDates(window.EWT.demoLead(symbol,s[0].price,Math.max(0,450-s.length)).map(price=>({price})).concat(s));
+}
+// `to` is the date the prices were asked to end at, if any: a past one gets its return and no market rank
+function momentumFor(source,symbol,bars,to){
+  const E=window.EWT, past=!!(to&&to<quotaDay()), unadj=SRC_ADJUSTED[source]===false;
+  let all=bars; if(source==='demo'){ all=demoYear(symbol); if(to) all=all.filter(p=>p.date<=to); }
+  const m=E.momentumOf(all.map(p=>p.price)), end=all.length?all[all.length-1].date||null:null;
+  if(m.ret!=null&&!unadj) return {...m, past, asOf:end, bars:all.slice(-E.MOM.NEED).map(p=>({price:p.price,date:p.date}))};
+  // too few closes, or closes no year can be read from: the market list may still have the stock
+  const mk=past?null:marketNow(source), hit=mk&&mk.names.find(x=>x[0]===symbol);
+  if(hit) return {have:m.have, ret:hit[1], last:hit[2], past:false, asOf:mk.session, listed:true};
+  return {have:m.have, ret:null, last:null, unadj, past, asOf:end};
 }
 
 /* ================= LIVE QUOTES ON CARDS (since v1.26.0, opt in) =================
@@ -2109,7 +2434,7 @@ async function fetchQuotes(source,key){
       for(let w=Math.ceil(p.paceMs/1000);w>0&&!ABORT;w--){ progress(done,list.length,`live quotes · next in ${w}s (rate limit)`); await sleep(1000); }
     }
   }
-  if(done) $('#scanmeta').textContent+=` · live quotes ${done-failed}/${list.length}${failed?` (${failed} failed)`:''}${stopped}`;
+  if(done){ META.tail+=` · live quotes ${done-failed}/${list.length}${failed?` (${failed} failed)`:''}${stopped}`; showMeta(); }
 }
 // the words a card and the detail use for a live quote
 function quoteWords(r){
@@ -2188,7 +2513,7 @@ async function fetchSeries(source, symbol, key, opts={}){
     return ranged?clampByDate(s,from,to):s;
   }
   if(source==='twelvedata'){
-    const range=ranged?`&start_date=${from||'1990-01-01'}&end_date=${to||new Date().toISOString().slice(0,10)}&outputsize=5000`:'&outputsize=240';
+    const range=ranged?`&start_date=${from||'1990-01-01'}&end_date=${to||new Date().toISOString().slice(0,10)}&outputsize=5000`:`&outputsize=${TD_ASK}`;
     const u=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(symbol)}&interval=1day${range}&apikey=${encodeURIComponent(key)}`;
     let s=parseTDValues(await (await fetch(u)).json()).map((p,i)=>({...p,t:i}));
     return ranged?clampByDate(s,from,to):s;
@@ -2228,7 +2553,7 @@ async function finnhubCandles(symbol, key, from, to){
   return out;
 }
 async function fetchTDBatch(symbols, key){
-  const u=`https://api.twelvedata.com/time_series?symbol=${symbols.map(encodeURIComponent).join(',')}&interval=1day&outputsize=240&apikey=${encodeURIComponent(key)}`;
+  const u=`https://api.twelvedata.com/time_series?symbol=${symbols.map(encodeURIComponent).join(',')}&interval=1day&outputsize=${TD_ASK}&apikey=${encodeURIComponent(key)}`;
   const j=await (await fetch(u)).json();
   const out={};
   if(symbols.length===1){ out[symbols[0]]=tryParse(()=>parseTDValues(j)); return out; }
@@ -2403,7 +2728,7 @@ $('#run').addEventListener('click',()=>{ if($('#run').dataset.busy){ ABORT=true;
 
 function resetMatches(){
   if($('#run').dataset.busy) ABORT=true;     // stop any in-flight scan first
-  RESULTS=[]; $('#grid').innerHTML=''; closeDetail();
+  RESULTS=[]; POOL=[]; META=null; $('#grid').innerHTML=''; closeDetail();
   $('#scanmeta').textContent='idle';
   $('#empty').style.display='';
   $('#empty').innerHTML = EMPTY_IDLE;
@@ -2415,10 +2740,18 @@ document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>setM
 /* ================= VERSION & CHANGELOG =================
    HOW TO TRACK A CHANGE: bump APP_VERSION (semver) and PREPEND a new entry to CHANGELOG below.
    Keep the newest entry's tag:'current' and remove 'current' from the previous one. */
-const APP_VERSION='1.28.0';
+const APP_VERSION='1.29.0';
 const APP_AUTHOR='Varangian Forge';   // AppInfo.Author on Windows; the smoke suite holds the two, and LICENSE, together
 const CHANGELOG=[
-  { v:'1.28.0', date:'2026-12-30', tag:'current', notes:[
+  { v:'1.29.0', date:'2026-12-30', tag:'current', notes:[
+    '<b>Momentum, beside the wave count.</b> Tidewatch now ranks stocks by momentum and counts their Elliott waves, so you can study both readings together. Momentum is the price change over the past year, leaving out the latest month. Every card shows the rank out of 100, with one of five blocks lit for its fifth of the market. Opening a card shows the year it was measured on, then the wave count, and one line that says so when the two disagree.',
+    '<b>There is no combined score, and no wave count has changed.</b> Momentum never feeds the signal, the strength, the fit or the count. In our own test on 466 large US companies from 1991 to 2015, the top fifth did 0.22% better per 40-day trade after costs, which is small enough to be luck. The guide has the figures.',
+    '<b>Ranked against the US market.</b> With a saved Massive key (free), a scan on any source builds a list of the 1,000 most-traded US common stocks at $5 or more, once a day. Without one, stocks are ranked within the scan when it has 20 or more. The new <b>Momentum</b> section chooses between the two and filters by fifth, on the results already on screen.',
+    '<b>Momentum leaders, a new universe.</b> The top fifth of that market list, about 200 stocks, for the wave count to read.',
+    'New sort, <b>Momentum rank</b>, four new columns at the end of the CSV, and the same momentum line in Explore. Twelve Data scans load 260 days instead of 240, at the same cost, because a year needs 253; the wave count still reads the last 240.',
+    'The old reading called momentum, which compares RSI at waves 3 and 5, is now called <b>RSI, wave 5 against wave 3</b>, so the word means one thing. The guide has a new chapter, <i>Momentum: which stocks are leading</i>.',
+  ]},
+  { v:'1.28.0', date:'2026-12-30', notes:[
     '<b>Tidewatch has an icon.</b> Waves 1 to 4 in cyan, wave 5 still to come in magenta, and the tide under them. It shows on the browser tab and in bookmarks, and on a phone’s home screen if you add the page there. It is inside this one file, so nothing is downloaded.',
     '<b>Made by Varangian Forge.</b> The name was only in the licence. It is now at the foot of the settings column, at the top of this list, in the guide and in the page’s own details.',
   ]},
@@ -2639,7 +2972,7 @@ const GUIDE=[
 "id":"start",
 "part":"Start here",
 "title":"Welcome: how to use this guide",
-"html":"<p>TideWatch looks for <b>Elliott Wave patterns<\/b> in stock price history and tells you, in plain words, where each pattern says it is, where it would be proven wrong, and how that kind of setup has actually done in the past. This guide teaches the ideas behind it from the ground up, then walks through every part of the app. TideWatch and this guide are made by <b>Varangian Forge<\/b>.<\/p><p>It has four parts. You can read it in order, or jump to what you need:<\/p><ul><li><b>Investing 101<\/b> covers what a stock, a price chart and a trade are, and the risk habits that matter more than any pattern.<\/li><li><b>Elliott Wave theory<\/b> explains the waves, the rules, the guidelines, Fibonacci ratios, and the mistakes people make with them.<\/li><li><b>Using TideWatch<\/b> goes control by control, and section by section through a result.<\/li><li><b>Putting it together<\/b> is a worked session, a practice plan and a glossary.<\/li><\/ul><h4>The quickest start<\/h4><ol><li>Leave the data source on <b>Demo<\/b>. It needs no key and no internet, and it makes up realistic price series so you can learn safely.<\/li><li>Press the big <b>Scan<\/b> button at the bottom of the left column.<\/li><li>Click any card to open its labeled chart and its full analysis.<\/li><\/ol><p class=\"g-try\"><button type=\"button\" data-guide-act=\"demo\">Run a demo scan now<\/button><\/p><p class=\"g-call g-caution\"><b>Caution<\/b> <b>Know this before you trust a signal.<\/b> TideWatch tested its own setups on past prices. Its headline pattern, <b>approaching wave 5, did no better than the market by itself<\/b>. A few other kinds did somewhat better, but only on 40 stocks that all survived to today. The numbers are in <i>Strength and fit<\/i>.<\/p><p class=\"g-call g-caution\"><b>Caution<\/b> <b>This guide is education, not financial advice.<\/b> Elliott Wave labeling is subjective and easy to fit after the fact. Nothing in TideWatch or in this guide tells you to buy or sell anything. Every result is a starting point for your own thinking, and every decision, and every dollar, is yours.<\/p>"
+"html":"<p>TideWatch <b>ranks stocks by momentum<\/b> and <b>counts their Elliott waves<\/b>, so you can study both readings together. Momentum says how a stock has done next to others. The wave count tells you, in plain words, where a pattern says the stock is, where it would be proven wrong, and how that kind of setup has actually done in the past. This guide teaches the ideas behind it from the ground up, then walks through every part of the app. TideWatch and this guide are made by <b>Varangian Forge<\/b>.<\/p><p>It has four parts. You can read it in order, or jump to what you need:<\/p><ul><li><b>Investing 101<\/b> covers what a stock, a price chart and a trade are, and the risk habits that matter more than any pattern.<\/li><li><b>Elliott Wave theory<\/b> explains the waves, the rules, the guidelines, Fibonacci ratios, and the mistakes people make with them.<\/li><li><b>Using TideWatch<\/b> explains the momentum ranking, then goes control by control, and section by section through a result.<\/li><li><b>Putting it together<\/b> is a worked session, a practice plan and a glossary.<\/li><\/ul><h4>The quickest start<\/h4><ol><li>Leave the data source on <b>Demo<\/b>. It needs no key and no internet, and it makes up realistic price series so you can learn safely.<\/li><li>Press the big <b>Scan<\/b> button at the bottom of the left column.<\/li><li>Click any card to open its labeled chart and its full analysis.<\/li><\/ol><p class=\"g-try\"><button type=\"button\" data-guide-act=\"demo\">Run a demo scan now<\/button><\/p><p class=\"g-call g-caution\"><b>Caution<\/b> <b>Know this before you trust a signal.<\/b> TideWatch tested its own setups on past prices. Its headline pattern, <b>approaching wave 5, did no better than the market by itself<\/b>. A few other kinds did somewhat better, but only on 40 stocks that all survived to today. The numbers are in <i>Strength and fit<\/i>.<\/p><p class=\"g-call g-caution\"><b>Caution<\/b> <b>This guide is education, not financial advice.<\/b> Elliott Wave labeling is subjective and easy to fit after the fact. Nothing in TideWatch or in this guide tells you to buy or sell anything. Every result is a starting point for your own thinking, and every decision, and every dollar, is yours.<\/p>"
 },
 {
 "id":"basics",
@@ -2657,7 +2990,7 @@ const GUIDE=[
 "id":"charts",
 "part":"Investing 101",
 "title":"Reading a price chart",
-"html":"<h4>Candles<\/h4><p>Each <b>candle<\/b> is one trading day:<\/p><ul><li>The <b>body<\/b> runs from the open to the close. It is drawn one way when the close is above the open (an up day) and the other way when it is below (a down day).<\/li><li>The thin <b>wicks<\/b> reach to the day's <b>high<\/b> and <b>low<\/b>.<\/li><li><b>Volume<\/b>, the number of shares traded, is drawn in a lower panel. Big moves on big volume carry more conviction than big moves on little volume.<\/li><\/ul><h4>Trends and swings<\/h4><p>Price rarely moves in a straight line. It moves in <b>swings<\/b>: a run up, a pullback, another run. The turning points are <b>pivots<\/b>, swing highs and swing lows. An <b>uptrend<\/b> makes higher highs and higher lows, and a <b>downtrend<\/b> makes lower lows and lower highs. Elliott Wave theory is a way of naming those swings and guessing which one comes next.<\/p><h4>Moving averages<\/h4><p>A <b>simple moving average (SMA)<\/b> is the average close of the last N days. The 20-day SMA follows short-term movement, and the 50-day SMA follows the medium term. Price above a rising average is a sign of strength, and below a falling one a sign of weakness. The Explore chart can draw both.<\/p><h4>Linear and log scale<\/h4><p>On a <b>linear<\/b> scale, each dollar takes the same space. On a <b>log<\/b> scale, each <i>percent<\/i> takes the same space, so a move from $10 to $20 looks the same as $100 to $200. Log scale makes long histories and big moves easier to compare. Explore has a <b>Log<\/b> switch.<\/p><h4>Momentum and RSI<\/h4><p>The <b>Relative Strength Index (RSI)<\/b> measures how strong recent up days have been compared with recent down days, on a scale of 0 to 100, usually over 14 days. TideWatch uses a 14-day RSI to compare the strength of wave 3 with the strength of wave 5. More on that under <i>Momentum and divergence<\/i>.<\/p>"
+"html":"<h4>Candles<\/h4><p>Each <b>candle<\/b> is one trading day:<\/p><ul><li>The <b>body<\/b> runs from the open to the close. It is drawn one way when the close is above the open (an up day) and the other way when it is below (a down day).<\/li><li>The thin <b>wicks<\/b> reach to the day's <b>high<\/b> and <b>low<\/b>.<\/li><li><b>Volume<\/b>, the number of shares traded, is drawn in a lower panel. Big moves on big volume carry more conviction than big moves on little volume.<\/li><\/ul><h4>Trends and swings<\/h4><p>Price rarely moves in a straight line. It moves in <b>swings<\/b>: a run up, a pullback, another run. The turning points are <b>pivots<\/b>, swing highs and swing lows. An <b>uptrend<\/b> makes higher highs and higher lows, and a <b>downtrend<\/b> makes lower lows and lower highs. Elliott Wave theory is a way of naming those swings and guessing which one comes next.<\/p><h4>Moving averages<\/h4><p>A <b>simple moving average (SMA)<\/b> is the average close of the last N days. The 20-day SMA follows short-term movement, and the 50-day SMA follows the medium term. Price above a rising average is a sign of strength, and below a falling one a sign of weakness. The Explore chart can draw both.<\/p><h4>Linear and log scale<\/h4><p>On a <b>linear<\/b> scale, each dollar takes the same space. On a <b>log<\/b> scale, each <i>percent<\/i> takes the same space, so a move from $10 to $20 looks the same as $100 to $200. Log scale makes long histories and big moves easier to compare. Explore has a <b>Log<\/b> switch.<\/p><h4>RSI: how strong a move is<\/h4><p>The <b>Relative Strength Index (RSI)<\/b> measures how strong recent up days have been compared with recent down days, on a scale of 0 to 100, usually over 14 days. TideWatch uses a 14-day RSI to compare the strength of wave 3 with the strength of wave 5. More on that under <i>RSI divergence<\/i>.<\/p>"
 },
 {
 "id":"ewbig",
@@ -2710,8 +3043,8 @@ const GUIDE=[
 {
 "id":"momentum",
 "part":"Elliott Wave theory",
-"title":"Momentum and divergence",
-"html":"<p>A real wave 3 is usually strong in every way. A wave 5 often makes a new price extreme with <b>less momentum<\/b> behind it. That mismatch is called <b>divergence<\/b>, and it is one of the classic signs that a move is late.<\/p><p>TideWatch measures a 14-day RSI at the end of wave 3 and at the end of wave 5 (or at today's price, while wave 5 is still under way), and tells you which of three readings applies:<\/p><ul><li><b>Divergence:<\/b> price went past the wave-3 extreme, but RSI fell. That is the signature of a fifth wave, not a third.<\/li><li><b>Momentum confirms:<\/b> price went past wave 3 and RSI went with it. No divergence yet, which argues the move is not finished.<\/li><li><b>Nothing to diverge from:<\/b> price has not exceeded the wave-3 extreme yet.<\/li><\/ul><p>You will find this reading under <b>Invalidation &amp; targets<\/b> in the detail view.<\/p>"
+"title":"RSI divergence: wave 5 against wave 3",
+"html":"<p>A real wave 3 is usually strong in every way. A wave 5 often makes a new price extreme with <b>less momentum<\/b> behind it. That mismatch is called <b>divergence<\/b>, and it is one of the classic signs that a move is late.<\/p><p>TideWatch measures a 14-day RSI at the end of wave 3 and at the end of wave 5 (or at today's price, while wave 5 is still under way), and tells you which of three readings applies:<\/p><ul><li><b>Divergence:<\/b> price went past the wave-3 extreme, but RSI fell. That is the signature of a fifth wave, not a third.<\/li><li><b>RSI confirms:<\/b> price went past wave 3 and RSI went with it. No divergence yet, which argues the move is not finished.<\/li><li><b>Nothing to diverge from:<\/b> price has not exceeded the wave-3 extreme yet.<\/li><\/ul><p>You will find this reading under <b>RSI, wave 5 against wave 3<\/b> in the detail view.<\/p><p>This is about the strength of one wave inside one chart. It is a different thing from the <b>momentum rank<\/b>, which compares a stock's past year with other stocks. That one has its own chapter, <i>Momentum: which stocks are leading<\/i>.<\/p>"
 },
 {
 "id":"mistakes",
@@ -2729,7 +3062,7 @@ const GUIDE=[
 "id":"sources",
 "part":"Using TideWatch",
 "title":"Data sources and API keys",
-"html":"<p>TideWatch needs daily prices. It does not sell or bundle data. You choose a <b>source<\/b>, and for real prices you paste your own free key from that provider.<\/p><div class=\"g-tw\"><table><thead><tr><th>Source<\/th><th>Free tier<\/th><th>Good for<\/th><\/tr><\/thead><tbody><tr><td>Demo<\/td><td>built in, offline, unlimited<\/td><td>learning and trying features; the prices are synthetic<\/td><\/tr><tr><td>Twelve Data<\/td><td>800 requests a day, 8 a minute<\/td><td>screening a universe; the practical free choice<\/td><\/tr><tr><td>Massive<\/td><td>5 a minute, no daily cap, 2 years of end-of-day prices<\/td><td>steady scans; it also builds the Penny stocks universe<\/td><\/tr><tr><td>Financial Modeling Prep<\/td><td>250 a day<\/td><td>mid-size screens, about 5 years of history<\/td><\/tr><tr><td>Alpha Vantage<\/td><td>25 a day, latest 100 sessions<\/td><td>a short watchlist only; prices are not split-adjusted<\/td><\/tr><tr><td>Finnhub<\/td><td>history needs a paid plan<\/td><td>paid keys; free keys get quotes only<\/td><\/tr><\/tbody><\/table><\/div><p>Limits were checked in November 2026. Providers change them, so check their own pages.<\/p><h4>Your key<\/h4><ul><li>Pick the provider in <b>Data source<\/b>, then paste your key into <b>API key<\/b>. The key is sent only to that provider, and only when you ask for data.<\/li><li>Tick <b>Remember<\/b> to keep the key in this browser for next time. It is lightly scrambled, not encrypted, so leave it unticked on a shared computer. <b>Show<\/b> reveals what you typed, and <b>Forget saved key<\/b> deletes a remembered one.<\/li><li>The line under the source shows TideWatch's own <b>count of requests spent today<\/b>, so a long scan does not silently run past a free daily limit. Click it to reset the count, for example after upgrading your plan. It only changes TideWatch's bookkeeping, not anything at the provider.<\/li><\/ul><h4>Check that it works<\/h4><p>The <b>Sources &amp; self-check<\/b> section of the rail has the full table of providers and a <b>connectivity self-check<\/b>. It tests the engine, the charts, saved-key storage, and whether each provider answers with your key. Providers without a saved key show a warning, which is expected.<\/p><h4>Privacy in one paragraph<\/h4><p>TideWatch sends nothing anywhere at startup and has no tracking. Requests go only to the source you picked, when you scan, load a chart, run the self-check, build the penny universe or turn on live quotes. Your settings, keys and scan memory stay on your own computer.<\/p><p class=\"g-call g-key\"><b>Key idea<\/b> Demo mode is the best classroom. Its prices are made up, but the analysis is exactly the same code that reads real prices.<\/p>"
+"html":"<p>TideWatch needs daily prices. It does not sell or bundle data. You choose a <b>source<\/b>, and for real prices you paste your own free key from that provider.<\/p><div class=\"g-tw\"><table><thead><tr><th>Source<\/th><th>Free tier<\/th><th>Good for<\/th><\/tr><\/thead><tbody><tr><td>Demo<\/td><td>built in, offline, unlimited<\/td><td>learning and trying features; the prices are synthetic<\/td><\/tr><tr><td>Twelve Data<\/td><td>800 requests a day, 8 a minute<\/td><td>screening a universe; the practical free choice<\/td><\/tr><tr><td>Massive<\/td><td>5 a minute, no daily cap, 2 years of end-of-day prices<\/td><td>steady scans; it also builds the Penny stocks universe and the market list momentum is ranked against<\/td><\/tr><tr><td>Financial Modeling Prep<\/td><td>250 a day<\/td><td>mid-size screens, about 5 years of history<\/td><\/tr><tr><td>Alpha Vantage<\/td><td>25 a day, latest 100 sessions<\/td><td>a short watchlist only; prices are not split-adjusted<\/td><\/tr><tr><td>Finnhub<\/td><td>history needs a paid plan<\/td><td>paid keys; free keys get quotes only<\/td><\/tr><\/tbody><\/table><\/div><p>Limits were checked in November 2026. Providers change them, so check their own pages.<\/p><h4>Your key<\/h4><ul><li>Pick the provider in <b>Data source<\/b>, then paste your key into <b>API key<\/b>. The key is sent only to that provider, and only when you ask for data.<\/li><li>Tick <b>Remember<\/b> to keep the key in this browser for next time. It is lightly scrambled, not encrypted, so leave it unticked on a shared computer. <b>Show<\/b> reveals what you typed, and <b>Forget saved key<\/b> deletes a remembered one.<\/li><li>The line under the source shows TideWatch's own <b>count of requests spent today<\/b>, so a long scan does not silently run past a free daily limit. Click it to reset the count, for example after upgrading your plan. It only changes TideWatch's bookkeeping, not anything at the provider.<\/li><\/ul><h4>Check that it works<\/h4><p>The <b>Sources &amp; self-check<\/b> section of the rail has the full table of providers and a <b>connectivity self-check<\/b>. It tests the engine, the charts, saved-key storage, and whether each provider answers with your key. Providers without a saved key show a warning, which is expected.<\/p><h4>Privacy in one paragraph<\/h4><p>TideWatch sends nothing anywhere at startup and has no tracking. Requests go only to the source you picked, when you scan, load a chart, run the self-check or turn on live quotes. If you have saved a Massive key, a scan on any source also asks Massive, at most once a day, for the lists behind the market ranking and the Penny stocks and Momentum leaders universes; choose <b>This scan only<\/b> to leave the ranking list out. Your settings, keys and scan memory stay on your own computer.<\/p><p class=\"g-call g-key\"><b>Key idea<\/b> Demo mode is the best classroom. Its prices are made up, but the analysis is exactly the same code that reads real prices.<\/p>"
 },
 {
 "id":"watchlist",
@@ -2741,7 +3074,13 @@ const GUIDE=[
 "id":"universe",
 "part":"Using TideWatch",
 "title":"Universe mode",
-"html":"<p>Use this mode to screen a whole list and let TideWatch find the interesting charts.<\/p><h4>Universes<\/h4><ul><li><b>Dow 30<\/b> and <b>Large-cap sample<\/b> are built in.<\/li><li><b>Penny stocks · under $5, liquid<\/b> is built from one Massive request that lists every US stock's latest day, keeping common stocks under $5 that trade enough to matter. It needs a Massive key, and it is cached for the day. The scan itself can then run on any source.<\/li><li><b>Custom list<\/b> lets you paste your own tickers (commas, spaces or new lines).<\/li><\/ul><h4>Batches and resuming<\/h4><ul><li><b>Per batch<\/b> is set automatically to fit your source's per-minute limit.<\/li><li><b>Start at<\/b> lets you continue a large universe across several sessions. If a free daily limit stops a scan partway, note where it stopped and start there tomorrow.<\/li><\/ul><p>The hint under the universe estimates how long a scan will take on your source.<\/p><p class=\"g-call g-caution\"><b>Caution<\/b> Penny stocks move fast, trade thinly and are easy to push around. Treat any pattern on them with extra caution and smaller size.<\/p>"
+"html":"<p>Use this mode to screen a whole list and let TideWatch find the interesting charts.<\/p><h4>Universes<\/h4><ul><li><b>Dow 30<\/b> and <b>Large-cap sample<\/b> are built in.<\/li><li><b>Momentum leaders<\/b> is the top fifth of the US market by momentum: about 200 stocks out of the 1,000 most-traded. Momentum picks the stocks, and the wave count reads their charts. It needs a Massive key. See <i>Momentum: which stocks are leading<\/i>.<\/li><li><b>Penny stocks · under $5, liquid<\/b> is built from one Massive request that lists every US stock's latest day, keeping common stocks under $5 that trade enough to matter. It needs a Massive key, and it is cached for the day. The scan itself can then run on any source.<\/li><li><b>Custom list<\/b> lets you paste your own tickers (commas, spaces or new lines).<\/li><\/ul><h4>Batches and resuming<\/h4><ul><li><b>Per batch<\/b> is set automatically to fit your source's per-minute limit.<\/li><li><b>Start at<\/b> lets you continue a large universe across several sessions. If a free daily limit stops a scan partway, note where it stopped and start there tomorrow.<\/li><\/ul><p>The hint under the universe estimates how long a scan will take on your source.<\/p><p class=\"g-call g-caution\"><b>Caution<\/b> Penny stocks move fast, trade thinly and are easy to push around. Treat any pattern on them with extra caution and smaller size.<\/p>"
+},
+{
+"id":"ranking",
+"part":"Using TideWatch",
+"title":"Momentum: which stocks are leading",
+"html":"<p>Momentum asks a simple question: how has this stock done over the past year, next to other stocks? It is a different method from Elliott Wave. Momentum looks <b>across many stocks<\/b> and says which ones have been leading. The wave count looks <b>inside one chart<\/b> and says where that stock may stand.<\/p><h4>How it is measured<\/h4><ul><li>TideWatch takes the price change over the past year and <b>leaves out the latest month<\/b>, because a stock's latest month often partly reverses. That month is shown on a line of its own.<\/li><li>In trading days, that is the change from 252 days ago to 21 days ago. It needs 253 days of prices. A newer stock shows \"needs 253 days\" and how many it has.<\/li><li>It is a price change only. Dividends are not counted.<\/li><li>The <b>rank<\/b> says how many of the other stocks it is ahead of. A rank of 95 means its year beat 95% of them.<\/li><li>The five small blocks are <b>five fifths<\/b> of the list, and one is lit. They are plain white on purpose: this is not a buy or sell mark.<\/li><\/ul><h4>What it is ranked against<\/h4><p>The <b>Momentum<\/b> section of the rail has <b>Rank against<\/b>:<\/p><ul><li><b>The US market<\/b> means the 1,000 most-traded US common stocks at $5 or more, with funds left out. TideWatch builds that list from Massive's free plan: three requests a day, plus about six once a month to tell stocks from funds. It needs a saved Massive key, and it works whichever source you scan with. The first build of the month takes about two minutes.<\/li><li><b>This scan only<\/b> ranks the stocks in your scan against each other. It takes 20 or more to rank. TideWatch also falls back to this when there is no market list.<\/li><li>Demo ranks its made-up stocks against a made-up market.<\/li><\/ul><p><b>Show momentum<\/b> hides or shows the top fifth, the middle, the bottom fifth and stocks with no rank. It works on the results already on screen, so nothing is scanned again.<\/p><h4>Why a card may show no rank<\/h4><ul><li><b>needs 253 days:<\/b> the stock has not traded that long, or the source sends less than a year.<\/li><li><b>prices not split-adjusted:<\/b> Alpha Vantage does not adjust its free prices for splits, so a year read from them could be wrong. With a Massive key, stocks on the market list get their momentum from there.<\/li><li><b>list too short:<\/b> fewer than 20 stocks to rank against.<\/li><li><b>past date:<\/b> you asked for an older date, and the market list is today's.<\/li><\/ul><h4>Reading the two together<\/h4><p>The detail view shows momentum first and the wave count second, with one line that sets them side by side. When a leading stock's count points down, or a lagging stock's count points up, TideWatch says plainly that <b>the two disagree<\/b>. It does not blend them into one score, and momentum never changes the count, the signal, the fit or the strength.<\/p><h4>What the test found<\/h4><p>Momentum is one of the most studied patterns in stock prices, and its effect has shrunk since it became widely known. TideWatch's author tested this exact measure on 466 large US companies from 1991 to 2015. The top fifth did <b>0.22% better per 40-day trade<\/b> than the average stock, after costs. The likely range runs from −0.54% to +0.97%, so <b>it could be luck<\/b>. It did 0.84% better in the first half of those years and 0.21% worse in the second.<\/p><ul><li>Companies that failed or were bought out were missing from that data, which may make momentum look weaker than it was.<\/li><li>Whether a leading stock with an upward count does better than either reading alone has not been tested, so TideWatch does not suggest that it does.<\/li><\/ul><p class=\"g-call g-caution\"><b>Caution<\/b> A high rank says a stock <b>has<\/b> gone up more than others. It does not say it will keep going. Leaders can fall fast, and many tend to fall together.<\/p>"
 },
 {
 "id":"tuning",
@@ -2753,13 +3092,13 @@ const GUIDE=[
 "id":"filters",
 "part":"Using TideWatch",
 "title":"Filters",
-"html":"<p>The <b>Filters<\/b> section decides which results come back. Everything here filters what you see; none of it changes the analysis itself.<\/p><ul><li><b>Pattern stage:<\/b> <i>Any stage<\/i>, <i>Approaching wave 5<\/i> (waves 1 to 4 done, wave 5 pending), or <i>Wave 5 complete<\/i>.<\/li><li><b>Dated after / before:<\/b> keep only patterns whose wave 5 ended (complete) or whose wave 4 ended (approaching) inside a date range. Setting a date pulls deeper history, which costs more requests on some sources.<\/li><li><b>Show signals:<\/b> Buy, Sell and Hold. Hold is off by default because it usually means \"nothing to do\".<\/li><li><b>Show strength:<\/b> Strong, Moderate and Low. See <i>Strength and fit<\/i>.<\/li><li><b>Liquidity:<\/b> hide stocks that trade less than a dollar amount per day (median of the last 20 sessions). The default is $250k a day. A source that sends no volume is never hidden by this filter.<\/li><li><b>Hide charts with a one-day jump:<\/b> hide charts that contain a one-day move the size of a stock split. See <i>Data checks<\/i>.<\/li><li><b>Reset matches:<\/b> clear the results on screen.<\/li><\/ul><p>The status line tells you how many results each filter hid, so a quiet scan is never a mystery.<\/p>"
+"html":"<p>The <b>Filters<\/b> section decides which results come back. Everything here filters what you see; none of it changes the analysis itself.<\/p><ul><li><b>Pattern stage:<\/b> <i>Any stage<\/i>, <i>Approaching wave 5<\/i> (waves 1 to 4 done, wave 5 pending), or <i>Wave 5 complete<\/i>.<\/li><li><b>Dated after / before:<\/b> keep only patterns whose wave 5 ended (complete) or whose wave 4 ended (approaching) inside a date range. Setting a date pulls deeper history, which costs more requests on some sources.<\/li><li><b>Show signals:<\/b> Buy, Sell and Hold. Hold is off by default because it usually means \"nothing to do\".<\/li><li><b>Show strength:<\/b> Strong, Moderate and Low. See <i>Strength and fit<\/i>.<\/li><li><b>Liquidity:<\/b> hide stocks that trade less than a dollar amount per day (median of the last 20 sessions). The default is $250k a day. A source that sends no volume is never hidden by this filter.<\/li><li><b>Momentum:<\/b> has its own setting, <b>Show momentum<\/b>. See <i>Momentum: which stocks are leading<\/i>.<\/li><li><b>Hide charts with a one-day jump:<\/b> hide charts that contain a one-day move the size of a stock split. See <i>Data checks<\/i>.<\/li><li><b>Reset matches:<\/b> clear the results on screen.<\/li><\/ul><p>The status line tells you how many results each filter hid, so a quiet scan is never a mystery.<\/p>"
 },
 {
 "id":"cards",
 "part":"Using TideWatch",
 "title":"Reading a result card",
-"html":"<p>Each match is a card. From top to bottom:<\/p><ul><li><b>Symbol and flags.<\/b> Small badges can appear: <b>Changed<\/b> (the call or count moved since your last scan), <b>Jump<\/b>, <b>Thin<\/b> and <b>Penny<\/b> (see <i>Data checks<\/i>). Hover over a badge to see the details.<\/li><li><b>Price.<\/b> The last daily close, or a <b>live price<\/b> with a dot and its change, if live quotes are on.<\/li><li><b>Signal · strength.<\/b> For example <b>BUY · strong<\/b>. The signal is the direction the count points. The strength is how this <i>kind<\/i> of setup has done in the past.<\/li><li><b>Wave position.<\/b> Where the count says price is, with the date wave 4 or wave 5 ended.<\/li><li><b>Sparkline.<\/b> A small line of the last 64 closes, so you can judge the shape before opening the card.<\/li><li><b>Risk line.<\/b> Stop, target and R:R, shown when the setup is live.<\/li><li><b>Live line.<\/b> With live quotes on: where the live price sits against the levels.<\/li><li><b>Track record.<\/b> How often this kind of setup moved the right way, beside how often the market did by itself.<\/li><li><b>Fit bar.<\/b> How cleanly the pattern matches the Elliott template, from 0 to 100.<\/li><\/ul><h4>What each wave position means<\/h4><div class=\"g-tw\"><table><thead><tr><th>Wave position<\/th><th>Signal<\/th><th>What it says<\/th><\/tr><\/thead><tbody><tr><td>Waves 1–4 in place — wave 5 up likely ahead<\/td><td>BUY<\/td><td>an approaching wave 5 in an uptrend<\/td><\/tr><tr><td>Waves 1–4 in place — wave 5 down likely ahead<\/td><td>SELL<\/td><td>an approaching wave 5 in a downtrend<\/td><\/tr><tr><td>Wave 5 … under way — target already reached<\/td><td>HOLD<\/td><td>the expected move has already happened<\/td><\/tr><tr><td>End of impulse wave 5 (up)<\/td><td>SELL<\/td><td>five waves up just finished; a correction is likely<\/td><\/tr><tr><td>End of impulse wave 5 (down)<\/td><td>BUY<\/td><td>five waves down just finished; a rebound is likely<\/td><\/tr><tr><td>Completing wave 2 — wave 3 ahead<\/td><td>BUY or SELL<\/td><td>a pullback held, and the strongest wave may be next<\/td><\/tr><tr><td>Maturing A-B-C pullback / bounce<\/td><td>BUY / SELL<\/td><td>a correction looks finished inside the larger trend<\/td><\/tr><tr><td>Past 5-wave advance / decline (stale)<\/td><td>HOLD<\/td><td>an old pattern; new swings have formed since<\/td><\/tr><tr><td>No high-confidence count<\/td><td>HOLD<\/td><td>nothing clean at this degree<\/td><\/tr><\/tbody><\/table><\/div><p>A position ending in <b>· unconfirmed<\/b> depends on a swing point that could still change.<\/p><p>Click a card, or tab to it and press Enter, to open its full analysis.<\/p>"
+"html":"<p>Each match is a card. From top to bottom:<\/p><ul><li><b>Symbol and flags.<\/b> Small badges can appear: <b>Changed<\/b> (the call or count moved since your last scan), <b>Jump<\/b>, <b>Thin<\/b> and <b>Penny<\/b> (see <i>Data checks<\/i>). Hover over a badge to see the details.<\/li><li><b>Price.<\/b> The last daily close, or a <b>live price<\/b> with a dot and its change, if live quotes are on.<\/li><li><b>Momentum.<\/b> Which fifth of the list the stock's past year puts it in, its rank out of 100, and the year's change. If there is no rank, it says why. See <i>Momentum: which stocks are leading<\/i>.<\/li><li><b>Signal · strength.<\/b> For example <b>BUY · strong<\/b>. The signal is the direction the count points. The strength is how this <i>kind<\/i> of setup has done in the past.<\/li><li><b>Wave position.<\/b> Where the count says price is, with the date wave 4 or wave 5 ended.<\/li><li><b>Sparkline.<\/b> A small line of the last 64 closes, so you can judge the shape before opening the card.<\/li><li><b>Risk line.<\/b> Stop, target and R:R, shown when the setup is live.<\/li><li><b>Live line.<\/b> With live quotes on: where the live price sits against the levels.<\/li><li><b>Track record.<\/b> How often this kind of setup moved the right way, beside how often the market did by itself.<\/li><li><b>Fit bar.<\/b> How cleanly the pattern matches the Elliott template, from 0 to 100.<\/li><\/ul><h4>What each wave position means<\/h4><div class=\"g-tw\"><table><thead><tr><th>Wave position<\/th><th>Signal<\/th><th>What it says<\/th><\/tr><\/thead><tbody><tr><td>Waves 1–4 in place — wave 5 up likely ahead<\/td><td>BUY<\/td><td>an approaching wave 5 in an uptrend<\/td><\/tr><tr><td>Waves 1–4 in place — wave 5 down likely ahead<\/td><td>SELL<\/td><td>an approaching wave 5 in a downtrend<\/td><\/tr><tr><td>Wave 5 … under way — target already reached<\/td><td>HOLD<\/td><td>the expected move has already happened<\/td><\/tr><tr><td>End of impulse wave 5 (up)<\/td><td>SELL<\/td><td>five waves up just finished; a correction is likely<\/td><\/tr><tr><td>End of impulse wave 5 (down)<\/td><td>BUY<\/td><td>five waves down just finished; a rebound is likely<\/td><\/tr><tr><td>Completing wave 2 — wave 3 ahead<\/td><td>BUY or SELL<\/td><td>a pullback held, and the strongest wave may be next<\/td><\/tr><tr><td>Maturing A-B-C pullback / bounce<\/td><td>BUY / SELL<\/td><td>a correction looks finished inside the larger trend<\/td><\/tr><tr><td>Past 5-wave advance / decline (stale)<\/td><td>HOLD<\/td><td>an old pattern; new swings have formed since<\/td><\/tr><tr><td>No high-confidence count<\/td><td>HOLD<\/td><td>nothing clean at this degree<\/td><\/tr><\/tbody><\/table><\/div><p>A position ending in <b>· unconfirmed<\/b> depends on a swing point that could still change.<\/p><p>Click a card, or tab to it and press Enter, to open its full analysis.<\/p>"
 },
 {
 "id":"strength",
@@ -2771,13 +3110,13 @@ const GUIDE=[
 "id":"detail",
 "part":"Using TideWatch",
 "title":"The detail view, section by section",
-"html":"<p>Opening a card slides in a panel from the right. Press <b>Esc<\/b> or click outside it to close.<\/p><h4>The header<\/h4><p>The symbol, price, company name (for well-known tickers), and the badge with signal, strength and fit. Short lines under it can note a <b>data-check jump<\/b>, a <b>change since your last scan<\/b>, the <b>live price<\/b>, the date wave 4 or 5 ended with the projected target, and the analyzed date range.<\/p><h4>The chart and its tools<\/h4><ul><li><b>Fit pattern<\/b> frames the labeled waves. <b>Zoom in<\/b>, <b>Zoom out<\/b> and <b>Full view<\/b> do what they say.<\/li><li>Scroll or pinch to zoom, and drag to pan. Hover or tap for the values under the pointer.<\/li><li>Layer switches under the chart: <b>wave labels<\/b> (1–5 or 1–4), <b>sub-waves &amp; wave-5 projection<\/b> (violet), <b>fib retracement<\/b>, and <b>trend channel (2–4)<\/b>, which is off by default.<\/li><\/ul><h4>The sections<\/h4><ul><li><b>Hypothesis:<\/b> the wave position and a plain-words rationale, plus tags such as <i>wave 3 extended<\/i>, <i>truncated fifth<\/i>, the correction's shape, or <i>hinges on an unconfirmed pivot<\/i>.<\/li><li><b>Track record:<\/b> the measured odds for this kind of setup (see <i>Strength and fit<\/i>).<\/li><li><b>Data check:<\/b> the last bar's date and source, whether the source adjusts for splits, liquidity, penny status and any jumps.<\/li><li><b>Invalidation &amp; targets:<\/b> the target, the thesis stop, the rule invalidation, the <b>channel target<\/b> where wave 5 meets the 2–4 trend channel, and the risk / reward from today's price.<\/li><li><b>Momentum<\/b> (inside the same section): the RSI reading at waves 3 and 5.<\/li><li><b>Elliott rule checks:<\/b> each hard rule with ✓ or ✕.<\/li><li><b>Guidelines:<\/b> the tendencies, with ● or ○ and the observed ratio.<\/li><li><b>Fibonacci relationships:<\/b> observed wave ratios beside the typical ones, and the projected wave-5 target.<\/li><li><b>Fifth-wave price projections<\/b> (or <b>Retracement levels, as prices<\/b> for a completed five): the projections or retracements as actual prices.<\/li><li><b>Wave timing:<\/b> how many sessions each wave took, compared with wave 1. A wave 3 that covered more ground in less time than wave 1 has the shape of a real third wave.<\/li><li><b>Alternate count:<\/b> the runner-up count, whether it obeys the rules, and how close it came. If it scored close to the preferred count, treat the preferred one as a preference, not a finding.<\/li><\/ul><h4>The trend channel<\/h4><p>Elliott's oldest target method draws a line through the ends of waves 2 and 4, and a parallel line through the end of wave 3. Wave 5 often ends near the upper line. TideWatch draws the channel when you switch it on and lists where wave 5 would meet it, a target that is independent of the Fibonacci ones.<\/p>"
+"html":"<p>Opening a card slides in a panel from the right. Press <b>Esc<\/b> or click outside it to close.<\/p><h4>The header and momentum<\/h4><p>The symbol, price and company name (for well-known tickers) come first. Then <b>Momentum<\/b>: the rank, the fifth, and a chart of the year it is measured on, with the latest month dashed and marked as left out. One line under it sets momentum beside the wave count and says so when they disagree.<\/p><h4>The wave count<\/h4><p>The badge gives signal, strength and fit. Short lines under it can note a <b>data-check jump<\/b>, a <b>change since your last scan<\/b>, the <b>live price<\/b>, the date wave 4 or 5 ended with the projected target, and the analyzed date range.<\/p><h4>The chart and its tools<\/h4><ul><li><b>Fit pattern<\/b> frames the labeled waves. <b>Zoom in<\/b>, <b>Zoom out<\/b> and <b>Full view<\/b> do what they say.<\/li><li>Scroll or pinch to zoom, and drag to pan. Hover or tap for the values under the pointer.<\/li><li>Layer switches under the chart: <b>wave labels<\/b> (1–5 or 1–4), <b>sub-waves &amp; wave-5 projection<\/b> (violet), <b>fib retracement<\/b>, and <b>trend channel (2–4)<\/b>, which is off by default.<\/li><\/ul><h4>The sections<\/h4><ul><li><b>Hypothesis:<\/b> the wave position and a plain-words rationale, plus tags such as <i>wave 3 extended<\/i>, <i>truncated fifth<\/i>, the correction's shape, or <i>hinges on an unconfirmed pivot<\/i>.<\/li><li><b>Track record:<\/b> the measured odds for this kind of setup (see <i>Strength and fit<\/i>).<\/li><li><b>Data check:<\/b> the last bar's date and source, whether the source adjusts for splits, liquidity, penny status and any jumps.<\/li><li><b>Invalidation &amp; targets:<\/b> the target, the thesis stop, the rule invalidation, the <b>channel target<\/b> where wave 5 meets the 2–4 trend channel, and the risk / reward from today's price.<\/li><li><b>RSI, wave 5 against wave 3:<\/b> see <i>RSI divergence<\/i>.<\/li><li><b>Elliott rule checks:<\/b> each hard rule with ✓ or ✕.<\/li><li><b>Guidelines:<\/b> the tendencies, with ● or ○ and the observed ratio.<\/li><li><b>Fibonacci relationships:<\/b> observed wave ratios beside the typical ones, and the projected wave-5 target.<\/li><li><b>Fifth-wave price projections<\/b> (or <b>Retracement levels, as prices<\/b> for a completed five): the projections or retracements as actual prices.<\/li><li><b>Wave timing:<\/b> how many sessions each wave took, compared with wave 1. A wave 3 that covered more ground in less time than wave 1 has the shape of a real third wave.<\/li><li><b>Alternate count:<\/b> the runner-up count, whether it obeys the rules, and how close it came. If it scored close to the preferred count, treat the preferred one as a preference, not a finding.<\/li><\/ul><h4>The trend channel<\/h4><p>Elliott's oldest target method draws a line through the ends of waves 2 and 4, and a parallel line through the end of wave 3. Wave 5 often ends near the upper line. TideWatch draws the channel when you switch it on and lists where wave 5 would meet it, a target that is independent of the Fibonacci ones.<\/p>"
 },
 {
 "id":"explore",
 "part":"Using TideWatch",
 "title":"Explore mode",
-"html":"<p>Explore charts one stock in depth.<\/p><ol><li>Choose the <b>Explore<\/b> tab and type a <b>Ticker<\/b>.<\/li><li>Optionally set <b>From<\/b> and <b>To<\/b> dates. Blank means the most recent year or so.<\/li><li>Press <b>Load chart<\/b>.<\/li><\/ol><h4>What you get<\/h4><ul><li><b>Candles<\/b> with volume underneath. Hover or tap a candle for its date, open, high, low, close and volume.<\/li><li>The <b>wave count<\/b> in white, read by the same engine and settings as a scan, on exactly this window of dates.<\/li><li>A <b>call line<\/b> with the signal badge, the wave position and any data-check badges, and a <b>Full analysis<\/b> button that opens the full detail view for this window.<\/li><li><b>Stat tiles:<\/b> last close, day change, period change, period high and low, average and last volume, and the number of sessions.<\/li><\/ul><h4>Chart tools<\/h4><ul><li><b>Fit<\/b> frames the wave count together with today. <b>Zoom in<\/b>, <b>Zoom out<\/b> and <b>Full<\/b> change the view.<\/li><li><b>Waves<\/b> shows or hides the count. <b>SMA 20<\/b> and <b>SMA 50<\/b> draw moving averages. <b>Log<\/b> switches to a log price scale.<\/li><li>Scroll or pinch to zoom and drag to pan.<\/li><\/ul><p class=\"g-call g-caution\"><b>Caution<\/b> Explore reads the window you chose, while a scan card reads about the last 240 sessions. The two can count the same stock differently. That is not a bug: it is the degree question again.<\/p><p class=\"g-try\"><button type=\"button\" data-guide-act=\"explore\">Open a demo chart in Explore<\/button><\/p>"
+"html":"<p>Explore charts one stock in depth.<\/p><ol><li>Choose the <b>Explore<\/b> tab and type a <b>Ticker<\/b>.<\/li><li>Optionally set <b>From<\/b> and <b>To<\/b> dates. Blank means the most recent year or so.<\/li><li>Press <b>Load chart<\/b>.<\/li><\/ol><h4>What you get<\/h4><ul><li><b>Candles<\/b> with volume underneath. Hover or tap a candle for its date, open, high, low, close and volume.<\/li><li>The <b>wave count<\/b> in white, read by the same engine and settings as a scan, on exactly this window of dates.<\/li><li>The <b>momentum line<\/b>, the same as on a card. Explore ranks against the market list a scan has built; it does not build one itself.<\/li><li>A <b>call line<\/b> with the signal badge, the wave position and any data-check badges, and a <b>Full analysis<\/b> button that opens the full detail view for this window.<\/li><li><b>Stat tiles:<\/b> last close, day change, period change, period high and low, average and last volume, and the number of sessions.<\/li><\/ul><h4>Chart tools<\/h4><ul><li><b>Fit<\/b> frames the wave count together with today. <b>Zoom in<\/b>, <b>Zoom out<\/b> and <b>Full<\/b> change the view.<\/li><li><b>Waves<\/b> shows or hides the count. <b>SMA 20<\/b> and <b>SMA 50<\/b> draw moving averages. <b>Log<\/b> switches to a log price scale.<\/li><li>Scroll or pinch to zoom and drag to pan.<\/li><\/ul><p class=\"g-call g-caution\"><b>Caution<\/b> Explore reads the window you chose, while a scan card reads about the last 240 sessions. The two can count the same stock differently. That is not a bug: it is the degree question again.<\/p><p class=\"g-try\"><button type=\"button\" data-guide-act=\"explore\">Open a demo chart in Explore<\/button><\/p>"
 },
 {
 "id":"datacheck",
@@ -2801,13 +3140,13 @@ const GUIDE=[
 "id":"sortexport",
 "part":"Using TideWatch",
 "title":"Sorting and CSV export",
-"html":"<h4>Sort<\/h4><p>The <b>Sort<\/b> menu above the cards orders them by:<\/p><ul><li><b>Signal, then pattern fit<\/b> (the default),<\/li><li><b>Pattern fit<\/b>, high to low,<\/li><li><b>Track record vs market<\/b>, best first,<\/li><li><b>Risk / reward<\/b>, best first,<\/li><li><b>Symbol A–Z<\/b>.<\/li><\/ul><h4>Export<\/h4><p>The <b>Export these matches as CSV<\/b> link under the results saves the matches on screen, in the order shown, as a CSV file that opens in Excel or any spreadsheet. It has 26 columns, including signal, strength, fit, stage, wave dates, target, stop, invalidation, risk / reward, liquidity, data-check flags, what changed, and the live price. A scan is otherwise replaced by the next one, so export the ones you want to track or journal.<\/p>"
+"html":"<h4>Sort<\/h4><p>The <b>Sort<\/b> menu above the cards orders them by:<\/p><ul><li><b>Signal, then pattern fit<\/b> (the default),<\/li><li><b>Pattern fit<\/b>, high to low,<\/li><li><b>Track record vs market<\/b>, best first,<\/li><li><b>Risk / reward<\/b>, best first,<\/li><li><b>Momentum rank<\/b>, high to low,<\/li><li><b>Symbol A–Z<\/b>.<\/li><\/ul><h4>Export<\/h4><p>The <b>Export these matches as CSV<\/b> link under the results saves the matches on screen, in the order shown, as a CSV file that opens in Excel or any spreadsheet. It has 30 columns, including signal, strength, fit, stage, wave dates, target, stop, invalidation, risk / reward, liquidity, data-check flags, what changed, the live price, and the momentum return, rank, fifth and what it was ranked against. A scan is otherwise replaced by the next one, so export the ones you want to track or journal.<\/p>"
 },
 {
 "id":"selfcheck",
 "part":"Using TideWatch",
 "title":"Self-check, privacy and your data",
-"html":"<h4>Self-check<\/h4><p>The <b>Sources &amp; self-check<\/b> section of the rail has <b>Run connectivity self-check<\/b>. It runs TideWatch's own tests of the engine, the data checks, the charts, storage, fonts and Demo mode, then tries each provider with your saved key. Use it when something seems off, such as a scan that stops after a few errors.<\/p><h4>Where your data lives<\/h4><p>Everything TideWatch remembers (settings, remembered keys, scan memory and the request count) stays in this browser's local storage, under names starting with <code>tidewatch:<\/code>. Clearing the site's data removes it. There is no account, no telemetry and no update check.<\/p>"
+"html":"<h4>Self-check<\/h4><p>The <b>Sources &amp; self-check<\/b> section of the rail has <b>Run connectivity self-check<\/b>. It runs TideWatch's own tests of the engine, the data checks, momentum, the charts, storage, fonts and Demo mode, then tries each provider with your saved key. Use it when something seems off, such as a scan that stops after a few errors.<\/p><h4>Where your data lives<\/h4><p>Everything TideWatch remembers (settings, remembered keys, scan memory, the market list and the request count) stays in this browser's local storage, under names starting with <code>tidewatch:<\/code>. Clearing the site's data removes it. There is no account, no telemetry and no update check.<\/p>"
 },
 {
 "id":"keys",
@@ -2819,7 +3158,7 @@ const GUIDE=[
 "id":"session",
 "part":"Putting it together",
 "title":"A worked session, start to finish",
-"html":"<p>Here is one sensible way to use TideWatch, practiced in Demo mode first.<\/p><ol><li><b>Pick the question.<\/b> \"Which of my watchlist stocks are near the end of wave 4?\" Set <b>Pattern stage<\/b> to <i>Approaching wave 5<\/i>. It is the clearest pattern to learn on, but it has shown no edge over the market, so this is practice and not a trade idea.<\/li><li><b>Keep the defaults.<\/b> Threshold 6%, depth 2. Leave the liquidity filter on.<\/li><li><b>Scan.<\/b> Read the status line: how many matched, and what the filters hid.<\/li><li><b>Sort by Track record vs market<\/b> so the kinds of setup with the best measured history come first. Approaching-wave-5 cards will all read <b>Low<\/b>.<\/li><li><b>Triage by eye.<\/b> Skip cards with a <b>Jump<\/b> or <b>Thin<\/b> badge unless you understand why. Look at the sparkline and the risk line.<\/li><li><b>Open the best one.<\/b> Read the hypothesis. Check that every <b>rule<\/b> passes. Count the guidelines met. Look at the <b>alternate count<\/b>: is it close?<\/li><li><b>Check the levels.<\/b> Is the stop close enough that a sensible position size is possible? Is the risk / reward at least 2 : 1? Do several Fibonacci projections cluster?<\/li><li><b>Check momentum.<\/b> For a complete five, divergence supports the call. For an approaching wave 5, momentum that still confirms supports it.<\/li><li><b>Look wider.<\/b> Open the stock in <b>Explore<\/b> with a longer date range. Does the count still make sense at a larger degree? What is the 50-day average doing?<\/li><li><b>Write the plan.<\/b> Entry, stop, target, position size from the 1% formula, and what would make you exit early.<\/li><li><b>Track it.<\/b> Export the CSV. Scan again tomorrow and watch for the <b>Changed<\/b> badge.<\/li><\/ol><p class=\"g-try\"><button type=\"button\" data-guide-act=\"demo\">Try steps 1 to 6 with a demo scan<\/button><\/p><p class=\"g-call g-key\"><b>Key idea<\/b> Most days the right answer is \"nothing here is good enough\". That is the tool working, not failing.<\/p>"
+"html":"<p>Here is one sensible way to use TideWatch, practiced in Demo mode first.<\/p><ol><li><b>Pick the question.<\/b> \"Which of my watchlist stocks are near the end of wave 4?\" Set <b>Pattern stage<\/b> to <i>Approaching wave 5<\/i>. It is the clearest pattern to learn on, but it has shown no edge over the market, so this is practice and not a trade idea.<\/li><li><b>Keep the defaults.<\/b> Threshold 6%, depth 2. Leave the liquidity filter on.<\/li><li><b>Scan.<\/b> Read the status line: how many matched, and what the filters hid.<\/li><li><b>Sort by Track record vs market<\/b> so the kinds of setup with the best measured history come first. Approaching-wave-5 cards will all read <b>Low<\/b>.<\/li><li><b>Triage by eye.<\/b> Skip cards with a <b>Jump<\/b> or <b>Thin<\/b> badge unless you understand why. Look at the sparkline and the risk line.<\/li><li><b>Open the best one.<\/b> Read the hypothesis. Check that every <b>rule<\/b> passes. Count the guidelines met. Look at the <b>alternate count<\/b>: is it close?<\/li><li><b>Check the levels.<\/b> Is the stop close enough that a sensible position size is possible? Is the risk / reward at least 2 : 1? Do several Fibonacci projections cluster?<\/li><li><b>Check RSI and momentum.<\/b> For a complete five, RSI divergence supports the call. For an approaching wave 5, RSI that still confirms supports it. Then read the momentum rank: has this stock been leading or lagging, and does that agree with the count?<\/li><li><b>Look wider.<\/b> Open the stock in <b>Explore<\/b> with a longer date range. Does the count still make sense at a larger degree? What is the 50-day average doing?<\/li><li><b>Write the plan.<\/b> Entry, stop, target, position size from the 1% formula, and what would make you exit early.<\/li><li><b>Track it.<\/b> Export the CSV. Scan again tomorrow and watch for the <b>Changed<\/b> badge.<\/li><\/ol><p class=\"g-try\"><button type=\"button\" data-guide-act=\"demo\">Try steps 1 to 6 with a demo scan<\/button><\/p><p class=\"g-call g-key\"><b>Key idea<\/b> Most days the right answer is \"nothing here is good enough\". That is the tool working, not failing.<\/p>"
 },
 {
 "id":"practice",
@@ -2831,7 +3170,7 @@ const GUIDE=[
 "id":"glossary",
 "part":"Putting it together",
 "title":"Glossary",
-"html":"<div class=\"g-tw\"><table><thead><tr><th>Term<\/th><th>Meaning<\/th><\/tr><\/thead><tbody><tr><td>A-B-C<\/td><td>the three waves of a simple correction<\/td><\/tr><tr><td>Alternation<\/td><td>the guideline that waves 2 and 4 tend to differ in character<\/td><\/tr><tr><td>Approaching wave 5<\/td><td>waves 1 to 4 complete, with price turning into wave 5<\/td><\/tr><tr><td>Candle<\/td><td>one day's open, high, low and close drawn as a body and wicks<\/td><\/tr><tr><td>Correction<\/td><td>a move against the larger trend, usually in three waves<\/td><\/tr><tr><td>Degree<\/td><td>the size level of a wave; waves contain smaller waves of lower degree<\/td><\/tr><tr><td>Divergence<\/td><td>price makes a new extreme while momentum (RSI) does not<\/td><\/tr><tr><td>Expectancy<\/td><td>average result per trade, combining win rate and size of wins and losses<\/td><\/tr><tr><td>Extension<\/td><td>a wave much longer than the others, usually wave 3<\/td><\/tr><tr><td>Fibonacci ratio<\/td><td>0.236, 0.382, 0.5, 0.618, 1.0, 1.618, 2.618 and so on<\/td><\/tr><tr><td>Fit<\/td><td>TideWatch's score for how cleanly price matches the template; not a probability<\/td><\/tr><tr><td>Flat<\/td><td>a sideways correction where B returns near the start of A<\/td><\/tr><tr><td>Guideline<\/td><td>a common tendency; breaking one is allowed<\/td><\/tr><tr><td>Impulse<\/td><td>a five-wave move in the direction of the trend<\/td><\/tr><tr><td>Invalidation<\/td><td>the price at which a count breaks a hard rule<\/td><\/tr><tr><td>Liquidity<\/td><td>how much money trades in a stock each day<\/td><\/tr><tr><td>Pivot<\/td><td>a swing high or swing low<\/td><\/tr><tr><td>Projection<\/td><td>an estimate of where a wave might end, from other waves' lengths<\/td><\/tr><tr><td>Recursion depth<\/td><td>how many levels of sub-waves TideWatch looks for<\/td><\/tr><tr><td>Retracement<\/td><td>how much of a wave a correction gives back<\/td><\/tr><tr><td>Reversal threshold<\/td><td>the smallest swing TideWatch counts as a new wave<\/td><\/tr><tr><td>Risk / reward<\/td><td>potential gain divided by potential loss<\/td><\/tr><tr><td>RSI<\/td><td>Relative Strength Index, a 0 to 100 momentum gauge<\/td><\/tr><tr><td>Rule<\/td><td>one of Elliott's three laws; breaking one kills the count<\/td><\/tr><tr><td>SMA<\/td><td>simple moving average<\/td><\/tr><tr><td>Stop<\/td><td>the price at which you exit because the idea failed<\/td><\/tr><tr><td>Strength<\/td><td>TideWatch's measured track record of a setup type: Strong, Moderate or Low<\/td><\/tr><tr><td>Track record<\/td><td>how often a setup type moved the right way first, beside the market's own rate<\/td><\/tr><tr><td>Truncation<\/td><td>a fifth wave that fails to pass the end of wave 3<\/td><\/tr><tr><td>Unconfirmed<\/td><td>a call that depends on a swing point that may still change<\/td><\/tr><tr><td>Zigzag<\/td><td>a sharp three-wave correction (5-3-5)<\/td><\/tr><\/tbody><\/table><\/div><p>This guide is education, not financial advice. TideWatch outputs pattern-fit hypotheses, not predictions.<\/p>"
+"html":"<div class=\"g-tw\"><table><thead><tr><th>Term<\/th><th>Meaning<\/th><\/tr><\/thead><tbody><tr><td>A-B-C<\/td><td>the three waves of a simple correction<\/td><\/tr><tr><td>Alternation<\/td><td>the guideline that waves 2 and 4 tend to differ in character<\/td><\/tr><tr><td>Approaching wave 5<\/td><td>waves 1 to 4 complete, with price turning into wave 5<\/td><\/tr><tr><td>Candle<\/td><td>one day's open, high, low and close drawn as a body and wicks<\/td><\/tr><tr><td>Correction<\/td><td>a move against the larger trend, usually in three waves<\/td><\/tr><tr><td>Degree<\/td><td>the size level of a wave; waves contain smaller waves of lower degree<\/td><\/tr><tr><td>Divergence<\/td><td>price makes a new extreme while RSI does not<\/td><\/tr><tr><td>Expectancy<\/td><td>average result per trade, combining win rate and size of wins and losses<\/td><\/tr><tr><td>Extension<\/td><td>a wave much longer than the others, usually wave 3<\/td><\/tr><tr><td>Fibonacci ratio<\/td><td>0.236, 0.382, 0.5, 0.618, 1.0, 1.618, 2.618 and so on<\/td><\/tr><tr><td>Fit<\/td><td>TideWatch's score for how cleanly price matches the template; not a probability<\/td><\/tr><tr><td>Flat<\/td><td>a sideways correction where B returns near the start of A<\/td><\/tr><tr><td>Guideline<\/td><td>a common tendency; breaking one is allowed<\/td><\/tr><tr><td>Impulse<\/td><td>a five-wave move in the direction of the trend<\/td><\/tr><tr><td>Invalidation<\/td><td>the price at which a count breaks a hard rule<\/td><\/tr><tr><td>Liquidity<\/td><td>how much money trades in a stock each day<\/td><\/tr><tr><td>Momentum rank<\/td><td>how a stock's past year, without its latest month, compares with other stocks, from 0 to 99<\/td><\/tr><tr><td>Pivot<\/td><td>a swing high or swing low<\/td><\/tr><tr><td>Projection<\/td><td>an estimate of where a wave might end, from other waves' lengths<\/td><\/tr><tr><td>Recursion depth<\/td><td>how many levels of sub-waves TideWatch looks for<\/td><\/tr><tr><td>Retracement<\/td><td>how much of a wave a correction gives back<\/td><\/tr><tr><td>Reversal threshold<\/td><td>the smallest swing TideWatch counts as a new wave<\/td><\/tr><tr><td>Risk / reward<\/td><td>potential gain divided by potential loss<\/td><\/tr><tr><td>RSI<\/td><td>Relative Strength Index, a 0 to 100 gauge of how strong recent up days were<\/td><\/tr><tr><td>Rule<\/td><td>one of Elliott's three laws; breaking one kills the count<\/td><\/tr><tr><td>SMA<\/td><td>simple moving average<\/td><\/tr><tr><td>Stop<\/td><td>the price at which you exit because the idea failed<\/td><\/tr><tr><td>Strength<\/td><td>TideWatch's measured track record of a setup type: Strong, Moderate or Low<\/td><\/tr><tr><td>Track record<\/td><td>how often a setup type moved the right way first, beside the market's own rate<\/td><\/tr><tr><td>Truncation<\/td><td>a fifth wave that fails to pass the end of wave 3<\/td><\/tr><tr><td>Unconfirmed<\/td><td>a call that depends on a swing point that may still change<\/td><\/tr><tr><td>Zigzag<\/td><td>a sharp three-wave correction (5-3-5)<\/td><\/tr><\/tbody><\/table><\/div><p>This guide is education, not financial advice. TideWatch outputs pattern-fit hypotheses, not predictions.<\/p>"
 }
 ];
 /* GUIDE:END */
@@ -2957,7 +3296,7 @@ document.addEventListener('keydown',e=>{
   const t=e.target; if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
   e.preventDefault(); openGuide();
 });
-try{ document.title=`Tidewatch v${APP_VERSION} — Elliott Wave Scanner`; }catch(_){}
+try{ document.title=`Tidewatch v${APP_VERSION} — Momentum and Elliott Wave Scanner`; }catch(_){}
 
 /* ---- API key caching (opt-in, per source, device-local) ---- */
 const KEY_PREFIX='tidewatch:key:';
@@ -2997,7 +3336,7 @@ async function runSelfCheck(){
   const box=$('#selfcheck-results'); box.hidden=false;
   const btn=$('#selfcheckbtn'); btn.disabled=true; const prev=btn.textContent; btn.textContent='Checking…';
   const rows=[]; const push=(label,status,msg)=>{ rows.push({label,status,msg}); renderSelfCheck(rows); };
-  const SC_TOTAL=12; let scDone=0;  // engine + data checks + charts + storage + fonts + guide + demo + 5 providers
+  const SC_TOTAL=13; let scDone=0;  // engine + data checks + momentum + charts + storage + fonts + guide + demo + 5 providers
   const scStep=note=>{ const p=$('#scprog'); p.hidden=false; $('#scfill').style.width=Math.round(scDone/SC_TOTAL*100)+'%'; $('#sctext').textContent=`${scDone}/${SC_TOTAL}${note?' · '+note:''}`; };
   scStep('analysis engine…');
 
@@ -3017,6 +3356,18 @@ async function runSelfCheck(){
     if(t.jumps.some(j=>j.i===mid&&j.split==='1:10')) push('Data checks','ok','working — a planted 1-for-10 reverse split was flagged');
     else push('Data checks','warn','a planted split was not flagged where it was planted');
   }catch(e){ push('Data checks','fail',`error: ${e.message||e}`); }
+  scDone++; scStep('momentum…');
+
+  // Momentum — a planted year must read back exactly, land in the right fifth, and leave the count alone:
+  // the extra sessions Twelve Data now sends must be cut off before the wave engine sees them.
+  try{
+    const E=window.EWT, c=Array(300).fill(100); c[300-253]=80; c[300-22]=120; c[299]=126;
+    const m=E.momentumOf(c), v=E.momentumView(m,{against:'market',market:{returns:Array.from({length:1000},(_,i)=>i/1000),session:null}});
+    const long=demoYear('AAPL').slice(-260), cut=waveBars('twelvedata',long,false);
+    const same=JSON.stringify(E.analyze(cut,{pct:6,depth:1}))===JSON.stringify(E.analyze(long.slice(-240).map((p,i)=>({...p,t:i})),{pct:6,depth:1}));
+    if(Math.abs(m.ret-0.5)<1e-9&&Math.abs(m.last-0.05)<1e-9&&v.rank===50&&v.fifth===2&&same) push('Momentum','ok','working — a planted year read back as +50%, in the middle fifth, and the wave count did not see the extra days');
+    else push('Momentum','warn','a planted year did not read back as planted');
+  }catch(e){ push('Momentum','fail',`error: ${e.message||e}`); }
   scDone++; scStep('charts…');
 
   // 3. Charts — the candle chart's price axis, measured as this browser draws it. Every label must sit
@@ -3191,9 +3542,11 @@ function currentUniverse(){
   const u=$('#universe').value;
   if(u==='custom') return parseTickers($('#customtickers').value);
   if(u==='penny'){ const c=pennyCached(); return c?c.tickers.slice():[]; }
+  if(u==='leaders') return leaders($('#src').value);
   return UNIVERSES[u].slice();
 }
 function updateUniverseHelp(){
+  updateMomentumHelp();
   const isCustom=$('#universe').value==='custom';
   const cl=document.querySelector('.field.customlist'); if(cl) cl.style.display=(MODE==='discover'&&isCustom)?'':'none';
   const n=currentUniverse().length||0;
@@ -3215,6 +3568,13 @@ function updateUniverseHelp(){
     $('#unihelp').innerHTML=c&&c.tickers.length
       ? `${n} liquid names under $5 from Massive’s ${escapeHtml(c.session)} session${c.built===quotaDay()?'':', rebuilt on the next scan'}${eta}${overQuota}`
       : `Built from Massive’s grouped daily in one request when you scan: needs a saved Massive key (free).`;
+    return;
+  }
+  if(uni==='leaders'){
+    const demo=$('#src').value==='demo', c=demo?null:marketCached();
+    $('#unihelp').innerHTML=demo ? `${n} demo names in the top fifth of a made-up market`
+      : c ? `Top fifth of the ${window.EWT.groupNum(c.names.length)} most-traded US stocks at $5 or more, ${escapeHtml(c.session)}: ${n} names${c.built===quotaDay()?'':', rebuilt on the next scan'}${eta}${overQuota}`
+      : 'The top fifth of the US market by momentum. Built from Massive when you scan: needs a saved Massive key (free).';
     return;
   }
   const vintage=uni!=='custom'
@@ -3241,9 +3601,9 @@ function changedText(){ const n=RESULTS.filter(r=>r.since).length; return n?` ·
 function hiddenCount(){ return {signal:0, strength:0, stage:0, dates:0, liquidity:0, jumps:0}; }
 function hiddenText(h){
   const parts=[['signal','signal'],['strength','strength'],['stage','stage'],['dates','date range'],
-    ['liquidity','liquidity'],['jumps','jump check']]
+    ['liquidity','liquidity'],['jumps','jump check'],['momentum','momentum']]
     .filter(([k])=>h[k]).map(([k,name])=>`${h[k]} by ${name}`);
-  const n=h.signal+h.strength+h.stage+h.dates+h.liquidity+h.jumps;
+  const n=h.signal+h.strength+h.stage+h.dates+h.liquidity+h.jumps+(h.momentum||0);
   return n?` · ${n} hidden by your filters (${parts.join(', ')})`:'';
 }
 /* ONE filter chain for both scan paths. The watchlist and the universe scan each carried their own
@@ -3271,6 +3631,59 @@ function filterMiss(a,tape,F){
   if(F.minLiq>0 && tape.dollarVol!=null && tape.dollarVol<F.minLiq) return 'liquidity';
   if(F.noJumps && tape.jumps.length) return 'jumps';
   return null;
+}
+/* ---- momentum on the results (since v1.29.0) ----
+   A rank depends on the list it is taken from, and "this scan" is not complete until the scan is. So
+   the rank, the momentum filter and the sort are read when the results are drawn, not when a stock is
+   scanned: changing what to rank against, or a chip, redraws at once and scans nothing again. */
+let POOL=[];              // the year's return of every stock this scan read, filtered out or not
+let MARKETNOTE='';        // why there is no market list, when a scan tried to build one
+const momAgainst=()=>$('#momagainst').value;
+function momView(r){
+  return window.EWT.momentumView(r.mom,{against:momAgainst(), market:marketNow(r.src), pool:r.explored?null:POOL, busy:!!$('#run').dataset.busy});
+}
+function momBands(){ return new Set([...document.querySelectorAll('#momchips input:checked')].map(c=>c.value)); }
+// the results the momentum chips let through; an error has no momentum to filter on
+function shownResults(){
+  const on=momBands(); if(on.size===4) return RESULTS;
+  return RESULTS.filter(r=>{ if(r.error) return true; const v=momView(r); return v.why==='busy'||on.has(window.EWT.momentumBand(v)); });
+}
+let META=null;            // the finished scan line, kept in parts so a chip can recount it
+function showMeta(){
+  if(!META) return;
+  const all=RESULTS.filter(r=>!r.error).length, n=shownResults().filter(r=>!r.error).length;
+  $('#scanmeta').textContent=`${META.lead} · ${n} match${n===1?'':'es'}`+
+    (META.plain?'':changedText()+hiddenText({...META.hid, momentum:all-n}))+META.tail;
+}
+function updateMomentumHelp(){
+  const el=$('#momhelp'); if(!el) return;
+  const src=$('#src').value, m=src==='demo'?null:marketCached();
+  el.textContent=momAgainst()==='scan' ? `The stocks in one scan, ${window.EWT.MOM.MIN} or more.`
+    : src==='demo' ? 'Demo ranks against a made-up market of 1,000 stocks.'
+    : m ? `${window.EWT.groupNum(m.names.length)} most-traded US stocks at $5 or more, ${m.session}.`
+    : massiveKey() ? 'Built from Massive on your next scan, then kept for the day.'
+    : 'Needs a saved Massive key (free). Until then, stocks are ranked within the scan.';
+}
+function redrawMomentum(){ updateMomentumHelp(); if(RESULTS.length){ renderGrid(); showMeta(); } }
+// Before a scan: today's market list, when the ranking wants one and a key can build it. Never fatal to a
+// scan that only wants ranks; the leaders universe has nothing to scan without it, so there it is.
+async function readyMarket(source,to,must){
+  MARKETNOTE='';
+  if(source==='demo'||(!must&&(momAgainst()!=='market'||(to&&to<quotaDay())||!massiveKey()))) return true;
+  const c=marketCached(); if(c&&c.built===quotaDay()) return true;
+  ABORT=false; setBusy(true);
+  try{
+    await buildMarket(what=>{ $('#scanmeta').textContent=`building today’s market list from Massive · ${what}…`; });
+    updateUniverseHelp();
+    if(source==='massive') await sleep(PROVIDERS.massive.paceMs);      // the scan spends from the same 5 a minute
+  }catch(e){
+    if(!ABORT){ const why=(e&&e.message)||String(e);
+      if(must){ $('#scanmeta').textContent=why; setBusy(false); return false; }
+      MARKETNOTE=` · no market list today (${why.slice(0,70)})`; }
+  }
+  setBusy(false);
+  if(ABORT){ $('#scanmeta').textContent='stopped'; return false; }
+  return true;
 }
 function setBusy(b){ const btn=$('#run'); if(b){btn.dataset.busy='1';btn.textContent='Stop';} else {delete btn.dataset.busy; btn.textContent=MODE==='explore'?'Load chart':MODE==='discover'?'Scan universe':'Scan watchlist';}
   // The grid is left unbalanced while results stream in (see renderGrid), so it has to be
@@ -3306,7 +3719,8 @@ async function runWatchlist(){
   const TODAY=new Date().toISOString().slice(0,10);
   // when filtering by pattern date, pull deep history ending at `to` (preserve lead-in)
   const fetchOpts = ranged ? {to:(to||TODAY)} : {};
-  ABORT=false; setBusy(true); $('#empty').style.display='none'; RESULTS=[]; $('#grid').innerHTML='';
+  if(!await readyMarket(source,to,false)) return;
+  ABORT=false; setBusy(true); $('#empty').style.display='none'; RESULTS=[]; POOL=[]; META=null; $('#grid').innerHTML='';
   let scanned=0, hits=0, errStreak=0, stoppedWhy=null; const hid=hiddenCount(), LAST=lastLoad();
   for(let i=0;i<tickers.length&&!ABORT;i++){
     // stop before spending a request the free tier won't honour
@@ -3318,7 +3732,7 @@ async function runWatchlist(){
     scanned++;
     try{
       quotaSpend(source,1);
-      const series=await fetchSeries(source,sym,key,fetchOpts);
+      const bars=await fetchSeries(source,sym,key,fetchOpts), series=bars&&waveBars(source,bars,ranged);
       if(ABORT) break;
       errStreak=0;
       if(!series||series.length<25){ pushAndRender({sym,error:`only ${series?series.length:0} sessions (need ~25+)`}); }
@@ -3327,7 +3741,8 @@ async function runWatchlist(){
         if(a){
           const tape=window.EWT.tapeCheck(series), why=filterMiss(a,tape,F);
           const since=remember(LAST,`${source}|${pct}|${depth}|${sym}`,a,series);
-          if(!why){ hits++; pushAndRender({sym,series,...a,tape,src:source,since}); }
+          const mom=momentumFor(source,sym,bars,ranged?to:''); if(mom.ret!=null) POOL.push(mom.ret);
+          if(!why){ hits++; pushAndRender({sym,series,...a,tape,src:source,since,mom}); }
           else hid[why]++;
         }
       }
@@ -3354,11 +3769,11 @@ async function runWatchlist(){
       ? 'None of your watchlist tickers matched those filters. Loosen the signal/strength/stage filters or clear the dates.'
       : 'No results — check your tickers and data source.';
   }
-  $('#scanmeta').textContent = stoppedWhy
-    ? `${scanned} scanned · ${hits} match${hits===1?'':'es'} · ${stoppedWhy}`
-    : `${scanned} scanned · ${hits} match${hits===1?'':'es'}${changedText()}${hiddenText(hid)}${errs?` · ${errs} error${errs===1?'':'s'}`:''}${ABORT?' · stopped':''}`;
+  META={lead:`${scanned} scanned`, hid, plain:!!stoppedWhy,
+    tail:stoppedWhy?` · ${stoppedWhy}`:`${errs?` · ${errs} error${errs===1?'':'s'}`:''}${ABORT?' · stopped':''}${MARKETNOTE}`};
+  showMeta();
   if(!ABORT) await fetchQuotes(source,key);
-  $('#progress').hidden=true; setBusy(false);
+  $('#progress').hidden=true; setBusy(false); showMeta();
 }
 
 /* ================= SCAN A UNIVERSE (recursive batch scan + filters) ================= */
@@ -3377,6 +3792,8 @@ async function runDiscover(){
     setBusy(false);
     if(ABORT){ $('#scanmeta').textContent='stopped'; return; }
   }
+  if(p.needsKey&&!key){ $('#scanmeta').textContent='API key required for live data'; return; }
+  if(!await readyMarket(source,$('#discto').value||'',$('#universe').value==='leaders')) return;
   const universe=currentUniverse();
   const F=scanFilters(), {from,to,ranged}=F, selSig=F.sig, selStr=F.str, stageSel=F.stage;
 
@@ -3394,7 +3811,7 @@ async function runDiscover(){
   const fetchOpts = ranged ? {to: (to||TODAY)} : {};
   let offset=parseInt($('#offset').value,10)||0;
   if(offset>=universe.length) offset=0;    // finished the universe last time — wrap round
-  ABORT=false; setBusy(true); $('#empty').style.display='none'; RESULTS=[]; $('#grid').innerHTML='';
+  ABORT=false; setBusy(true); $('#empty').style.display='none'; RESULTS=[]; POOL=[]; META=null; $('#grid').innerHTML='';
   let scanned=0, hits=0, errStreak=0, stoppedWhy=null; const hid=hiddenCount(), LAST=lastLoad();
   const cap=p.daily===Infinity?'∞':p.daily;
 
@@ -3444,11 +3861,13 @@ async function runDiscover(){
       scanned++;
       const f=fetched[sym]||{error:'no result'};
       if(f.error||!f.series||f.series.length<25) continue;
-      let a; try{ a=window.EWT.analyze(f.series,{pct,depth}); }catch(e){ continue; }
-      const tape=window.EWT.tapeCheck(f.series), why=filterMiss(a,tape,F);
-      const since=remember(LAST,`${source}|${pct}|${depth}|${sym}`,a,f.series);
+      const series=waveBars(source,f.series,ranged);
+      let a; try{ a=window.EWT.analyze(series,{pct,depth}); }catch(e){ continue; }
+      const tape=window.EWT.tapeCheck(series), why=filterMiss(a,tape,F);
+      const since=remember(LAST,`${source}|${pct}|${depth}|${sym}`,a,series);
+      const mom=momentumFor(source,sym,f.series,ranged?to:''); if(mom.ret!=null) POOL.push(mom.ret);
       if(why){ hid[why]++; continue; }
-      hits++; pushAndRender({sym,series:f.series,...a,tape,src:source,since});
+      hits++; pushAndRender({sym,series,...a,tape,src:source,since,mom});
     }
     progress(scanned,universe.length-offset,`${hits} match${hits===1?'':'es'} · ~${quotaUsed(source)}/${cap} reqs today`);
     // remember how far we got, so closing the tab mid-scan doesn't lose the place
@@ -3473,19 +3892,25 @@ async function runDiscover(){
       : 'No matches for your signal/strength filters in this batch. Loosen the filters or scan more of the universe.';
   }
   lastSave(LAST);
-  $('#scanmeta').textContent=`${scanned} screened · ${hits} match${hits===1?'':'es'}${changedText()}${hiddenText(hid)}${ABORT?' · stopped':''}${stoppedWhy?' · '+stoppedWhy:''}`;
+  META={lead:`${scanned} screened`, hid, plain:false, tail:`${ABORT?' · stopped':''}${stoppedWhy?' · '+stoppedWhy:''}${MARKETNOTE}`};
+  showMeta();
   if(!ABORT&&!stoppedWhy) await fetchQuotes(source,key);
-  $('#progress').hidden=true; setBusy(false);
+  $('#progress').hidden=true; setBusy(false); showMeta();
 }
 
 // the results in the order the grid shows them (the CSV export writes the same order)
 function sortedResults(){
   const mode=($('#sortsel')&&$('#sortsel').value)||'signal';
-  return RESULTS.slice().sort((a,b)=>{
+  return shownResults().slice().sort((a,b)=>{
     if(a.error&&!b.error) return 1; if(b.error&&!a.error) return -1;
     if(a.error&&b.error) return 0;
     if(mode==='symbol') return a.sym<b.sym?-1:a.sym>b.sym?1:0;
     if(mode==='confidence') return b.confidence-a.confidence;
+    // by the return itself, which orders exactly as the rank does and splits its ties; no reading, last
+    if(mode==='momentum'){
+      const mr=x=>x.mom&&x.mom.ret!=null?x.mom.ret:-9;
+      const d=mr(b)-mr(a); return d!==0?d:(b.confidence-a.confidence);
+    }
     // The measured edge of the setup type over the market's own tendency. Holds and setups with
     // no track record sort last; ties fall back to fit.
     if(mode==='edge'){
@@ -3513,8 +3938,10 @@ function exportCSV(){
   if(!rows.length){ $('#scanmeta').textContent='nothing to export'; return; }
   const head='symbol,company,price,signal,strength,pattern_fit_pct,stage,tentative,wave_position,'+
     'wave4_end,wave5_end,wave5_target,stop,invalidation,target,risk_reward,live,rationale,'+
-    'dollar_volume_20d,thin,penny,jumps,last_jump,changed_since_last_scan,live_price,live_vs_levels';
+    'dollar_volume_20d,thin,penny,jumps,last_jump,changed_since_last_scan,live_price,live_vs_levels,'+
+    'momentum_return_pct,momentum_rank,momentum_fifth,momentum_ranked_against';
   const lines=rows.map(r=>{
+    const v=momView(r);
     const k=r.risk, t=r.tape, j=t&&t.jumps.length?t.jumps[t.jumps.length-1]:null;
     return [r.sym, companyName(r.sym), fmtNum(r.currentPrice), r.signal, r.strength, Math.round(r.confidence*100),
       r.stage, r.tentative?'yes':'no', r.wavePosition, r.w4date||'', r.w5date||'',
@@ -3523,7 +3950,9 @@ function exportCSV(){
       r.rationale, t&&t.dollarVol!=null?String(Math.round(t.dollarVol)):'', t?(t.thin?'yes':'no'):'',
       t?(t.penny?'yes':'no'):'', t?String(t.jumps.length):'', j?`${j.date||''} ${pctMove(j.ratio)}`:'',
       r.since?r.since.text:'', r.quote&&r.quote.price>0?fmtNum(r.quote.price):'',
-      r.quote&&r.quote.read?r.quote.read.state:''].map(csvCell).join(',');
+      r.quote&&r.quote.read?r.quote.read.state:'',
+      v.ret!=null?(v.ret*100).toFixed(1):'', v.rank!=null?String(v.rank):'', v.rank!=null?window.EWT.MOM.FIFTHS[v.fifth]:'',
+      v.rank!=null?window.EWT.momentumAgainst(v):''].map(csvCell).join(',');
   });
   const d=new Date(), p2=x=>String(x).padStart(2,'0');
   const name=`tidewatch-${MODE}-${quotaDay()}-${p2(d.getHours())}${p2(d.getMinutes())}.csv`;
@@ -3538,7 +3967,8 @@ $('#exportcsv').addEventListener('click',exportCSV);
 function renderGrid(){
   const sorted=sortedResults();
   const g=$('#grid');
-  g.innerHTML=sorted.map((r,i)=>cardHTML(r,i)).join('');
+  g.innerHTML=sorted.map((r,i)=>cardHTML(r,i)).join('')||
+    (RESULTS.length?'<p class="nomatch">No matches with those momentum filters. Change them in the Momentum section; nothing is scanned again.</p>':'');
   // The grid cannot know from CSS alone how many cards it holds, and that count is what
   // decides whether a row is honestly full. Without it auto-fit still leaves a lone card
   // stretched the full width of the pane, which is the opposite failure to the one fixed.
@@ -3610,7 +4040,7 @@ function evidenceHTML(r){
     <p class="evnote">Measured walk-forward on 40 US stocks, 2021–26, at the default wave degree. They are survivors and it was a mostly rising market, so treat this as a guide rather than a promise. The fit score says how clean the pattern is; it does not predict the outcome, so it no longer sets the strength.</p>`;
 }
 /* ---- what the tape checks say, in words (since v1.22.0) ---- */
-const SRC_ADJUSTED={demo:null, twelvedata:true, fmp:true, alphavantage:false, finnhub:true};
+const SRC_ADJUSTED={demo:null, twelvedata:true, massive:true, fmp:true, alphavantage:false, finnhub:true};
 const pctMove=r=>(r>=1?'+':'−')+Math.abs((r-1)*100).toFixed(0)+'%';
 // the thresholds sit where rounding carries a unit over, so nothing prints as "$1000k"
 const fmtDollars=v=>'$'+(v>=999.95e6?(v/1e9).toFixed(1)+'B':v>=999.5e3?(v/1e6).toFixed(1)+'M':v>=999.5?Math.round(v/1e3)+'k':String(Math.round(v)));
@@ -3652,6 +4082,56 @@ function dataHTML(r){
   }
   return `<div class="section-t">Data check</div><ul class="datacheck">${li.join('')}</ul>`;
 }
+/* ---- momentum on a card and in the detail (since v1.29.0) ----
+   Five blocks are five fifths of the list, and one is lit. Plain ink, never a signal colour: this says
+   how a stock has done next to others, not which way to trade it. */
+const rulerHTML=(fifth,big)=>`<span class="ruler${big?' big':''}" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i${i===fifth?' class="on"':''}></i>`).join('')}</span>`;
+function momStripHTML(r,extra){
+  if(!r.mom) return '';
+  const E=window.EWT, v=momView(r), ret=v.ret!=null?E.momentumPct(v.ret):'';
+  return `<div class="mom${v.fifth===4||v.fifth===0?' end':''}${extra||''}" title="${escapeHtml(E.momentumSentence(v))}"><span>Momentum</span>${v.rank!=null
+    ?`${rulerHTML(v.fifth)}<b>${v.rank}</b><span class="mr">${ret}</span>`
+    :`${ret?`<span>${ret}</span>`:''}<span class="mn">${E.momentumNote(v)}</span>`}</div>`;
+}
+function momAria(r){
+  if(!r.mom) return '';
+  const v=momView(r); return v.rank!=null?` Momentum rank ${v.rank} of 100.`:' No momentum rank.';
+}
+// the year the reading comes from: what is measured, and the latest month that is left out
+function yearSVG(sym,s,W){
+  const H=W>500?190:170,L=10,R=10,T=26,B=26,n=s.length,end=n-1-window.EWT.MOM.SKIP;
+  let lo=Infinity,hi=-Infinity; for(const p of s){ if(p.price<lo)lo=p.price; if(p.price>hi)hi=p.price; }
+  const pad=(hi-lo)*.1||1; lo-=pad*1.7; hi+=pad;     // room under a low start for its price
+  const X=i=>L+i/(n-1)*(W-L-R), Y=v=>T+(1-(v-lo)/(hi-lo))*(H-T-B), font=`font:11px ${MONO}`;
+  const path=(a,z)=>s.slice(a,z+1).map((p,i)=>(i?'L':'M')+X(a+i).toFixed(1)+' '+Y(p.price).toFixed(1)).join(' ');
+  const y0=Y(s[0].price), y1=Y(s[end].price);
+  // the end price sits clear of the line near it
+  const near=s.slice(end-Math.ceil(70/(W-L-R)*n),end+1).map(p=>Y(p.price));
+  const yEnd=y1<y0?Math.max(T+6,Math.min(...near)-8):Math.min(H-B-2,Math.max(...near)+16);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="One year of ${escapeHtml(sym)} prices. Momentum runs from ${money(s[0].price)} a year ago to ${money(s[end].price)} a month ago. The latest month is left out.">
+    <rect x="${L}" y="${T-6}" width="${(X(end)-L).toFixed(1)}" height="${H-T-B+12}" style="fill:var(--txt);fill-opacity:.045"/>
+    ${axisSVG(0,n-1,W-L-R,X,H-B,i=>s[i]&&s[i].date,'wvaxis')}
+    <text x="${L+6}" y="14" style="fill:var(--muted);${font}">measured</text><text x="${W-R}" y="14" text-anchor="end" style="fill:var(--faint);${font}">left out</text>
+    <path d="${path(end,n-1)}" fill="none" style="stroke:var(--faint)" stroke-width="1.4" stroke-dasharray="3 3"/>
+    <path d="${path(0,end)}" fill="none" style="stroke:var(--txt)" stroke-width="1.7" stroke-linejoin="round"/>
+    ${[[X(0),y0],[X(end),y1]].map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" style="fill:var(--bg);stroke:var(--txt)" stroke-width="2"/>`).join('')}
+    <text x="${L+9}" y="${(y0+(y1<y0?16:-9)).toFixed(1)}" style="fill:var(--txt);${font}">${money(s[0].price)}</text>
+    <text x="${(X(end)-8).toFixed(1)}" y="${yEnd.toFixed(1)}" text-anchor="end" style="fill:var(--txt);${font}">${money(s[end].price)}</text></svg>`;
+}
+function momDetailHTML(r){
+  if(!r.mom) return '';
+  const E=window.EWT, v=momView(r), W=Math.max(280,Math.min(694,(window.innerWidth||760)-66));
+  return `<h3 class="half">Momentum <span>which stocks are leading</span></h3>
+    ${v.rank!=null?`<div class="mhead"><div class="mbig">${v.rank}<span>of 100</span></div><div class="mside">${rulerHTML(v.fifth,true)}<b>${E.MOM.FIFTHS[v.fifth]}</b></div></div>`:''}
+    <p class="rationale">${escapeHtml(E.momentumSentence(v))}</p>
+    ${r.mom.bars?`<div class="chartwrap still">${yearSVG(r.sym,r.mom.bars,W)}</div>`:''}
+    ${v.ret!=null?`<table class="fib momt"><tr><td>Latest month, left out</td><td>${E.momentumPct(v.last,1)}</td></tr>
+      <tr><td>Ranked against</td><td>${escapeHtml(E.momentumAgainst(v))}</td></tr>${r.mom.listed?'<tr><td>Prices from</td><td>the market list</td></tr>':''}</table>
+    <p class="evnote">This says how the stock has done next to others. It doesn’t say where the price goes next.
+      <button type="button" class="linkbtn guidelink" data-guide="ranking">How momentum is measured</button></p>`:''}
+    <p class="sidebyside">${escapeHtml(E.momentumSide(v,r.signal))}</p>
+    <h3 class="half">Wave count <span>where this one stands</span></h3>`;
+}
 function cardHTML(r,idx){
   if(r.error){
     return `<div class="card hold" data-idx="${idx}" role="button" tabindex="0"
@@ -3666,10 +4146,11 @@ function cardHTML(r,idx){
   const tier=conf>=65?'strong':conf>=40?'moderate':'low';
   const flags=flagWords(r).map(f=>f.k.toLowerCase());
   return `<div class="card ${cls}" data-idx="${idx}" role="button" tabindex="0"
-    aria-label="${r.sym}, ${r.signal.toLowerCase()}, ${r.strength} — fit ${conf}.${flags.length?` Data check: ${flags.join(', ')}.`:''} Open the detail chart."><span class="edge"></span>
+    aria-label="${r.sym}, ${r.signal.toLowerCase()}, ${r.strength} — fit ${conf}.${momAria(r)}${flags.length?` Data check: ${flags.join(', ')}.`:''} Open the detail chart."><span class="edge"></span>
     <div class="cardtop"><span class="sym">${r.sym}</span>${flagsHTML(r)}${(q=>q
       ?`<span class="px live" title="${escapeHtml(q.when)} · last close ${money(r.currentPrice)}"><i class="livedot"></i>${q.price} <span class="${q.up?'up':'down'}">${q.ch}</span></span>`
       :`<span class="px"${r.tape&&r.tape.lastDate?` title="Last close, ${escapeHtml(r.tape.lastDate)}"`:''}>${money(r.currentPrice)}</span>`)(quoteWords(r))}</div>
+    ${momStripHTML(r)}
     <div class="badge ${cls}"><span class="dot"></span>${r.signal} · ${r.strength}</div>
     <div class="pos">${escapeHtml(r.wavePosition)}${r.stage==='approaching'&&r.w4date?` <span class="w5">· wave-4 end ${escapeHtml(r.w4date)}</span>`:r.w5date?` <span class="w5">· 5th-wave end ${escapeHtml(r.w5date)}</span>`:''}</div>
     ${sparkSVG(r)}
@@ -3697,9 +4178,11 @@ function openDetail(r){
       <div class="dhead">
         <div><span class="sym">${r.sym}</span> <span class="px" style="font-family:var(--mono);color:var(--muted)">${money(r.currentPrice)}</span>
           ${co?`<span class="coname">${escapeHtml(co)}</span>`:''}
-          <div class="badge ${cls}" style="margin-top:8px" title="Strength is the measured track record of this kind of setup; fit is how cleanly the pattern matches the template."><span class="dot"></span>${r.signal} · ${r.strength} · fit ${conf}</div></div>
+        </div>
         <button class="close" onclick="closeDetail()" aria-label="Close">×</button>
       </div>
+      ${momDetailHTML(r)}
+      <div class="badge ${cls}" style="margin-top:8px" title="Strength is the measured track record of this kind of setup; fit is how cleanly the pattern matches the template."><span class="dot"></span>${r.signal} · ${r.strength} · fit ${conf}</div>
       ${r.tape&&r.tape.jumps.length?(j=>`<p class="rangecap jumpcap">Data check: ${pctMove(j.ratio)} in one day${j.date?` on ${escapeHtml(j.date)}`:''}${r.tape.jumps.length>1?` (and ${r.tape.jumps.length-1} more)`:''}. The count may be built across it; see Data check below.</p>`)(r.tape.jumps[r.tape.jumps.length-1]):''}
       ${r.since?`<p class="rangecap chgcap">Since your scan of ${escapeHtml(r.since.at)}: ${escapeHtml(r.since.text)}.</p>`:''}
       ${(q=>q?`<p class="rangecap${q.read?' livecap':''}">${q.when} · ${q.price} (${q.ch} on the last close)${q.read?`: ${escapeHtml(q.read.text)}`:''}.</p>`:'')(quoteWords(r))}
@@ -4051,10 +4534,10 @@ function exFrame(){
 // and the way into the full analysis of exactly this window.
 function exWaveHTML(){
   const E=EXCHART; if(!E) return '';
-  const flags=flagsHTML({tape:E.tape}), A=E.ana;
-  if(!A) return `<div class="exwave">${flags}<span>No count: the engine could not read this window.</span></div>`;
+  const flags=flagsHTML({tape:E.tape}), A=E.ana, mom=momStripHTML({mom:E.mom,src:E.src,explored:true},' exmom');
+  if(!A) return mom+`<div class="exwave">${flags}<span>No count: the engine could not read this window.</span></div>`;
   const when=A.stage==='approaching'&&A.w4date?` · wave-4 end ${escapeHtml(A.w4date)}`:A.w5date?` · 5th-wave end ${escapeHtml(A.w5date)}`:'';
-  return `<div class="exwave"><span class="badge ${A.signal.toLowerCase()}"><span class="dot"></span>${A.signal} · ${A.strength}</span>`+
+  return mom+`<div class="exwave"><span class="badge ${A.signal.toLowerCase()}"><span class="dot"></span>${A.signal} · ${A.strength}</span>`+
     `<span>${escapeHtml(A.wavePosition)}${when}</span>${flags}<button type="button" class="linkbtn" id="exdetail">Full analysis</button></div>`;
 }
 function renderEx(){
@@ -4104,7 +4587,7 @@ async function runExplore(){
     const series=data.map((d,i)=>({price:d.c,date:d.date,v:d.v,t:i}));
     let ana=null; try{ ana=window.EWT.analyze(series,{pct:parseFloat($('#thr').value),depth:parseInt($('#depth').value,10)}); }catch(_){}
     EXCHART={data, a:0, b:n-1, synthetic:(source==='demo'), sym, src:source, series, ana,
-      tape:window.EWT.tapeCheck(series), range:(data[0].date&&last.date)?`${data[0].date} → ${last.date}`:''};
+      tape:window.EWT.tapeCheck(series), mom:momentumFor(source,sym,series,to), range:(data[0].date&&last.date)?`${data[0].date} → ${last.date}`:''};
     const fr=exFrame(); EXCHART.a=fr.a; EXCHART.b=fr.b;      // the count and today, or the latest ~120 sessions
     $('#exhead').insertAdjacentHTML('beforeend',exWaveHTML());
     $('#extools').hidden=false;
@@ -4139,7 +4622,7 @@ function initExInteractions(){
   // header is rebuilt on every load.
   $('#exhead').addEventListener('click',e=>{
     if(!e.target.closest('#exdetail')||!EXCHART||!EXCHART.ana) return;
-    openDetail({sym:EXCHART.sym, series:EXCHART.series, ...EXCHART.ana, tape:EXCHART.tape, src:EXCHART.src, rangeText:EXCHART.range});
+    openDetail({sym:EXCHART.sym, series:EXCHART.series, ...EXCHART.ana, tape:EXCHART.tape, src:EXCHART.src, mom:EXCHART.mom, explored:true, rangeText:EXCHART.range});
   });
   let drag=null,pinch=null;
   wrap.addEventListener('wheel',e=>{ if(!EXCHART)return; e.preventDefault(); const rc=wrap.getBoundingClientRect(); const fr=Math.max(0,Math.min(1,(e.clientX-rc.left)/rc.width)); zoomEx(e.deltaY>0?1.18:0.85,fr); },{passive:false});
@@ -4223,14 +4706,14 @@ function momentumHTML(r){
   const up=r.displayStruct&&r.displayStruct.direction==='bullish';
   const line=m.diverging
     ? `<b style="font-family:var(--disp)">Divergence.</b> Price ${up?'made a higher high':'made a lower low'} than wave 3
-       while RSI fell from ${m.rsi3.toFixed(1)} to ${m.rsi5.toFixed(1)} at ${m.at} — the momentum signature that
+       while RSI fell from ${m.rsi3.toFixed(1)} to ${m.rsi5.toFixed(1)} at ${m.at} — the fading that
        accompanies a fifth wave rather than a third.`
     : m.priceExtends
-      ? `<b style="font-family:var(--disp)">Momentum confirms.</b> Price has carried past the wave-3 extreme and RSI went
+      ? `<b style="font-family:var(--disp)">RSI confirms.</b> Price has carried past the wave-3 extreme and RSI went
          with it (${m.rsi3.toFixed(1)} → ${m.rsi5.toFixed(1)}). No divergence yet, which argues the move is not finished.`
       : `<b style="font-family:var(--disp)">Nothing to diverge from.</b> Price has not exceeded the wave-3 extreme
          (RSI ${m.rsi3.toFixed(1)} → ${m.rsi5.toFixed(1)} at ${m.at}).`;
-  return `<p class="rationale" style="font-size:13px">${line}</p>`;
+  return `<div class="section-t">RSI, wave 5 against wave 3</div><p class="rationale" style="font-size:13px">${line}</p>`;
 }
 
 function structureHTML(r){
@@ -4435,6 +4918,7 @@ function savePrefs(){
       sig:[...document.querySelectorAll('#sigchips input')].map(c=>c.checked),
       str:[...document.querySelectorAll('#strchips input')].map(c=>c.checked), strv:2,
       liq:$('#liqsel').value, nojumps:$('#nojumps').checked, quotes:$('#livequotes').checked,
+      momagainst:momAgainst(), mom:[...document.querySelectorAll('#momchips input')].map(c=>c.checked),
     }));
   }catch(_){}
 }
@@ -4462,12 +4946,16 @@ function loadPrefs(){
     if(j.liq!=null && document.querySelector(`#liqsel option[value="${j.liq}"]`)) $('#liqsel').value=j.liq;
     if(typeof j.nojumps==='boolean') $('#nojumps').checked=j.nojumps;
     if(typeof j.quotes==='boolean') $('#livequotes').checked=j.quotes;
+    if(j.momagainst==='scan'||j.momagainst==='market') $('#momagainst').value=j.momagainst;
+    apply('#momchips input',j.mom);
   }catch(_){}
 }
 ['#tickers','#customtickers','#src','#thr','#depth','#universe','#stagesel','#sortsel','#offset','#exsym','#liqsel','#nojumps','#livequotes']
   .forEach(s=>{ const el=$(s); if(el){ el.addEventListener('change',savePrefs); el.addEventListener('input',savePrefs); } });
 document.querySelectorAll('#sigchips input,#strchips input').forEach(c=>c.addEventListener('change',savePrefs));
 $('#sortsel').addEventListener('change',()=>{ if(RESULTS.length) renderGrid(); });
+document.querySelectorAll('#momagainst,#momchips input').forEach(c=>c.addEventListener('change',()=>{ savePrefs(); redrawMomentum(); }));
+$('#apikey').addEventListener('change',updateMomentumHelp);
 
 /* Enter runs the scan. Typing a symbol and pressing Enter is the single most reflexive thing a
    person does in a box that takes a symbol, and it did nothing at all -- you had to leave the

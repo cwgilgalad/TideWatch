@@ -15,6 +15,7 @@ public class DetailForm : Form
     const int TableWhyInset = 250;
     readonly TableLayoutPanel _stack;
     readonly Panel _scroll;
+    YearChart? _year;
 
     public DetailForm(ScanResult r)
     {
@@ -56,6 +57,7 @@ public class DetailForm : Form
         foreach (var l in _wrapLabels) l.MaximumSize = new Size(w, 0);
         foreach (var l in _tableWhyLabels) l.MaximumSize = new Size(Math.Max(180, w - TableWhyInset), 0);
         _chart.Width = w;
+        if (_year != null) _year.Width = w;
     }
 
     void Add(Control c) => _stack.Controls.Add(c);
@@ -91,6 +93,7 @@ public class DetailForm : Form
         }
 
         var a = r.A;
+        if (r.Mom != null) BuildMomentum(r, a);
         Color sc = Theme.SignalColor(a.Signal);
         AddText($"● {a.Signal} · {a.Strength} · fit {Math.Round(a.Confidence * 100)}", sc, 10f, bold: true);
 
@@ -304,18 +307,19 @@ public class DetailForm : Form
                         gl.Pass ? Theme.Muted : Theme.Faint, 8.5f);
         }
 
-        // --- momentum ---
+        // --- RSI, wave 5 against wave 3 (headed "Momentum" until v1.25.0, when the word came to mean the
+        // year's rank and nothing else) ---
         if (a.Momentum != null)
         {
-            AddSection("Momentum");
+            AddSection("RSI, wave 5 against wave 3");
             var m = a.Momentum;
             AddText($"RSI at wave 3 · {Fmt.ToFixed(m.Rsi3, 1)}      RSI at {m.At} · {Fmt.ToFixed(m.Rsi5, 1)}",
                     Theme.Trace, 9f);
             AddText(m.Diverging
-                ? "Price made a new extreme on weaker momentum than wave 3 — the textbook exhaustion " +
+                ? "Price made a new extreme on a weaker RSI than wave 3 — the textbook exhaustion " +
                   "signature, and the oldest confirmation in the practice."
                 : m.PriceExtends
-                    ? "Price extended and momentum went with it. A fifth wave carrying momentum is not finished."
+                    ? "RSI confirms: price extended and RSI went with it. A fifth wave with RSI behind it is not finished."
                     : "Price has not extended beyond wave 3, so there is no divergence to read yet.",
                 Theme.Muted, 8.5f);
         }
@@ -390,6 +394,38 @@ public class DetailForm : Form
             $"Sub-wave count: {a.Subwaves.Count} group(s) found at finer degree. Recursion depth controls how many " +
             "times each leg is re-scanned for its own internal 5-wave structure — the fractal premise of Elliott Wave Theory.",
             Theme.Faint, 8f);
+    }
+
+    /// <summary>Momentum first, because "which stocks" comes before "where in the wave" (since v1.25.0):
+    /// the HTML drawer's section, in its words, then one line that sets the two readings side by side.</summary>
+    void BuildMomentum(ScanResult r, Analysis a)
+    {
+        var v = r.View;
+        AddHalf("Momentum", "which stocks are leading");
+        if (v.Rank != null) Add(new MomentumHead(v) { Margin = new Padding(0, 0, 0, 4) });
+        AddText(Momentum.Sentence(v), Theme.Txt, 9.5f);
+        if (r.Mom!.Bars is { Count: Momentum.Need } bars)
+        {
+            _year = new YearChart(r.Sym, bars) { Margin = new Padding(0, 6, 0, 4) };
+            Add(_year);
+        }
+        if (v.Ret != null)
+        {
+            AddText($"Latest month, left out  {Momentum.Pct(v.Last ?? 0, 1)}", Theme.Muted, 9f);
+            AddText($"Ranked against  {Momentum.Against(v)}", Theme.Muted, 9f);
+            if (r.Mom.Listed) AddText("Prices from  the market list", Theme.Muted, 9f);
+            AddText("This says how the stock has done next to others. It doesn\u2019t say where the price goes next.", Theme.Faint, 8.5f);
+        }
+        AddText(Momentum.Side(v, a.Signal), Theme.Txt, 10f, bold: true);
+        AddHalf("Wave count", "where this one stands");
+    }
+
+    void AddHalf(string title, string what)
+    {
+        var row = new FlowLayoutPanel { AutoSize = true, WrapContents = true, Margin = new Padding(0, 10, 0, 4) };
+        row.Controls.Add(new Label { Text = title, Font = Theme.Disp(13f, FontStyle.Bold), ForeColor = Theme.Txt, AutoSize = true, Margin = new Padding(0, 0, 8, 0) });
+        row.Controls.Add(new Label { Text = what, Font = Theme.Disp(9f), ForeColor = Theme.Muted, AutoSize = true, Margin = new Padding(0, 6, 0, 0) });
+        Add(row);
     }
 
     static readonly Dictionary<string, string> SetupNames = new()

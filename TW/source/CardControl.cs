@@ -20,7 +20,8 @@ public class CardControl : Control
         // result cards had no chart made you open every one to triage it.
         // 22px taller again for the risk line: a triage card that shows the fit but
         // not what the setup pays made you open every one anyway.
-        Size = new Size(330, 172);
+        // 24px taller again (v1.25.0) for the momentum strip: which stocks, above where this one stands.
+        Size = new Size(330, 196);
         Cursor = Cursors.Hand;
         Margin = new Padding(6);
         TabStop = true;
@@ -29,14 +30,17 @@ public class CardControl : Control
         // A grid of cards is the app's primary content; it should be reachable
         // and readable without a mouse.
         AccessibleRole = AccessibleRole.PushButton;
-        AccessibleName = r.Error != null
+        AccessibleName = NameOf(r);
+        AccessibleDescription = "Open the detail view for this result.";
+    }
+
+    static string NameOf(ScanResult r) => r.Error != null
             ? $"{r.Sym}: error, {r.Error}"
             : $"{r.Sym}, {r.A!.Signal} {r.A.Strength}, pattern fit {Math.Round(r.A.Confidence * 100)}. {r.A.WavePosition}"
+              + (r.Mom != null ? "." + MomentumArt.Spoken(r.View) : "")
               + (r.A.Risk is { Live: true, Rr: not null } k
                  ? $" Stop {Fmt.Num(k.Stop)}, target {Fmt.Num(k.Target!.Value)}, reward to risk {Fmt.ToFixed(k.Rr!.Value, 1)} to 1." : "")
               + (Flags(r) is { Count: > 0 } fl ? $" Data check: {string.Join(", ", fl.Select(f => f.Text.ToLowerInvariant()))}." : "");
-        AccessibleDescription = "Open the detail view for this result.";
-    }
 
     /// <summary>The card's flags, in the order the HTML card shows them: CHANGED since the last scan
     /// (since v1.20.0, violet: about the count), then the data checks (since v1.18.0; amber is the
@@ -52,9 +56,10 @@ public class CardControl : Control
         return f;
     }
 
-    /// <summary>Re-read the accessible text after the result gains a live quote.</summary>
+    /// <summary>Re-read the accessible text after the result gains a live quote or a new rank.</summary>
     public void RefreshText()
     {
+        AccessibleName = NameOf(Result);
         if (Result.Quote is { Price: > 0 } q)
             AccessibleDescription = $"Live quote {Fmt.Num(q.Price)}" + (Result.QuoteRead is { State: not "between" } rd ? $", {rd.Text}." : ".") +
                                     " Open the detail view for this result.";
@@ -174,12 +179,16 @@ public class CardControl : Control
                 new StringFormat(StringFormatFlags.NoWrap) { Alignment = StringAlignment.Far, Trimming = StringTrimming.EllipsisCharacter });
         }
 
+        // momentum, above the count: how the stock has done next to others, then where the count puts it
+        MomentumArt.Strip(g, r.View, x, y + 26, Width - x - 12);
+        using (var rule = new Pen(Theme.Hair)) g.DrawLine(rule, x, y + 46, Width - 12, y + 46);
+
         // signal badge
         Color sc = Theme.SignalColor(a.Signal);
         string badge = $"{a.Signal} · {a.Strength}";
         var badgeFont = Theme.Disp(8.5f, FontStyle.Bold);
         var bs = g.MeasureString(badge, badgeFont);
-        var brect = new RectangleF(x, y + 26, bs.Width + 22, 20);
+        var brect = new RectangleF(x, y + 50, bs.Width + 22, 20);
         using (var bpath = Theme.RoundedRect(brect, 10))
         using (var bfill = new SolidBrush(Theme.WithAlpha(sc, 0.14)))
         using (var bpen = new Pen(Theme.WithAlpha(sc, 0.5)))
@@ -198,7 +207,7 @@ public class CardControl : Control
         {
             var chipFont = Theme.Mono(7.5f);
             var cs = g.MeasureString(stage, chipFont);
-            var crect = new RectangleF(brect.Right + 6, y + 27, cs.Width + 12, 18);
+            var crect = new RectangleF(brect.Right + 6, y + 51, cs.Width + 12, 18);
             rowRight = crect.Right;
             using var cpath = Theme.RoundedRect(crect, 9);
             using var cpen = new Pen(Theme.Hair);
@@ -220,7 +229,7 @@ public class CardControl : Control
             if (evX >= rowRight + 8)
             {
                 using var evBrush = new SolidBrush(evRate > evBase ? Theme.Txt : Theme.Muted);
-                g.DrawString(evTxt, evFont, evBrush, evX, y + 30);
+                g.DrawString(evTxt, evFont, evBrush, evX, y + 54);
             }
         }
 
@@ -228,15 +237,15 @@ public class CardControl : Control
         string pos = a.WavePosition;
         string? dateNote = a.Stage == "approaching" && a.W4Date != null ? $" · wave-4 end {a.W4Date}"
                          : a.W5Date != null ? $" · 5th-wave end {a.W5Date}" : null;
-        var posRect = new RectangleF(x, y + 52, Width - x - 12, 34);
+        var posRect = new RectangleF(x, y + 76, Width - x - 12, 34);
         g.DrawString(pos + (dateNote ?? ""), smallFont, mutedBrush, posRect);
 
         // sparkline — the last stretch of closes, in the signal's colour, drawn
         // from the series the result already carries for the detail chart
-        // y+88 clears the wave-position block (y+52, 34 tall) and ends at 120, which
-        // leaves the risk line (Height-44 = 128) and the fit bar (Height-22 = 150)
-        // their own rooms — the four do not overlap at 172px.
-        DrawSpark(g, r, sc, x, y + 88, Width - x - 12, 22);
+        // y+112 clears the wave-position block (y+76, 34 tall) and ends at 144, which
+        // leaves the risk line (Height-44 = 152) and the fit bar (Height-22 = 174)
+        // their own rooms — the five do not overlap at 196px.
+        DrawSpark(g, r, sc, x, y + 112, Width - x - 12, 22);
 
         // Risk line — only for a live setup that has a ratio, matching the HTML card
         // exactly. A stop and a target are the two numbers that decide whether a match

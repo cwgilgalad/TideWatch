@@ -13,7 +13,7 @@ public partial class MainForm : Form
     bool _loading = true;    // suppress prefs-save while restoring
 
     static readonly string[] SrcKeys = { "demo", "twelvedata", "massive", "fmp", "alphavantage", "finnhub" };
-    static readonly string[] UniKeys = { "dow30", "largecap", "penny", "custom" };   // the universe list's order
+    static readonly string[] UniKeys = { "dow30", "largecap", "leaders", "penny", "custom" };   // the universe list's order
     string CurrentUni() => UniKeys[Math.Clamp(_universe.SelectedIndex, 0, UniKeys.Length - 1)];
     static readonly Dictionary<string, int> SigRank = new() { ["SELL"] = 0, ["BUY"] = 1, ["HOLD"] = 2 };
 
@@ -46,6 +46,9 @@ public partial class MainForm : Form
     readonly CheckBox _strStrong = new(), _strModerate = new(), _strLow = new();
     readonly ComboBox _liq = new();                 // the liquidity filter (since v1.18.0)
     readonly CheckBox _noJumps = new();             // hide charts with a one-day jump
+    readonly ComboBox _momAgainst = new();          // what momentum is ranked against (since v1.25.0)
+    readonly Label _momHelp = new();
+    readonly CheckBox _momTop = new(), _momMid = new(), _momBottom = new(), _momNone = new();
     readonly CheckBox _liveQuotes = new();          // a live quote on each card (since v1.22.0)
     static readonly double[] LiqValues = { 0, 1e5, 2.5e5, 1e6, 1e7 };
     readonly Button _run = new();
@@ -75,11 +78,12 @@ public partial class MainForm : Form
     readonly FlowLayoutPanel _exWave = new();
     readonly Label _exCall = new(), _exFlags = new();
     readonly Button _exFull = new();
+    readonly MomentumStrip _exMom = new();          // momentum, above the call (since v1.25.0)
     ScanResult? _exResult;
 
     public MainForm()
     {
-        Text = $"Tidewatch v{AppInfo.AppVersion} — Elliott Wave Scanner";
+        Text = $"Tidewatch v{AppInfo.AppVersion} — Momentum and Elliott Wave Scanner";
         Icon = Theme.AppIcon;
         BackColor = Theme.Bg;
         ForeColor = Theme.Txt;
@@ -148,7 +152,7 @@ public partial class MainForm : Form
         };
         var tag = new Label
         {
-            Text = "// recursive elliott-wave scanner", Font = Theme.Mono(8.5f), ForeColor = Theme.Faint,
+            Text = "// momentum and elliott-wave scanner", Font = Theme.Mono(8.5f), ForeColor = Theme.Faint,
             AutoSize = true, Location = new Point(logo.PreferredWidth + 24, 17),
         };
         var verPill = new Button
@@ -400,7 +404,7 @@ public partial class MainForm : Form
 
         // discover
         Theme.StyleInput(_universe);
-        _universe.Items.AddRange(new object[] { "Dow 30 (bundled)", "Large-cap sample (bundled)", "Penny stocks · under $5, liquid (Massive)", "Custom list →" });
+        _universe.Items.AddRange(new object[] { "Dow 30 (bundled)", "Large-cap sample (bundled)", "Momentum leaders · top fifth of the US market", "Penny stocks · under $5, liquid (Massive)", "Custom list →" });
         _universe.SelectedIndex = 0;
         _universe.SelectedIndexChanged += (_, _) => { UpdateUniverseHelp(); SavePrefsFromUi(); };
         var uniField = Field("Universe to screen", _universe, null, "discover");
@@ -422,6 +426,28 @@ public partial class MainForm : Form
         _customTickers.TextChanged += (_, _) => { UpdateUniverseHelp(); SavePrefsFromUi(); };
         _customField = Field("Custom universe", _customTickers, "AAPL, MSFT, NVDA … (commas, spaces, or new lines)", "discover");
         stack.Controls.Add(_customField);
+
+        // momentum: which stocks, before how the waves are read (since v1.25.0)
+        Theme.StyleInput(_momAgainst);
+        _momAgainst.Items.AddRange(new object[] { "The US market", "This scan only" });
+        _momAgainst.SelectedIndex = 0;
+        _momAgainst.SelectedIndexChanged += (_, _) => RedrawMomentum();
+        var momField = Field("Rank momentum against", _momAgainst, null, "scan");
+        _momHelp.Font = Theme.Disp(7.5f); _momHelp.ForeColor = Theme.Faint;
+        _momHelp.AutoSize = true; _momHelp.MaximumSize = new Size(296, 0);
+        _momHelp.Location = new Point(0, momField.Controls[1].Bottom + 4);
+        momField.Controls.Add(_momHelp);
+        stack.Controls.Add(momField);
+        var momRow = new FlowLayoutPanel { AutoSize = false, WrapContents = true, Width = 296, Height = 50 };
+        Chip(momRow, _momTop, "Top fifth", Theme.Txt, true);
+        Chip(momRow, _momMid, "Middle", Theme.Txt, true);
+        Chip(momRow, _momBottom, "Bottom fifth", Theme.Txt, true);
+        Chip(momRow, _momNone, "No rank", Theme.Muted, true);
+        stack.Controls.Add(Field("Show momentum", momRow, "Applies to the results on screen, with no new scan.", "scan",
+            why: "Momentum is the price change over the past year, leaving out the latest month, which often partly reverses. " +
+                 "The rank says how many of the stocks it is ahead of. It needs 253 days of prices. It never changes the wave " +
+                 "count, the signal or the strength, and there is no combined score: when the two readings disagree, you see " +
+                 "both. The US market is the 1,000 most-traded common stocks at $5 or more, from three Massive requests a day."));
 
         // threshold + depth
         _thr.Minimum = 4; _thr.Maximum = 24; _thr.Value = 12; _thr.TickStyle = TickStyle.None; _thr.AutoSize = false; _thr.Height = 28;
@@ -644,7 +670,7 @@ public partial class MainForm : Form
         Theme.StyleInput(_sortSel);
         _sortSel.Items.AddRange(new object[] { "Signal, then pattern fit", "Pattern fit (high → low)",
                                                "Risk / reward (best first)", "Symbol A–Z",
-                                               "Track record vs market (best first)" });
+                                               "Track record vs market (best first)", "Momentum rank (high → low)" });
         _sortSel.SelectedIndex = 0;
         _sortSel.Width = 190;
         _sortSel.SelectedIndexChanged += (_, _) => { SavePrefsFromUi(); if (_results.Count > 0) RenderGrid(); };
@@ -760,6 +786,8 @@ public partial class MainForm : Form
         _exFull.Text = "Full analysis"; _exFull.AutoSize = true; _exFull.Font = Theme.Disp(8f);
         Theme.StyleButton(_exFull);
         _exFull.Click += (_, _) => { if (_exResult != null) { using var f = new DetailForm(_exResult); f.ShowDialog(this); } };
+        _exMom.Margin = new Padding(0, 4, 0, 0); _exMom.Visible = false;
+        _exWave.Controls.Add(_exMom); _exWave.SetFlowBreak(_exMom, true);
         _exWave.Controls.Add(_exCall); _exWave.Controls.Add(_exFlags); _exWave.Controls.Add(_exFull);
 
         _exNote.Dock = DockStyle.Bottom; _exNote.Height = 34; _exNote.Font = Theme.Disp(7.5f); _exNote.ForeColor = Theme.Faint;
@@ -809,7 +837,7 @@ public partial class MainForm : Form
         _depthVal.Text = _depth.Value.ToString();
         _universe.SelectedIndex = Math.Max(0, Array.IndexOf(UniKeys, _prefs.Universe));
         _stage.SelectedIndex = _prefs.Stage switch { "approaching" => 1, "complete" => 2, _ => 0 };
-        _sortSel.SelectedIndex = _prefs.Sort switch { "confidence" => 1, "rr" => 2, "symbol" => 3, "edge" => 4, _ => 0 };
+        _sortSel.SelectedIndex = _prefs.Sort switch { "confidence" => 1, "rr" => 2, "symbol" => 3, "edge" => 4, "momentum" => 5, _ => 0 };
         if (_prefs.Sig.Length == 3) { _sigBuy.Checked = _prefs.Sig[0]; _sigSell.Checked = _prefs.Sig[1]; _sigHold.Checked = _prefs.Sig[2]; }
         // Strength changed meaning in v1.16.0 (measured track record, not fit), and Low now holds
         // the approaching-wave-5 calls. Chips saved under the old meaning are dropped once.
@@ -818,6 +846,10 @@ public partial class MainForm : Form
         _liq.SelectedIndex = li >= 0 ? li : 2;
         _noJumps.Checked = _prefs.NoJumps;
         _liveQuotes.Checked = _prefs.LiveQuotes;
+        _momAgainst.SelectedIndex = _prefs.MomAgainst == "scan" ? 1 : 0;
+        if (_prefs.Mom is { Length: 4 } mb)
+            for (int i = 0; i < 4; i++) MomChips[i].Checked = mb[i];
+        foreach (var cb in MomChips) cb.CheckedChanged += (_, _) => RedrawMomentum();
         _exSym.Text = _prefs.ExSym;
         _offset.Text = Math.Max(0, _prefs.Offset).ToString();
         foreach (var cb in new[] { _sigBuy, _sigSell, _sigHold, _strStrong, _strModerate, _strLow, _noJumps })
@@ -834,13 +866,15 @@ public partial class MainForm : Form
         _prefs.Depth = _depth.Value;
         _prefs.Universe = CurrentUni();
         _prefs.Stage = _stage.SelectedIndex switch { 1 => "approaching", 2 => "complete", _ => "any" };
-        _prefs.Sort = _sortSel.SelectedIndex switch { 1 => "confidence", 2 => "rr", 3 => "symbol", 4 => "edge", _ => "signal" };
+        _prefs.Sort = _sortSel.SelectedIndex switch { 1 => "confidence", 2 => "rr", 3 => "symbol", 4 => "edge", 5 => "momentum", _ => "signal" };
         _prefs.Sig = new[] { _sigBuy.Checked, _sigSell.Checked, _sigHold.Checked };
         _prefs.Str = new[] { _strStrong.Checked, _strModerate.Checked, _strLow.Checked };
         _prefs.StrV = 2;
         _prefs.MinLiq = LiqValues[Math.Clamp(_liq.SelectedIndex, 0, LiqValues.Length - 1)];
         _prefs.NoJumps = _noJumps.Checked;
         _prefs.LiveQuotes = _liveQuotes.Checked;
+        _prefs.MomAgainst = _momAgainst.SelectedIndex == 1 ? "scan" : "market";
+        _prefs.Mom = MomChips.Select(c => c.Checked).ToArray();
         _prefs.ExSym = _exSym.Text;
         _prefs.Offset = int.TryParse(_offset.Text, out var ofs) ? Math.Max(0, ofs) : 0;
         Storage.SavePrefs(_prefs);
@@ -899,6 +933,7 @@ public partial class MainForm : Form
     List<string> CurrentUniverse() => CurrentUni() switch
     {
         "largecap" => Universes.LargeCap.ToList(),
+        "leaders" => Leaders(CurrentSrc()),
         "penny" => Storage.LoadPenny()?.Tickers.ToList() ?? new List<string>(),
         "custom" => Universes.ParseTickers(_customTickers.Text),
         _ => Universes.Dow30.ToList(),
@@ -934,6 +969,7 @@ public partial class MainForm : Form
 
     void UpdateUniverseHelp()
     {
+        UpdateMomentumHelp();
         if (_customField != null)
             _customField.Visible = _mode == "discover" && CurrentUni() == "custom";
         int n = CurrentUniverse().Count;
@@ -957,6 +993,15 @@ public partial class MainForm : Form
             _uniHelp.Text = pc is { Tickers.Count: > 0 }
                 ? $"{n} liquid names under $5 from Massive's {pc.Session} session{(pc.Built == today ? "" : ", rebuilt on the next scan")}{eta}{over}"
                 : "Built from Massive's grouped daily in one request when you scan: needs a saved Massive key (free).";
+            return;
+        }
+        if (CurrentUni() == "leaders")
+        {
+            var mk = CachedMarket();
+            _uniHelp.Text = src == "demo" ? $"{n} demo names in the top fifth of a made-up market"
+                : mk is { } c ? $"Top fifth of the {Momentum.Group(c.List.Names.Count)} most-traded US stocks at $5 or more, {c.List.Session}: {n} names" +
+                                $"{(c.Built == LocalDay() ? "" : ", rebuilt on the next scan")}{eta}{over}"
+                : "The top fifth of the US market by momentum. Built from Massive when you scan: needs a saved Massive key (free).";
             return;
         }
         string vintage = CurrentUni() is "dow30" or "largecap"
@@ -998,8 +1043,8 @@ public partial class MainForm : Form
         {
             _empty.Visible = _results.Count == 0;
             _empty.Text = m == "discover"
-                ? "Nothing scanned yet.\r\n\r\n" + "Tidewatch reads price history for Elliott impulse structures and ranks what it finds by how cleanly the pattern fits.\r\n\r\n" + "  1.  Pick what to scan \u2014 a watchlist, a universe, or one symbol.\r\n" + "  2.  Press Scan. Demo mode works offline, with no key.\r\n" + "  3.  Open any card for the labeled chart, the rule checks and the Fibonacci table."
-                : "Nothing scanned yet.\r\n\r\n" + "Tidewatch reads price history for Elliott impulse structures and ranks what it finds by how cleanly the pattern fits.\r\n\r\n" + "  1.  Pick what to scan \u2014 a watchlist, a universe, or one symbol.\r\n" + "  2.  Press Scan. Demo mode works offline, with no key.\r\n" + "  3.  Open any card for the labeled chart, the rule checks and the Fibonacci table.";
+                ? "Nothing scanned yet.\r\n\r\n" + "Tidewatch ranks stocks by momentum and counts their Elliott waves, so you can study both readings together.\r\n\r\n" + "  1.  Pick what to scan \u2014 a watchlist, a universe, or one symbol.\r\n" + "  2.  Press Scan. Demo mode works offline, with no key.\r\n" + "  3.  Open any card for its momentum, the labeled chart, the rule checks and the Fibonacci table."
+                : "Nothing scanned yet.\r\n\r\n" + "Tidewatch ranks stocks by momentum and counts their Elliott waves, so you can study both readings together.\r\n\r\n" + "  1.  Pick what to scan \u2014 a watchlist, a universe, or one symbol.\r\n" + "  2.  Press Scan. Demo mode works offline, with no key.\r\n" + "  3.  Open any card for its momentum, the labeled chart, the rule checks and the Fibonacci table.";
             UpdateUniverseHelp();
         }
         FocusPrimaryField();
@@ -1031,6 +1076,7 @@ public partial class MainForm : Form
         // The grid is deliberately left flush left while results stream in (see CenterGrid),
         // so the one moment it can be balanced is here, when the scan stops. _busy is already
         // false by this point, which is what lets CenterGrid do its work.
+        if (!b && _mode != "explore" && _results.Any(r => r.View.Why == "busy")) RenderGrid();   // the scan's own list is complete now
         if (!b) CenterGrid();
     }
 
@@ -1045,7 +1091,7 @@ public partial class MainForm : Form
     void ResetMatches()
     {
         _cts?.Cancel();
-        _results.Clear();
+        _results.Clear(); _pool.Clear(); _meta = null;
         ClearGrid();
         _scanMeta.Text = "idle";
         _progress.Visible = false;
@@ -1053,15 +1099,15 @@ public partial class MainForm : Form
         {
             _empty.Visible = true;
             _empty.Text = _mode == "discover"
-                ? "Nothing scanned yet.\r\n\r\n" + "Tidewatch reads price history for Elliott impulse structures and ranks what it finds by how cleanly the pattern fits.\r\n\r\n" + "  1.  Pick what to scan \u2014 a watchlist, a universe, or one symbol.\r\n" + "  2.  Press Scan. Demo mode works offline, with no key.\r\n" + "  3.  Open any card for the labeled chart, the rule checks and the Fibonacci table."
-                : "Nothing scanned yet.\r\n\r\n" + "Tidewatch reads price history for Elliott impulse structures and ranks what it finds by how cleanly the pattern fits.\r\n\r\n" + "  1.  Pick what to scan \u2014 a watchlist, a universe, or one symbol.\r\n" + "  2.  Press Scan. Demo mode works offline, with no key.\r\n" + "  3.  Open any card for the labeled chart, the rule checks and the Fibonacci table.";
+                ? "Nothing scanned yet.\r\n\r\n" + "Tidewatch ranks stocks by momentum and counts their Elliott waves, so you can study both readings together.\r\n\r\n" + "  1.  Pick what to scan \u2014 a watchlist, a universe, or one symbol.\r\n" + "  2.  Press Scan. Demo mode works offline, with no key.\r\n" + "  3.  Open any card for its momentum, the labeled chart, the rule checks and the Fibonacci table."
+                : "Nothing scanned yet.\r\n\r\n" + "Tidewatch ranks stocks by momentum and counts their Elliott waves, so you can study both readings together.\r\n\r\n" + "  1.  Pick what to scan \u2014 a watchlist, a universe, or one symbol.\r\n" + "  2.  Press Scan. Demo mode works offline, with no key.\r\n" + "  3.  Open any card for its momentum, the labeled chart, the rule checks and the Fibonacci table.";
         }
     }
 
     // The desktop half of the fault the HTML app had: a FlowLayoutPanel left-aligns, so a
     // scan that returned one match left a 330px card against the left edge of a pane three
     // times that wide, with the rest of it empty. The HTML fix lets a lone card grow into
-    // the space; a CardControl is a fixed 330x172 and cannot, so the row is centred instead
+    // the space; a CardControl is a fixed 330x196 and cannot, so the row is centred instead
     // -- pad the grid by half of what the row does not use. The column count is capped at
     // the number of cards actually present, which is what makes one card centre rather than
     // sit at the left of a notional four-column row; once a row is genuinely full the
@@ -1078,8 +1124,8 @@ public partial class MainForm : Form
         // scan, and during one, stillness is worth more. SetBusy(false) centres it at the end.
         if (avail > 0 && n > 0 && !_busy)
         {
-            // Measured off a real card rather than hardcoded: the card is 330x172 today, but it
-            // has been resized twice already (150 -> 172 for the sparkline, then the risk line),
+            // Measured off a real card rather than hardcoded: the card is 330x196 today, but it
+            // has been resized three times already (for the sparkline, the risk line, then momentum),
             // and a constant here would have gone quietly wrong the next time it changes.
             var card = _grid.Controls[0];
             int slot = card.Width + card.Margin.Horizontal;
@@ -1106,7 +1152,7 @@ public partial class MainForm : Form
         _export.Enabled = false;
     }
 
-    string SortMode() => _sortSel.SelectedIndex switch { 1 => "confidence", 2 => "rr", 3 => "symbol", 4 => "edge", _ => "signal" };
+    string SortMode() => _sortSel.SelectedIndex switch { 1 => "confidence", 2 => "rr", 3 => "symbol", 4 => "edge", 5 => "momentum", _ => "signal" };
 
     // Ordering key. The primary and the tie-break are separate slots now rather than
     // packed into one double — the signal mode used to encode both as `rank*10 - conf`,
@@ -1124,6 +1170,9 @@ public partial class MainForm : Form
             "rr" => -(r.A!.Risk is { Live: true, Rr: not null } k ? k.Rr!.Value : -1),
             // The measured edge of the setup type over the market's own tendency (since
             // v1.16.0). Holds and setups with no track record sort last, as in the HTML app.
+            // By the return itself, which orders exactly as the rank does and splits its ties; a stock
+            // with no reading sorts last (since v1.25.0).
+            "momentum" => -(r.Mom?.Ret ?? -9),
             "edge" => -(r.A!.Evidence is { N: > 0, Rate: double rt, Base: double bs } ? rt - bs : -1),
             _ => SigRank[r.A!.Signal] * 10.0,
         },
@@ -1138,7 +1187,7 @@ public partial class MainForm : Form
     /// counted once, against the first filter that dropped it — the HTML app's rule and wording.</summary>
     sealed class Hidden
     {
-        public int Signal, Strength, Stage, Dates, Liquidity, Jumps;
+        public int Signal, Strength, Stage, Dates, Liquidity, Jumps, Momentum;
         public void Add(string why)
         {
             switch (why)
@@ -1160,7 +1209,8 @@ public partial class MainForm : Form
             if (Dates > 0) parts.Add($"{Dates} by date range");
             if (Liquidity > 0) parts.Add($"{Liquidity} by liquidity");
             if (Jumps > 0) parts.Add($"{Jumps} by jump check");
-            int n = Signal + Strength + Stage + Dates + Liquidity + Jumps;
+            if (Momentum > 0) parts.Add($"{Momentum} by momentum");
+            int n = Signal + Strength + Stage + Dates + Liquidity + Jumps + Momentum;
             return n > 0 ? $" · {n} hidden by your filters ({string.Join(", ", parts)})" : "";
         }
     }
@@ -1206,6 +1256,148 @@ public partial class MainForm : Form
         finally { SetBusy(false); }
     }
 
+    // ============================================================ momentum on the results (since v1.25.0)
+    //
+    // A rank depends on the list it is taken from, and "this scan" is not complete until the scan is. So
+    // the rank, the momentum filter and the sort are read when the results are drawn, not when a stock is
+    // scanned: changing what to rank against, or a chip, redraws at once and scans nothing again. The
+    // HTML app's POOL, momView, shownResults, showMeta and readyMarket.
+
+    readonly List<double> _pool = new();         // the year's return of every stock this scan read, filtered out or not
+    string _marketNote = "";                     // why there is no market list, when a scan tried to build one
+    sealed record ScanMeta(string Lead, Hidden Hid, bool Plain, string Tail);
+    ScanMeta? _meta;                             // the finished scan line, kept in parts so a chip can recount it
+    (string Built, Providers.MarketList List)? _market;
+    bool _marketRead;
+    MarketRef? _marketRef, _demoRef;
+
+    CheckBox[] MomChips => new[] { _momTop, _momMid, _momBottom, _momNone };
+    static readonly string[] MomBands = { "top", "middle", "bottom", "none" };
+    static string LocalDay() => DateTime.Now.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The saved market list, unless it is over a week old: then it says too little about today.</summary>
+    (string Built, Providers.MarketList List)? CachedMarket()
+    {
+        if (!_marketRead) { _market = Storage.LoadMarket(); _marketRead = true; _marketRef = null; }
+        string floor = DateTime.UtcNow.AddDays(-8).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        return _market is { } m && string.CompareOrdinal(m.List.Session, floor) >= 0 ? m : null;
+    }
+
+    MarketRef? MarketFor(string src)
+    {
+        if (src == "demo") return _demoRef ??= new MarketRef(Momentum.DemoMarket(), null, true);
+        if (CachedMarket() is not { } m) return null;
+        return _marketRef ??= new MarketRef(m.List.Names.Select(r => r.Ret).ToArray(), m.List.Session, false);
+    }
+
+    MomentumView ViewOf(MomentumFacts? f, string src, bool explore = false) =>
+        Momentum.View(f, _momAgainst.SelectedIndex != 1, MarketFor(src), explore ? null : _pool, _busy);
+
+    /// <summary>The top fifth of the market list, best first: the Momentum leaders universe.</summary>
+    List<string> Leaders(string src)
+    {
+        if (MarketFor(src) is not { } m) return new List<string>();
+        var names = src == "demo"
+            ? Universes.Dow30.Concat(Universes.LargeCap).Distinct()
+                .Select(t => (T: t, Ret: Momentum.Of(Momentum.DemoYear(t).Select(p => p.Price).ToList()).Ret ?? -9)).OrderByDescending(x => x.Ret)
+            : CachedMarket()!.Value.List.Names.Select(r => (T: r.Ticker, r.Ret));
+        return names.Where(x => Momentum.Rank(x.Ret, m.Returns) >= 80).Select(x => x.T).ToList();
+    }
+
+    /// <summary>The results the momentum chips let through; an error has no momentum to filter on.</summary>
+    bool Passes(ScanResult r)
+    {
+        if (r.Error != null || r.View.Why == "busy") return true;
+        return MomChips[Array.IndexOf(MomBands, Momentum.Band(r.View))].Checked;
+    }
+    List<ScanResult> ShownResults() => _results.Where(Passes).ToList();
+
+    void RefreshViews() { foreach (var r in _results) if (r.Error == null) r.View = ViewOf(r.Mom, r.Src); }
+
+    void ShowMeta()
+    {
+        if (_meta is not { } m) return;
+        int all = _results.Count(r => r.Error == null), n = ShownResults().Count(r => r.Error == null);
+        m.Hid.Momentum = all - n;
+        _scanMeta.Text = $"{m.Lead} · {n} match{(n == 1 ? "" : "es")}{(m.Plain ? "" : ChangedText() + m.Hid)}{m.Tail}{_quoteNote}";
+    }
+
+    void UpdateMomentumHelp()
+    {
+        string src = CurrentSrc();
+        _momHelp.Text = _momAgainst.SelectedIndex == 1 ? $"The stocks in one scan, {Momentum.Min} or more."
+            : src == "demo" ? "Demo ranks against a made-up market of 1,000 stocks."
+            : CachedMarket() is { } m ? $"{Momentum.Group(m.List.Names.Count)} most-traded US stocks at $5 or more, {m.List.Session}."
+            : MassiveKey().Length > 0 ? "Built from Massive on your next scan, then kept for the day."
+            : "Needs a saved Massive key (free). Until then, stocks are ranked within the scan.";
+    }
+
+    void RedrawMomentum()
+    {
+        if (_loading) return;
+        SavePrefsFromUi();
+        UpdateMomentumHelp();
+        if (_results.Count > 0) { RenderGrid(); ShowMeta(); }
+    }
+
+    string MassiveKey()
+    {
+        string key = Storage.LoadKey("massive");
+        return key.Length > 0 ? key : CurrentSrc() == "massive" ? _apiKey.Text.Trim() : "";
+    }
+
+    /// <summary>Before a scan: today's market list, when the ranking wants one and a key can build it.
+    /// Never fatal to a scan that only wants ranks; the leaders universe has nothing to scan without it,
+    /// so there it is. At most once a day; which tickers are common stock, once in 30.</summary>
+    async Task<bool> ReadyMarket(string source, string? to, bool must)
+    {
+        _marketNote = "";
+        string today = LocalDay(), key = MassiveKey();
+        if (source == "demo" || (!must && (_momAgainst.SelectedIndex == 1 || key.Length == 0
+                                           || (to != null && string.CompareOrdinal(to, today) < 0)))) return true;
+        if (CachedMarket() is { } c && c.Built == today) return true;
+        if (key.Length == 0)
+        {
+            _scanMeta.Text = "The market list is built from Massive. Choose Massive as the data source, paste your free key, " +
+                             "tick Remember, then scan from any source.";
+            return false;
+        }
+        var ct = NewScanToken();
+        SetBusy(true);
+        void Note(string what) => _scanMeta.Text = $"building today\u2019s market list from Massive · {what}…";
+        try
+        {
+            var saved = Storage.LoadCommon();
+            string monthAgo = DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            HashSet<string> common;
+            if (saved != null && string.CompareOrdinal(saved.Built, monthAgo) > 0) common = saved.Tickers.Split(',').ToHashSet();
+            else
+                try
+                {
+                    common = await Providers.CommonStocks(key, n => Spend("massive", n), Note, ct);
+                    Storage.SaveCommon(new Storage.CommonCache
+                    {
+                        Built = DateTime.UtcNow.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), Tickers = string.Join(",", common),
+                    });
+                }
+                catch (Exception e) when (e is not OperationCanceledException && saved != null) { common = saved.Tickers.Split(',').ToHashSet(); }   // an old list beats none
+            var list = await Providers.BuildMarket(key, common, n => Spend("massive", n), Note, ct);
+            Storage.SaveMarket(today, list);
+            _market = (today, list); _marketRead = true; _marketRef = null;
+            UpdateUniverseHelp();
+            if (source == "massive") await Sleep(Providers.Get("massive").PaceMs, ct);     // the scan spends from the same 5 a minute
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e)
+        {
+            if (must) { _scanMeta.Text = e.Message; return false; }
+            _marketNote = $" · no market list today ({(e.Message.Length > 70 ? e.Message[..70] : e.Message)})";
+        }
+        finally { SetBusy(false); }
+        if (ct.IsCancellationRequested) { _scanMeta.Text = "stopped"; return false; }
+        return true;
+    }
+
     string _quoteNote = "";
 
     /// <summary>After a scan, a live quote for each match in the order shown (since v1.22.0, opt in):
@@ -1217,7 +1409,7 @@ public partial class MainForm : Form
         if (!_liveQuotes.Checked || !Providers.QuotesAvailable(source)) return;
         var p = Providers.Get(source);
         string mode = SortMode();
-        var list = _results.Where(r => r.Error == null && r.A != null && r.Series is { Count: > 0 })
+        var list = ShownResults().Where(r => r.Error == null && r.A != null && r.Series is { Count: > 0 })
             .OrderBy(r => SortKey(r, mode), Comparer<(int, double, double, string)>.Create(Cmp)).ToList();
         int done = 0, failed = 0;
         string stopped = "";
@@ -1310,6 +1502,8 @@ public partial class MainForm : Form
     void PushAndRender(ScanResult r)
     {
         _results.Add(r);
+        if (r.Error == null) r.View = ViewOf(r.Mom, r.Src);
+        if (!Passes(r)) { if (_grid.Controls.Count == 0) ShowNoMomentum(); return; }
         string mode = SortMode();
         var key = SortKey(r, mode);
         int at = _grid.Controls.Count;
@@ -1329,7 +1523,8 @@ public partial class MainForm : Form
     void RenderGrid()
     {
         string mode = SortMode();
-        var sorted = _results.OrderBy(r => SortKey(r, mode), Comparer<(int, double, double, string)>.Create(Cmp)).ToList();
+        RefreshViews();
+        var sorted = ShownResults().OrderBy(r => SortKey(r, mode), Comparer<(int, double, double, string)>.Create(Cmp)).ToList();
         var scroll = _grid.AutoScrollPosition;
         _grid.SuspendLayout();
         ClearGrid();
@@ -1338,14 +1533,21 @@ public partial class MainForm : Form
         CenterGrid();
         _grid.AutoScrollPosition = new Point(-scroll.X, -scroll.Y);
         _empty.Visible = _results.Count == 0 && _mode != "explore";
-        _export.Enabled = _results.Any(x => x.Error == null);
+        if (sorted.Count == 0 && _results.Count > 0) ShowNoMomentum();
+        _export.Enabled = sorted.Any(x => x.Error == null);
+    }
+
+    void ShowNoMomentum()
+    {
+        _empty.Visible = _mode != "explore";
+        _empty.Text = "No matches with those momentum filters. Change them under Show momentum; nothing is scanned again.";
     }
 
     // A scan is transient — run the next one and the last one is gone. Six months in,
     // that's the difference between a tool you can keep notes from and one you can't.
     void ExportCsv()
     {
-        var rows = _results.Where(r => r.Error == null && r.A != null).ToList();
+        var rows = ShownResults().Where(r => r.Error == null && r.A != null).ToList();
         if (rows.Count == 0) { _scanMeta.Text = "nothing to export"; return; }
         using var dlg = new SaveFileDialog
         {
@@ -1369,7 +1571,8 @@ public partial class MainForm : Form
         // negative when the projection ran below zero — same withholding as the UI.
         sb.AppendLine("symbol,company,price,signal,strength,pattern_fit_pct,stage,tentative,wave_position," +
                       "wave4_end,wave5_end,wave5_target,stop,invalidation,target,risk_reward,live,rationale," +
-                      "dollar_volume_20d,thin,penny,jumps,last_jump,changed_since_last_scan,live_price,live_vs_levels");
+                      "dollar_volume_20d,thin,penny,jumps,last_jump,changed_since_last_scan,live_price,live_vs_levels," +
+                      "momentum_return_pct,momentum_rank,momentum_fifth,momentum_ranked_against");
         string mode = SortMode();
         foreach (var r in rows.OrderBy(r => SortKey(r, mode), Comparer<(int, double, double, string)>.Create(Cmp)))
         {
@@ -1396,6 +1599,10 @@ public partial class MainForm : Form
                 Q(r.Since?.Text),
                 r.Quote is { Price: > 0 } lq ? Fmt.Num(lq.Price) : "",
                 r.QuoteRead?.State ?? "",
+                r.View.Ret is double mr ? Fmt.ToFixed(mr * 100, 1) : "",
+                r.View.Rank is int mk ? mk.ToString(inv) : "",
+                r.View.Fifth is int mf ? Momentum.Fifths[mf] : "",
+                r.View.Rank != null ? Q(Momentum.Against(r.View)) : "",
             }));
         }
         try
@@ -1479,10 +1686,11 @@ public partial class MainForm : Form
 
         string today = DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
         string? fetchTo = ranged ? (to ?? today) : null;   // deep history ending at `to`, keep lead-in
+        if (!await ReadyMarket(source, to, must: false)) return;
         var ct = NewScanToken();
         SetBusy(true);
         _empty.Visible = false;
-        _results.Clear(); ClearGrid();
+        _results.Clear(); _pool.Clear(); _meta = null; ClearGrid();
         int scanned = 0, hits = 0, errStreak = 0;
         var hid = new Hidden();
         var last = Storage.LoadScans();
@@ -1501,7 +1709,8 @@ public partial class MainForm : Form
             try
             {
                 Spend(source, 1);
-                var series = await Task.Run(() => Providers.FetchSeries(source, sym, key, null, fetchTo, ct), ct);
+                var bars = await Task.Run(() => Providers.FetchSeries(source, sym, key, null, fetchTo, ct), ct);
+                var series = Providers.WaveBars(source, bars, ranged);
                 if (ct.IsCancellationRequested) break;
                 errStreak = 0;
                 if (series.Count < 25) PushAndRender(new ScanResult { Sym = sym, Error = $"only {series.Count} sessions (need ~25+)" });
@@ -1514,7 +1723,9 @@ public partial class MainForm : Form
                         var tape = Tape.Check(series);
                         string? why = FilterMiss(a, tape, F);
                         var (since, sinceAt) = Remember(last, MemKey(source, pct, depth, sym), a, series);
-                        if (why == null) { hits++; PushAndRender(new ScanResult { Sym = sym, Series = series, A = a, Tape = tape, Src = source, Since = since, SinceAt = sinceAt }); }
+                        var mom = Providers.MomentumFor(source, sym, bars, ranged ? to : null, CachedMarket()?.List);
+                        if (mom.Ret is double mret) _pool.Add(mret);
+                        if (why == null) { hits++; PushAndRender(new ScanResult { Sym = sym, Series = series, A = a, Tape = tape, Src = source, Since = since, SinceAt = sinceAt, Mom = mom }); }
                         else hid.Add(why);
                     }
                 }
@@ -1554,11 +1765,11 @@ public partial class MainForm : Form
         Storage.SaveScans(last);
         _quoteNote = "";
         if (!aborted && stoppedWhy == null) await FetchQuotes(source, key, ct);
-        _scanMeta.Text = stoppedWhy != null
-            ? $"{Stamp()} · {scanned} scanned · {hits} match{(hits == 1 ? "" : "es")} · {stoppedWhy}"
-            : $"{Stamp()} · {scanned} scanned · {hits} match{(hits == 1 ? "" : "es")}{ChangedText()}{hid}{(errs > 0 ? $" · {errs} error{(errs == 1 ? "" : "s")}" : "")}{(aborted ? " · stopped" : "")}{_quoteNote}";
+        _meta = new ScanMeta($"{Stamp()} · {scanned} scanned", hid, stoppedWhy != null, stoppedWhy != null ? $" · {stoppedWhy}"
+            : $"{(errs > 0 ? $" · {errs} error{(errs == 1 ? "" : "s")}" : "")}{(aborted ? " · stopped" : "")}{_marketNote}");
         _progress.Visible = false;
         SetBusy(false);
+        ShowMeta();
     }
 
     // Results on screen can be minutes or hours old; stamp them so a stale grid
@@ -1572,6 +1783,8 @@ public partial class MainForm : Form
         double pct = _thr.Value / 2.0; int depth = _depth.Value;
         int batchSize = Math.Max(1, Math.Min(int.TryParse(_batch.Text, out var bz) ? bz : p.Batch, p.PerMin ?? 50));
         if (CurrentUni() == "penny" && !await EnsurePennyUniverse()) return;
+        if (p.NeedsKey && key.Length == 0) { _scanMeta.Text = "API key required for live data"; return; }
+        if (!await ReadyMarket(source, DateOf(_to), must: CurrentUni() == "leaders")) return;
         var universe = CurrentUniverse();
         string? from = DateOf(_from), to = DateOf(_to);
         bool ranged = from != null || to != null;
@@ -1592,7 +1805,7 @@ public partial class MainForm : Form
         var ct = NewScanToken();
         SetBusy(true);
         _empty.Visible = false;
-        _results.Clear(); ClearGrid();
+        _results.Clear(); _pool.Clear(); _meta = null; ClearGrid();
         int scanned = 0, hits = 0, errStreak = 0;
         var hid = new Hidden();
         string? stoppedWhy = null;
@@ -1666,14 +1879,17 @@ public partial class MainForm : Form
             {
                 scanned++;
                 if (!fetched.TryGetValue(sym, out var f) || f.Error != null || f.Series == null || f.Series.Count < 25) continue;
+                var series = Providers.WaveBars(source, f.Series, ranged);
                 Analysis? a;
-                try { a = await Task.Run(() => Engine.Analyze(f.Series, pct, depth), ct); } catch { continue; }
-                var tape = Tape.Check(f.Series);
+                try { a = await Task.Run(() => Engine.Analyze(series, pct, depth), ct); } catch { continue; }
+                var tape = Tape.Check(series);
                 string? why = FilterMiss(a, tape, F);
-                var (since, sinceAt) = Remember(last, MemKey(source, pct, depth, sym), a, f.Series);
+                var (since, sinceAt) = Remember(last, MemKey(source, pct, depth, sym), a, series);
+                var mom = Providers.MomentumFor(source, sym, f.Series, ranged ? to : null, CachedMarket()?.List);
+                if (mom.Ret is double mret) _pool.Add(mret);
                 if (why != null) { hid.Add(why); continue; }
                 hits++;
-                PushAndRender(new ScanResult { Sym = sym, Series = f.Series, A = a, Tape = tape, Src = source, Since = since, SinceAt = sinceAt });
+                PushAndRender(new ScanResult { Sym = sym, Series = series, A = a, Tape = tape, Src = source, Since = since, SinceAt = sinceAt, Mom = mom });
             }
             Progress(scanned, universe.Count - offset,
                 $"{hits} match{(hits == 1 ? "" : "es")} · ~{Storage.QuotaUsedToday(source)}/{cap} reqs today");
@@ -1708,9 +1924,10 @@ public partial class MainForm : Form
         Storage.SaveScans(last);
         _quoteNote = "";
         if (!ct.IsCancellationRequested && stoppedWhy == null) await FetchQuotes(source, key, ct);
-        _scanMeta.Text = $"{Stamp()} · {scanned} screened · {hits} match{(hits == 1 ? "" : "es")}{ChangedText()}{hid}{(aborted ? " · stopped" : "")}{(stoppedWhy != null ? " · " + stoppedWhy : "")}{_quoteNote}";
+        _meta = new ScanMeta($"{Stamp()} · {scanned} screened", hid, false, $"{(aborted ? " · stopped" : "")}{(stoppedWhy != null ? " · " + stoppedWhy : "")}{_marketNote}");
         _progress.Visible = false;
         SetBusy(false);
+        ShowMeta();
     }
 
     async Task RunExplore()
@@ -1752,7 +1969,10 @@ public partial class MainForm : Form
             catch { ana = null; }
             var tape = Tape.Check(series);
             _exChart.Wave = ana; _exChart.Tape = tape;
-            _exResult = ana == null ? null : new ScanResult { Sym = sym, Series = series, A = ana, Tape = tape, Src = source };
+            var mom = Providers.MomentumFor(source, sym, series, to, CachedMarket()?.List);
+            var momView = ViewOf(mom, source, explore: true);
+            _exMom.Set(momView);
+            _exResult = ana == null ? null : new ScanResult { Sym = sym, Series = series, A = ana, Tape = tape, Src = source, Mom = mom, View = momView };
             ShowExCall(ana, tape);
             _exChart.SetData(data);
             RenderExStats(data);

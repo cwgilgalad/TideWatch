@@ -22,7 +22,27 @@ public static class AppInfo
 
     public static readonly Release[] Changelog =
     {
-        new("1.24.0", "2026-12-30", true, new[]
+        new("1.25.0", "2026-12-30", true, new[]
+        {
+            "Momentum, beside the wave count. Tidewatch now ranks stocks by momentum and counts their Elliott waves, so " +
+            "you can study both readings together. Momentum is the price change over the past year, leaving out the latest " +
+            "month. Every card shows the rank out of 100, with one of five blocks lit for its fifth of the market. The " +
+            "detail window shows the year it was measured on, then the wave count, and one line that says so when the two disagree.",
+            "There is no combined score, and no wave count has changed. Momentum never feeds the signal, the strength, the " +
+            "fit or the count. In our own test on 466 large US companies from 1991 to 2015, the top fifth did 0.22% better " +
+            "per 40-day trade after costs, which is small enough to be luck. The guide has the figures.",
+            "Ranked against the US market. With a saved Massive key (free), a scan on any source builds a list of the 1,000 " +
+            "most-traded US common stocks at $5 or more, once a day. Without one, stocks are ranked within the scan when it " +
+            "has 20 or more. Two new settings in the rail choose between them and filter by fifth, on the results already on screen.",
+            "Momentum leaders, a new universe: the top fifth of that market list, about 200 stocks, for the wave count to read.",
+            "New sort, Momentum rank, four new columns at the end of the CSV, and the same momentum line in Explore. Twelve " +
+            "Data scans load 260 days instead of 240, at the same cost, because a year needs 253; the wave count still " +
+            "reads the last 240. Result cards are 196px tall where they were 172px.",
+            "The old reading called momentum, which compares RSI at waves 3 and 5, is now called RSI, wave 5 against wave 3, " +
+            "so the word means one thing. The guide has a new chapter, Momentum: which stocks are leading.",
+            "The detail window's Data check called Massive's prices synthetic. They are real and split-adjusted, and it says so now.",
+        }),
+        new("1.24.0", "2026-12-30", false, new[]
         {
             "Tidewatch has an icon: waves 1 to 4 in cyan, wave 5 still to come in magenta, and the tide under them. " +
             "It is on the exe, on every window's title bar and on the taskbar.",

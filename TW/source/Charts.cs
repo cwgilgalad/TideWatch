@@ -17,6 +17,8 @@ public class ScanResult
     public string? QuoteError;
     public QuoteReading? QuoteRead;     // that quote against the count's own levels
     public string Src = "";       // the provider it came from: the words for a jump depend on it
+    public MomentumFacts? Mom;    // the year's change, from the stock's own prices or the market list (since v1.25.0)
+    public MomentumView View = new();   // that reading beside the list it is ranked against, as last worked out
 }
 
 // Shared chart chrome: ISO-date formatting and the tick spacing both charts use
@@ -74,6 +76,189 @@ static class Axis
             g.DrawString(text, font, b, x + 7, ty);
             ty += g.MeasureString(text, font).Height;
         }
+    }
+}
+
+// ============================================================
+// Momentum (since v1.25.0): the strip a card and Explore carry, the detail's big rank, and the year the
+// reading comes from. Five blocks are five fifths of the list, and one is lit. Plain ink, never a signal
+// colour: this says how a stock has done next to others, not which way to trade it.
+// ============================================================
+static class MomentumArt
+{
+    public static void Ruler(Graphics g, int? fifth, float x, float y, float w, float h, float gap)
+    {
+        using var off = new SolidBrush(Theme.Hair2);
+        using var on = new SolidBrush(Theme.Txt);
+        for (int i = 0; i < 5; i++)
+        {
+            using var path = Theme.RoundedRect(new RectangleF(x + i * (w + gap), y, w, h), Math.Min(3, h / 3));
+            g.FillPath(i == fifth ? on : off, path);
+        }
+    }
+
+    /// <summary>One line, 20 px tall: the word, the lit block, the rank and the year's change; or what is
+    /// missing. The text steps down a size where a scaled desktop leaves it no room, as the risk line does. Returns whether it fitted.</summary>
+    public static bool Strip(Graphics g, MomentumView v, float x, float y, float w)
+    {
+        using var muted = new SolidBrush(Theme.Muted);
+        using var faint = new SolidBrush(Theme.Faint);
+        using var txt = new SolidBrush(Theme.Txt);
+        string ret = v.Ret is double r ? Momentum.Pct(r) : "", note = Momentum.Note(v);
+        Font f = Theme.Mono(8.5f), bold = Theme.Mono(9.5f, FontStyle.Bold);
+        bool fits = false;
+        foreach (float pt in new[] { 8.5f, 8f, 7.5f, 7f, 6.5f, 6f, 5.5f })
+        {
+            f = Theme.Mono(pt);
+            float need = v.Rank != null
+                ? g.MeasureString("Momentum", f).Width + 72 + g.MeasureString(v.Rank + ret, f).Width + 16
+                : g.MeasureString("Momentum" + ret + note, f).Width + 16;
+            if (fits = need <= w) break;
+        }
+        float dy = (bold.GetHeight(g) - f.GetHeight(g)) * 0.75f;
+        g.DrawString("Momentum", f, muted, x, y + dy);
+        float at = x + g.MeasureString("Momentum", f).Width + 4;
+        if (v.Rank is int rank)
+        {
+            Ruler(g, v.Fifth, at, y + 5, 10, 6, 2);
+            at += 5 * 12 + 4;
+            g.DrawString(rank.ToString(CultureInfo.InvariantCulture), bold, v.Fifth is 0 or 4 ? txt : muted, at, y);
+            g.DrawString(ret, f, muted, new RectangleF(x, y + dy, w, 18), Theme.Right);
+        }
+        else
+        {
+            if (ret.Length > 0) g.DrawString(ret, f, muted, at, y + dy);
+            g.DrawString(note, f, faint, new RectangleF(x, y + dy, w, 18), Theme.Right);
+        }
+        return fits;
+    }
+
+    public static string Spoken(MomentumView v) => v.Rank is int r ? $" Momentum rank {r} of 100." : " No momentum rank.";
+}
+
+/// <summary>The strip by itself, for Explore's header.</summary>
+sealed class MomentumStrip : Control
+{
+    MomentumView? _v;
+    public MomentumStrip()
+    {
+        DoubleBuffered = true; BackColor = Theme.Bg; Size = new Size(330, 22);
+        AccessibleRole = AccessibleRole.StaticText;
+    }
+    public void Set(MomentumView? v)
+    {
+        _v = v; Visible = v != null;
+        AccessibleName = v == null ? "" : Momentum.Sentence(v);
+        Invalidate();
+    }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+        if (_v != null) MomentumArt.Strip(e.Graphics, _v, 0, 2, Width - 4);
+    }
+}
+
+/// <summary>The detail's head: the rank large, its fifth lit and named beside it.</summary>
+sealed class MomentumHead : Control
+{
+    readonly MomentumView _v;
+    public MomentumHead(MomentumView v)
+    {
+        _v = v;
+        DoubleBuffered = true; BackColor = Theme.Panel;
+        // measured, not fixed: the font is in points, so it grows with the desktop's scaling
+        var num = TextRenderer.MeasureText("99", Theme.Disp(30f, FontStyle.Bold));
+        Size = new Size(num.Width + 400, num.Height + 2);
+        AccessibleRole = AccessibleRole.StaticText;
+        AccessibleName = $"Momentum rank {v.Rank} of 100, {Momentum.Fifths[v.Fifth ?? 0].ToLowerInvariant()}";
+    }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        var g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        using var txt = new SolidBrush(Theme.Txt);
+        using var muted = new SolidBrush(Theme.Muted);
+        Font big = Theme.Disp(30f, FontStyle.Bold), small = Theme.Mono(9f), name = Theme.Disp(9.5f, FontStyle.Bold);
+        string rank = (_v.Rank ?? 0).ToString(CultureInfo.InvariantCulture);
+        g.DrawString(rank, big, txt, -4, 0);
+        float x = g.MeasureString(rank, big).Width - 6;
+        g.DrawString("of 100", small, muted, x, big.GetHeight(g) - small.GetHeight(g) * 1.6f);
+        x += g.MeasureString("of 100", small).Width + 14;
+        float mid = Height / 2f;
+        MomentumArt.Ruler(g, _v.Fifth, x, mid - 14, 34, 10, 4);
+        g.DrawString(Momentum.Fifths[_v.Fifth ?? 0], name, txt, x - 3, mid + 1);
+    }
+}
+
+/// <summary>The year the reading comes from: the measured stretch solid and shaded, the latest month
+/// dashed and marked as left out. The HTML app's yearSVG.</summary>
+sealed class YearChart : Control
+{
+    readonly List<SeriesPoint> _s;
+    public YearChart(string sym, List<SeriesPoint> bars)
+    {
+        _s = bars;
+        DoubleBuffered = true; BackColor = Theme.Bg; Size = new Size(600, 190);
+        SetStyle(ControlStyles.ResizeRedraw, true);
+        AccessibleRole = AccessibleRole.Graphic;
+        int end = bars.Count - 1 - Momentum.Skip;
+        AccessibleName = $"One year of {sym} prices. Momentum runs from {Fmt.Price(bars[0].Price)} a year ago to {Fmt.Price(bars[end].Price)} a month ago. The latest month is left out.";
+    }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        base.OnPaint(e);
+        var g = e.Graphics;
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        int n = _s.Count, end = n - 1 - Momentum.Skip;
+        const float L = 10, R = 10, T = 28, B = 26;
+        float w = Width - L - R, h = Height - T - B;
+        if (n < 2 || w < 40 || h < 20) return;
+        double lo = _s.Min(p => p.Price), hi = _s.Max(p => p.Price), pad = (hi - lo) * 0.1;
+        if (pad <= 0) pad = 1;
+        lo -= pad * 1.7; hi += pad;                // room under a low start for its price
+        float X(int i) => L + (float)(i / (double)(n - 1)) * w;
+        float Y(double v) => T + (float)(1 - (v - lo) / (hi - lo)) * h;
+        var font = Theme.Mono(8f);
+        using var txt = new SolidBrush(Theme.Txt);
+        using var muted = new SolidBrush(Theme.Muted);
+        using var faint = new SolidBrush(Theme.Faint);
+        using (var shade = new SolidBrush(Theme.WithAlpha(Theme.Txt, 0.045))) g.FillRectangle(shade, X(0), T - 6, X(end) - X(0), h + 12);
+        using (var grid = new Pen(Theme.Hair))
+        {
+            float lastRight = float.MinValue;
+            foreach (int i in Axis.Ticks(0, n - 1, w))
+            {
+                string lab = Axis.Short(_s[i].Date, true);
+                float lw = g.MeasureString(lab, font).Width, lx = Math.Clamp(X(i) - lw / 2, 0, Width - lw);
+                if (lab.Length == 0 || lx < lastRight + 6) continue;
+                g.DrawLine(grid, X(i), T - 6, X(i), Height - B + 6);
+                g.DrawString(lab, font, faint, lx, Height - B + 8);
+                lastRight = lx + lw;
+            }
+        }
+        g.DrawString("measured", font, muted, X(0) + 2, 5);
+        g.DrawString("left out", font, faint, new RectangleF(0, 5, Width - R, 18), Theme.Right);
+        PointF[] Pts(int a, int z) => Enumerable.Range(a, z - a + 1).Select(i => new PointF(X(i), Y(_s[i].Price))).ToArray();
+        using (var dash = new Pen(Theme.Faint, 1.4f) { DashStyle = DashStyle.Dash }) g.DrawLines(dash, Pts(end, n - 1));
+        using (var line = new Pen(Theme.Txt, 1.7f) { LineJoin = LineJoin.Round }) g.DrawLines(line, Pts(0, end));
+        float y0 = Y(_s[0].Price), y1 = Y(_s[end].Price);
+        using (var hole = new SolidBrush(Theme.Bg))
+        using (var ring = new Pen(Theme.Txt, 2))
+            foreach (var (cx, cy) in new[] { (X(0), y0), (X(end), y1) })
+            {
+                g.FillEllipse(hole, cx - 4, cy - 4, 8, 8);
+                g.DrawEllipse(ring, cx - 4, cy - 4, 8, 8);
+            }
+        string p0 = Fmt.Price(_s[0].Price), p1 = Fmt.Price(_s[end].Price);
+        float th = font.GetHeight(g), pw = g.MeasureString(p1, font).Width;
+        g.DrawString(p0, font, txt, X(0) + 7, y1 < y0 ? y0 + 4 : y0 - th - 5);
+        // the end price sits clear of the line near it
+        var near = _s.Skip(Math.Max(0, end - (int)Math.Ceiling((pw + 12) / w * n))).Take((int)Math.Ceiling((pw + 12) / w * n) + 1).Select(p => Y(p.Price)).ToList();
+        float py = y1 < y0 ? Math.Max(T - 4, near.Min() - th - 5) : Math.Min(Height - B - th + 2, near.Max() + 5);
+        g.DrawString(p1, font, txt, X(end) - pw - 5, py);
     }
 }
 

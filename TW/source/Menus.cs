@@ -217,7 +217,7 @@ public partial class MainForm
 
     void ShowAbout() => ShowText("About Tidewatch",
         $"Tidewatch v{AppInfo.AppVersion}{Environment.NewLine}"
-        + $"Recursive Elliott-wave scanner{Environment.NewLine}"
+        + $"Momentum and Elliott-wave scanner{Environment.NewLine}"
         + $"By {AppInfo.Author}. MIT License.{Environment.NewLine}{Environment.NewLine}"
         + $"The desktop half of a pair. The browser app and this one run the same engine, and a "
         + $"fixture suite of some 29,000 checks is what keeps that a fact rather than an "
