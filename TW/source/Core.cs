@@ -125,8 +125,7 @@ public class Analysis
     public WaveStructure? DisplayStruct;
     public string Stage = "other";           // "complete" | "approaching" | "other"
     public List<SubwaveGroup> Subwaves = new();
-    public string Signal = "HOLD";           // "BUY" | "SELL" | "HOLD"
-    public string Strength = "low";          // "strong" | "moderate" | "low"
+    public string Signal = "HOLD";           // "BUY" | "SELL" | "HOLD"; on screen, PatternRecord.Word
     public string WavePosition = "";
     public string Rationale = "";
     public bool Tentative;                   // signal hinges on the still-forming (provisional) last pivot
@@ -138,7 +137,7 @@ public class Analysis
     public string? W4Date;
     public double? W5TargetOut;
 
-    // --- practitioner layer (additive; none of it feeds signal / strength / confidence) ---
+    // --- practitioner layer (additive; none of it feeds signal / confidence) ---
     public RiskRead? Risk;
     public List<FibPrice> FibLevels = new();
     public List<Guideline> Guidelines = new();
@@ -498,18 +497,17 @@ public static class Engine
         };
     }
 
-    // ================= MEASURED EVIDENCE (since v1.16.0) =================
-    // Strong / Moderate / Low used to be read off Confidence, a hand-blended pattern-fit score
-    // that, walked forward on real tape, predicted nothing. The tier now comes from what each
-    // KIND of setup actually did afterwards: from the scan's last close, did price move one swing
-    // threshold in the call's direction before one swing against it, within 40 bars
-    // (log-symmetric barriers, so a random walk scores 50%)? The bar to clear is the market's own
-    // tendency (Calibration.Base), not 50%. Exact port of the JS block above `CALIBRATION`;
+    // ================= THE RECORD OF EACH KIND OF SETUP =================
+    // What each KIND of setup did next, measured twice, and shown as it came out: from the scan's last
+    // close, did price move one swing threshold in the call's direction before one swing against it,
+    // within 40 bars (log-symmetric barriers, so a random walk scores 50%)? The bar to clear is the
+    // market's own tendency (Calibration.Base), not 50%. From v1.16.0 to v1.25.0 the first record was
+    // also turned into a Strong / Moderate / Low label; the second one, PatternRecord.Long, did not find the
+    // edge those labels claimed, so there is no label. Exact port of the JS block above `CALIBRATION`;
     // the counts are measured by `py TW/smoke/engine_study.py --calibrate`, never tuned.
     public static class Calibration
     {
-        // Per half: samples ending before 2024 (N1, K1) and from 2024 on (N2, K2). A Strong tier
-        // must beat the market in EACH half on its own — one regime can manufacture an edge.
+        // Per half: samples ending before 2024 (N1, K1) and from 2024 on (N2, K2).
         public static readonly (int N1, int K1, int N2, int K2) Base = (2747, 1486, 4919, 2678);
         public static readonly Dictionary<string, (int N1, int K1, int N2, int K2)> Setups = new()
         {
@@ -559,19 +557,12 @@ public static class Engine
         return new Evidence { Setup = key, N = n, Rate = (double)k / n, Base = bas, Lo = lo, Hi = hi, Held = held };
     }
 
-    public static string StrengthFromEvidence(Evidence? ev)
-    {
-        if (ev == null || ev.N < 100) return "low";
-        if (ev.N >= 200 && ev.Lo > ev.Base && ev.Held) return "strong";
-        return ev.Rate > ev.Base ? "moderate" : "low";
-    }
-
     // --- structure -> trading signal hypothesis ---
-    // NOTE: the `strength` this returns is advisory intent only; the authoritative label is
-    // derived from the measured evidence for the call's setup type in Analyze.
+    // BUY / SELL / HOLD are the engine's own values, kept because every fixture is pinned to them. The
+    // rationale says what wave theory expects next and never what to do about it.
     // `basis` names the structure that MADE the call — "impulse" | "correction" | "wave2" | "none" —
     // so Analyze can score the call by that structure and not by whichever impulse window won.
-    static (string signal, string strength, string wavePosition, string rationale, string basis)
+    static (string signal, string wavePosition, string rationale, string basis)
         SignalFromStructure(WaveStructure? imp, WaveStructure? corr, IReadOnlyList<Pivot> pivots)
     {
         if (imp != null && imp.HardValid)
@@ -580,37 +571,37 @@ public static class Engine
             int pivotsAfter = pivots.Count(pv => pv.I > recent.I);
             bool fresh = pivotsAfter <= 1;
             if (!fresh)
-                return ("HOLD", "low",
+                return ("HOLD",
                     imp.Direction == "bullish" ? "Past 5-wave advance (stale)" : "Past 5-wave decline (stale)",
-                    "A valid five-wave structure exists in this window, but price has printed multiple new swings since it ended. The completed impulse is history, not an active setup — no current edge.",
+                    "A valid five-wave structure exists in this window, but price has printed multiple new swings since it ended. The completed impulse is history, so this count says nothing about what comes next.",
                     "impulse");
             if (imp.Direction == "bullish")
-                return ("SELL", "strong", "End of impulse wave 5 (up)",
-                    "A completed five-wave advance typically gives way to an A-B-C correction. Trend exhaustion favors taking profit / reducing exposure.",
+                return ("SELL", "End of impulse wave 5 (up)",
+                    "In wave theory a completed five-wave advance gives way to an A-B-C correction, so this pattern points down.",
                     "impulse");
-            return ("BUY", "strong", "End of impulse wave 5 (down)",
-                "A completed five-wave decline typically precedes a corrective rally. Favorable risk/reward for initiating a position.",
+            return ("BUY", "End of impulse wave 5 (down)",
+                "In wave theory a completed five-wave decline is followed by a corrective rally, so this pattern points up.",
                 "impulse");
         }
         if (imp != null && !imp.HardValid && corr != null && corr.FibScore > 0.45)
-            return (corr.Direction == "down" ? "BUY" : "SELL", "moderate",
+            return (corr.Direction == "down" ? "BUY" : "SELL",
                 corr.Direction == "down" ? "Maturing A-B-C pullback" : "Maturing A-B-C bounce",
-                "Corrective structure is well-formed; a completing correction often resolves back in the direction of the larger trend.",
+                "The three waves of a correction fit their usual proportions. In wave theory the larger trend resumes once a correction is finished.",
                 "correction");
         if (pivots.Count >= 3)
         {
             Pivot a = pivots[^3], b = pivots[^2], c = pivots[^1];
             if (a.Type == 'L' && b.Type == 'H' && c.Type == 'L' && c.Price > a.Price)
-                return ("BUY", "moderate", "Completing wave 2 — wave 3 ahead",
-                    "Price held above the wave 1 origin on the pullback. The next leg is typically wave 3, the strongest impulse — a favorable entry.",
+                return ("BUY", "Completing wave 2 — wave 3 ahead",
+                    "Price held above the wave 1 origin on the pullback. In wave theory the next leg is wave 3, usually the longest of the five, so this pattern points up.",
                     "wave2");
             if (a.Type == 'H' && b.Type == 'L' && c.Type == 'H' && c.Price < a.Price)
-                return ("SELL", "moderate", "Completing wave 2 — wave 3 ahead (down)",
-                    "Bounce failed below the prior high. A third-wave decline — typically the strongest — is the higher-probability path.",
+                return ("SELL", "Completing wave 2 — wave 3 ahead (down)",
+                    "The bounce failed below the prior high. In wave theory the next leg is wave 3 down, usually the longest of the five, so this pattern points down.",
                     "wave2");
         }
-        return ("HOLD", "low", "No high-confidence count",
-            "Price action does not currently fit a clean Elliott structure at this degree. Insufficient edge to act.",
+        return ("HOLD", "No high-confidence count",
+            "Price does not fit a clean Elliott structure at this degree, so there is no pattern to read.",
             "none");
     }
 
@@ -714,7 +705,7 @@ public static class Engine
         // then a card read "Wave 5 complete" over an older impulse with a stale HOLD. For a
         // `complete` stage, impC is that structure by definition.
         var coreImp = stage == "complete" ? impC : imp;
-        var (signal, strength, wavePosition, rationale, basis) = SignalFromStructure(coreImp, corr, pivots);
+        var (signal, wavePosition, rationale, basis) = SignalFromStructure(coreImp, corr, pivots);
 
         if (stage == "approaching")
         {
@@ -728,15 +719,15 @@ public static class Engine
             {
                 signal = "HOLD";
                 wavePosition = up ? "Wave 5 up under way — target already reached" : "Wave 5 down under way — target already reached";
-                rationale = $"Waves 1–4 are in place and the fifth wave has already carried price through its ~{Fmt.Price(apprC.W5Target)} objective. The move this setup pointed at has happened, so there is no fresh entry left in it — watch for the fifth wave to finish instead.";
+                rationale = $"Waves 1–4 are in place and the fifth wave has already carried price through its ~{Fmt.Price(apprC.W5Target)} objective. The move this pattern pointed at has happened. What is left to watch for is the end of the fifth wave.";
             }
             else
             {
                 signal = up ? "BUY" : "SELL";
                 wavePosition = up ? "Waves 1–4 in place — wave 5 up likely ahead" : "Waves 1–4 in place — wave 5 down likely ahead";
                 rationale = up
-                    ? $"A valid 1-through-4 structure is complete and price has turned up off the wave-4 low. A fifth wave toward ~{Fmt.Price(apprC.W5Target)} is the higher-probability next move."
-                    : $"A valid 1-through-4 decline is complete and price has turned down off the wave-4 high. A fifth wave toward ~{Fmt.Price(apprC.W5Target)} is the higher-probability next move.";
+                    ? $"A valid 1-through-4 structure is complete and price has turned up off the wave-4 low. In wave theory a fifth wave toward ~{Fmt.Price(apprC.W5Target)} comes next."
+                    : $"A valid 1-through-4 decline is complete and price has turned down off the wave-4 high. In wave theory a fifth wave toward ~{Fmt.Price(apprC.W5Target)} comes next.";
             }
         }
 
@@ -749,13 +740,13 @@ public static class Engine
 
         // A call is scored by the structure that MADE it. The A-B-C and wave-2 calls used to fall
         // through to the impulse branch whenever any 6-pivot window existed, inheriting the fit of
-        // whichever (usually rule-breaking) window scored best, so their tier described a different
+        // whichever (usually rule-breaking) window scored best, so their fit described a different
         // structure from the one on the card. These are the formulas the engine already applied to
         // those structures when no impulse window existed.
         double conf = 0.25;
         if (stage == "approaching") conf = 0.4 + apprC!.FibScore * 0.4;
         else if (basis == "correction") conf = 0.3 + corr!.FibScore * 0.3;
-        else if (basis == "wave2") conf = 0.45;     // a forming wave-2 count — moderate, not baseline
+        else if (basis == "wave2") conf = 0.45;     // a forming wave-2 count — above baseline
         else if (coreImp != null)
         {
             // data-snooping discount: the impulse is the best of `Candidates` valid windows, so the
@@ -769,9 +760,8 @@ public static class Engine
         // must not carry setup-grade confidence. (Approaching was exempt only because it never held.)
         if (signal == "HOLD") conf = Math.Min(conf, 0.3);
         conf = Math.Max(0.1, Math.Min(0.95, conf));
-        // The tier comes from the measured track record of this kind of setup, not from the fit.
+        // the measured record of this kind of setup, shown beside the count and feeding nothing
         var evidence = signal == "HOLD" ? null : EvidenceFor(SetupKey(stage, signal, basis));
-        strength = StrengthFromEvidence(evidence);
 
         var displayStruct = stage == "approaching" ? apprC : coreImp;
         var subwaves = displayStruct != null
@@ -784,7 +774,7 @@ public static class Engine
             Pivots = pivots, Impulse = coreImp,
             Approaching = stage == "approaching" ? apprC : null,
             DisplayStruct = displayStruct, Stage = stage, Subwaves = subwaves,
-            Signal = signal, Strength = strength, Evidence = evidence,
+            Signal = signal, Evidence = evidence,
             WavePosition = wavePosition, Rationale = rationale, Tentative = tentative,
             Confidence = conf, CurrentPrice = currentPrice,
             Rules = displayStruct?.Rules ?? new List<RuleCheck>(),
@@ -792,7 +782,7 @@ public static class Engine
             W4Date = stage == "approaching" ? DateAt(apprC!.Pivots[4].I) : null,
             W5TargetOut = stage == "approaching" ? apprC!.W5Target : null,
 
-            // --- practitioner layer (additive; none of it feeds signal / strength / confidence) ---
+            // --- practitioner layer (additive; none of it feeds signal / confidence) ---
             Risk = Practitioner.Risk(stage, displayStruct, currentPrice),
             FibLevels = Practitioner.FibPrices(stage, displayStruct),
             Guidelines = Practitioner.Guidelines(displayStruct),
@@ -839,7 +829,7 @@ public static class Engine
 // holds, whether momentum agrees, and what the second-best reading was.
 //
 // ALL OF IT IS ADDITIVE, AND THAT IS LOAD-BEARING. Nothing here feeds signal,
-// strength, confidence, stage or the rule checks, and nothing here is allowed to
+// confidence, stage or the rule checks, and nothing here is allowed to
 // change W5Target. That is what keeps the two apps in analytical agreement and the
 // pinned fixture sets passing without being re-captured.
 //
@@ -1307,7 +1297,7 @@ public static class ScanMemory
     {
         if (prev == null || cur == null) return null;
         if (prev.Stage != cur.Stage || prev.Signal != cur.Signal)
-            return new ScanDelta("call", $"was “{prev.Pos} · {prev.Signal}”, now “{cur.Pos} · {cur.Signal}”");
+            return new ScanDelta("call", $"was “{prev.Pos} · {PatternRecord.Word(prev.Signal)}”, now “{cur.Pos} · {PatternRecord.Word(cur.Signal)}”");
         if (string.Join("|", prev.Piv ?? new List<string>()) != string.Join("|", cur.Piv ?? new List<string>()))
             return new ScanDelta("redrawn", "same call, but the count was redrawn: its pivots moved");
         return null;
@@ -1336,13 +1326,119 @@ public static class LiveQuote
 }
 
 // ============================================================
+// What the app says about a kind of pattern (since v1.26.0): the word for the way it points, both test
+// records in full, and the 200-day trend as background. The JS block after `CALIBRATION`, function for
+// function and word for word, pinned by record_fixtures.json. None of it feeds the analysis.
+// ============================================================
+public sealed record LongRecord(int N, double Right, double Market, double Diff, double Lo, double Hi, string Found);
+
+public sealed record TrendRead(int Have, double? Last, double? Avg, double? Gap, bool? Up);
+
+public static class PatternRecord
+{
+    // The same test as Engine.Calibration on 466 large US stocks, 1990 to 2015, 459,015 samples, none of
+    // them used to build the engine. Copied from TW/signal-test/results/panel-a.json, and RecordSuite
+    // fails when the two differ. What each `Found` means is written beside the JS LONG_RECORD.
+    public static readonly Dictionary<string, LongRecord> Long = new()
+    {
+        ["abc long"] = new(35438, 57.3, 56.7, 0.6, -0.7, 1.9, "none"),
+        ["abc short"] = new(72078, 41.8, 43.2, -1.4, -2.6, -0.1, "below"),
+        ["approaching long"] = new(21897, 55.6, 56.7, -1.1, -3.0, 0.8, "none"),
+        ["approaching short"] = new(5151, 41.6, 43.2, -1.5, -5.3, 2.2, "none"),
+        ["complete long"] = new(10954, 52.9, 56.7, -3.9, -7.0, -0.8, "worse"),
+        ["complete short"] = new(18357, 41.9, 43.2, -1.3, -3.4, 0.9, "none"),
+        ["impulse long"] = new(704, 58.7, 56.7, 1.9, -3.3, 7.1, "repeat"),
+        ["impulse short"] = new(2713, 42.1, 43.2, -1.1, -5.0, 2.9, "none"),
+        ["wave2 long"] = new(36651, 59.0, 56.7, 2.3, 1.0, 3.6, "costs"),
+        ["wave2 short"] = new(31593, 43.2, 43.2, 0.0, -1.6, 1.6, "none"),
+    };
+
+    static readonly Dictionary<string, string> Names = new()
+    {
+        ["approaching long"] = "bullish counts approaching wave 5", ["approaching short"] = "bearish counts approaching wave 5",
+        ["complete long"] = "finished five-wave declines", ["complete short"] = "finished five-wave advances",
+        ["impulse long"] = "unconfirmed ends of a five-wave decline", ["impulse short"] = "unconfirmed ends of a five-wave advance",
+        ["wave2 long"] = "bullish wave-2 pullbacks", ["wave2 short"] = "bearish wave-2 bounces",
+        ["abc long"] = "A-B-C pullbacks", ["abc short"] = "A-B-C bounces",
+    };
+
+    public static string Word(string signal) => signal == "BUY" ? "Bullish" : signal == "SELL" ? "Bearish" : "No setup";
+
+    public static string Pct(double x) => Fmt.ToFixed(x * 100, 1) + "%";
+    static string Signed(double x) => (x < 0 ? "\u2212" : "+") + Fmt.ToFixed(Math.Abs(x), 1);
+
+    /// <summary>The card's few words for what the longer test found.</summary>
+    public static string Found(string key) => Long[key].Found switch
+    {
+        "worse" => "Worse than the market",
+        "costs" => "No edge after costs",
+        "repeat" => "No lasting edge",
+        _ => "No edge found",
+    };
+
+    public static string Recent(Evidence ev)
+    {
+        string name = Names[ev.Setup], cap = char.ToUpperInvariant(name[0]) + name[1..];
+        if (ev.N == 0) return $"2021 to 2026: {cap} never came up in the 40 US stocks tested.";
+        return $"2021 to 2026: {cap} moved one swing the way they point before one swing against it {Pct(ev.Rate!.Value)} of the time " +
+               $"(95% range {Pct(ev.Lo!.Value)} to {Pct(ev.Hi!.Value)}, {ev.N} setups on 40 US stocks). The market did that by itself {Pct(ev.Base!.Value)} of the time." +
+               (ev.N < 100 ? " That is too few setups to say anything." : "");
+    }
+
+    public static string LongText(string key)
+    {
+        var r = Long[key];
+        string verdict = r.Found switch
+        {
+            "worse" => "These did worse than the market.",
+            "below" => "These did slightly worse than the market, so no edge was found.",
+            "costs" => "They were right a little more often, but the gain per trade was smaller than a 0.2% trading cost, so no edge was left.",
+            "repeat" => "That could be luck. Their gain over 40 days looked large here, so they were tested again on newer US prices and in " +
+                        "three other markets. There it shrank to 0.9% a trade (95% range \u22120.7% to +2.6%), which could be luck too.",
+            _ => "That could be luck, so no edge was found.",
+        };
+        return $"1990 to 2015: The same test on {Momentum.Group(r.N)} setups in 466 large US stocks gave {Fmt.ToFixed(r.Right, 1)}%, and the market {Fmt.ToFixed(r.Market, 1)}%. " +
+               $"The difference is {(r.Diff == 0 ? "0.0" : Signed(r.Diff))} points (95% range {Signed(r.Lo)} to {Signed(r.Hi)}). {verdict}";
+    }
+
+    public const string Limits = "Every stock in both tests survived to the end of it, so companies that failed are missing. Both used the default wave degree. " +
+                                 "The fit score says how clean the pattern is. It does not predict the outcome.";
+
+    // The 200-day trend: a sentence in the detail view and a CSV column, with no filter, no sort and no
+    // colour, because keeping only the calls that agreed with it was tested and showed no edge.
+    public const int TrendNeed = 200;
+
+    public static TrendRead Trend(IReadOnlyList<double> closes)
+    {
+        int n = closes.Count;
+        double? last = n > 0 ? closes[n - 1] : null;
+        if (n < TrendNeed) return new(n, last, null, null, null);
+        double sum = 0;
+        for (int i = n - TrendNeed; i < n; i++) sum += closes[i];
+        double avg = sum / TrendNeed;
+        if (!(avg > 0)) return new(n, last, null, null, null);
+        return new(n, last, avg, last!.Value / avg - 1, last.Value > avg);
+    }
+
+    public static string TrendSentence(TrendRead t, bool unadjusted)
+    {
+        if (unadjusted) return "This source does not adjust its prices for splits, so a 200-day average read from them could be wrong.";
+        if (t.Avg == null) return $"The 200-day trend needs {TrendNeed} closes, and there are {t.Have} here.";
+        bool up = t.Up == true;
+        return $"The last close, {Fmt.Price(t.Last!.Value)}, is {Fmt.ToFixed(Math.Abs(t.Gap!.Value * 100), 1)}% {(up ? "above" : "below")} the average of the last 200 closes, " +
+               $"{Fmt.Price(t.Avg.Value)}, so the longer trend is {(up ? "up" : "down")}. " +
+               "This is background only. In the 1990 to 2015 test, six kinds of wave pattern were also tried only when they agreed with this trend, and none showed an edge.";
+    }
+}
+
+// ============================================================
 // Momentum (since v1.25.0): which stocks have been leading, beside the count's reading of where one
 // stands. The JS momentum block, function for function and word for word, pinned by
 // momentum_fixtures.json. The measure is the standard one: the price change from 252 to 21 trading
 // days ago, so the latest month is left out, because it often partly reverses. Price only.
 //
 // Kept apart from the count on purpose. Engine.Analyze never sees any of it, so it cannot move a
-// signal, a strength, a fit, a stage, a fixture or the calibration, and there is no combined score.
+// signal, a fit, a stage, a fixture or the calibration, and there is no combined score.
 // (Practitioner.Momentum is the older RSI reading of wave 5 against wave 3. The UI calls it RSI now;
 // the field keeps its name because the practitioner fixtures do.)
 // ============================================================

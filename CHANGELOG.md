@@ -9,6 +9,50 @@ standardized across all of the author's repos.)
 
 ---
 
+- **2026-12-30 — No more Strong and Moderate: patterns, with both test records (HTML app v1.30.0,
+  Windows app v1.26.0).**
+
+  Asked for on 2026-12-30, after the signal test and the search for better signals. Both are now in
+  `TW/signal-test/`.
+  - **Why.** The labels came from 40 stocks, 2021–26. The same frozen engine on 466 large US stocks,
+    1990–2015 (459,015 samples), confirmed none of the four edges they claimed: A-B-C pullback long
+    +0.6 points where +5.2 was claimed, wave 2 into 3 short 0.0 against +6.7, completed impulse long
+    −3.9 against +4.0, completed impulse short −1.3 against +7.2. The old rule for Strong is met by
+    luck alone in 56% of random draws of 40 stocks and five years.
+  - **The labels are gone from both engines,** not hidden: `strength` and `strengthFromEvidence` no
+    longer exist. `evidence` stays, as the first record.
+  - **Both records on every pattern.** `LONG_RECORD` (JS) and `PatternRecord.Long` (C#) hold the second
+    one. Each kind of setup has its own words, because the tests did not end the same way for all ten:
+    *No edge found* for seven, *Worse than the market* for a completed five-wave decline, *No edge
+    after costs* for wave 2 into 3 long, and *No lasting edge* for the unconfirmed impulse long, whose
+    40-day gain shrank to 0.9% (−0.7% to +2.6%) on fresh prices. "Surviving stocks only" stands beside
+    them on the card, and the limits in full in the detail view. On a Windows screen scaled to 150%, where
+    the longest verdict ran out of room, the card says "Survivors only".
+  - **Bullish / Bearish / No setup** on badges, chips, sort, messages and aria labels: the words the
+    approved redesign plan already had (`docs/redesign/PLAN.md`, decision 4). The engine's values stay
+    BUY / SELL / HOLD, because every fixture is pinned to them. The rationales now say what wave theory
+    expects next. "A favorable entry", "favors taking profit" and "the higher-probability path" are gone.
+  - **The 200-day trend is a sentence, and nothing else.** No filter, no sort, no colour, no input to
+    anything. It includes the last close, as the test did. A source that is not split-adjusted gets no
+    reading.
+  - **What used the labels.** The *Show strength* filter and its saved ticks: gone, so what they hid
+    comes back. The *Track record vs market* sort: gone, because it put the least trustworthy figures
+    first; a saved choice of it falls back to *Direction, then pattern fit*. The fit bar kept its three
+    colours, which were always about fit. CSV: `strength` became `pattern` in the same place, `signal`
+    is unchanged so old and new files line up, and six columns are added at the end (36 now).
+  - **No count moved.** The demo and fuzz fixtures re-captured with one difference: the `strength` line
+    is gone from each of the 219 cases. Pivots, stage, signal, setup type, fit, position, target and
+    rules are byte for byte what they were. The practitioner and momentum fixtures did not change at
+    all. Two scan-memory sentences changed their words.
+  - **Checks.** `make_record_fixtures.py` and `RecordSuite.cs` are new: the two apps print the same
+    figures in the same words, the longer record equals the test's own `panel-a.json`, and no wording
+    claims more than its 95% range. `GuideSuite` ties the guide's table to both records and fails if a
+    chapter says BUY, SELL or HOLD. The launch check draws every record at 96, 120 and 144 dpi.
+  - **The rule from here on** is in CLAUDE.md under *How I like to work*: a new idea passes both rounds
+    of `TW/signal-test` before the app may claim anything for it. CI runs the kit's own tests.
+  - **Not covered yet:** stocks that were delisted. That run needs a Tiingo key and the author's laptop.
+  - **Not yet checked by a person:** the taller Windows cards on a real desktop.
+
 - **2026-12-30 — Momentum beside the wave count (HTML app v1.29.0, Windows app v1.25.0).**
 
   Asked for on 2026-12-30: build momentum measuring in, and present the program as a package of the

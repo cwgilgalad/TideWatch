@@ -3,12 +3,12 @@
 
 The other suites ask whether the engine is CORRECT: does it agree with its C# port, does it
 contradict itself, does it find a structure planted where the answer is known. None of them asks
-whether its output is WORTH ANYTHING — whether a "Strong BUY" is followed by anything different
+whether its output is WORTH ANYTHING — whether a bullish pattern is followed by anything different
 from what follows a coin flip. That is the question a person putting money behind a scan is
 actually asking, and it has an empirical answer. This tool measures it, four ways:
 
-  1. Base rates vs a null model. How often does the scanner find "approaching", "complete" and
-     "strong" setups on real tape — and how often on zero-drift random walks of similar
+  1. Base rates vs a null model. How often does the scanner find "approaching" and "complete"
+     setups on real tape — and how often on zero-drift random walks of similar
      volatility? If the two match, the detector cannot tell market structure from noise.
   2. Walk-forward forward returns. At every sampled day, analyze ONLY the trailing window a scan
      would have seen (no look-ahead), then measure what price did over the next 5/20/60 bars,
@@ -19,6 +19,9 @@ actually asking, and it has an empirical answer. This tool measures it, four way
      on closes. Win rate and mean R.
   4. Repaint. How often a CONFIRMED pivot changes when exactly one more bar arrives — the property
      a trader relies on when they act on yesterday's scan.
+
+It reads the 40 stocks the engine was built with, so nothing here can show an edge. That takes
+TW/signal-test/ (its README has the two rounds), and the rule for it is in CLAUDE.md.
 
 It is a REPORT, not a pass/fail suite: an engine change that moves these numbers is a finding,
 not a failure. Read the caveats it prints — 40 symbols chosen in 2026 are survivors, five years is
@@ -56,9 +59,9 @@ STUDY = r"""
   };
 
   // ---- 1. base rates: real tape vs zero-drift random walks ----
-  const tally = () => ({ n: 0, approaching: 0, complete: 0, call: 0, strong: 0, conf: 0 });
+  const tally = () => ({ n: 0, approaching: 0, complete: 0, call: 0, conf: 0 });
   const add = (T, r) => { T.n++; if (r.stage !== 'other') T[r.stage]++; if (r.signal !== 'HOLD') T.call++;
-                          if (r.strength === 'strong') T.strong++; T.conf += r.confidence; };
+                          T.conf += r.confidence; };
   const real = tally(), noise = tally();
   for (const tape of Object.values(tapes))
     for (let t = win + 20; t <= tape.length; t += step) add(real, E.analyze(tape.slice(t - win, t), { pct: 6 }));
@@ -84,7 +87,7 @@ STUDY = r"""
       const adj = {}; for (const h of H) adj[h] = sgn ? sgn * fwd[h] : fwd[h];
       put('buy-and-hold baseline', sym, fwd);
       put(r.signal, sym, adj);
-      if (sgn) put(`${r.signal} · ${r.strength}`, sym, adj);
+      if (sgn) put(`${r.signal} · ${r.evidence.setup}`, sym, adj);
       if (r.stage !== 'other') put(`stage ${r.stage} · ${r.signal}`, sym, adj);
       const k = r.risk;
       if (k && k.live && k.rr) {
@@ -136,8 +139,8 @@ STUDY = r"""
     const last = tape[t0 + 40].price / p0;
     return (dir > 0 ? last > 1 : last < 1) ? 1 : 0;
   };
-  // Counted per half — samples ending before 2024 [n1, k1], from 2024 on [n2, k2] — because a
-  // Strong tier must beat the market in each half on its own (one regime can make an edge).
+  // Counted per half — samples ending before 2024 [n1, k1], from 2024 on [n2, k2] — because one
+  // regime can make an edge.
   const cal = { base: [0, 0, 0, 0], setups: {} };
   for (const k of Object.keys(E.CALIBRATION.setups)) cal.setups[k] = [0, 0, 0, 0];
   for (const tape of Object.values(tapes)) {
@@ -231,7 +234,7 @@ def main() -> int:
     def rates(T):
         n = T["n"]
         return (f"approaching {pct(T['approaching'] / n)} · complete {pct(T['complete'] / n)} · "
-                f"BUY/SELL {pct(T['call'] / n)} · strong {pct(T['strong'] / n)} · mean confidence {T['conf'] / n:.3f}")
+                f"BUY/SELL {pct(T['call'] / n)} · mean confidence {T['conf'] / n:.3f}")
     print("1. BASE RATES — does the detector tell market structure from noise?")
     print(f"   real tape     {rates(res['baseRates']['real'])}  (n={res['baseRates']['real']['n']:,})")
     print(f"   random walks  {rates(res['baseRates']['noise'])}  (n={res['baseRates']['noise']['n']:,})\n")
@@ -266,7 +269,7 @@ def main() -> int:
     cal, emb = res["cal"], res["embedded"]
     B = cal["base"]
     bn, bk = B[0] + B[2], B[1] + B[3]
-    print("5. EVIDENCE — what each kind of setup did next (the counts behind Strong / Moderate / Low).")
+    print("5. EVIDENCE — what each kind of setup did next (the 2021–26 record on every card).")
     print(f"   base: price moved one swing UP before one swing down {bk / bn * 100:.1f}% of the time (n={bn:,});"
           f" a long call must beat that, a short call {100 - bk / bn * 100:.1f}%."
           f"  By half: {B[1] / B[0] * 100:.1f}% before 2024, {B[3] / B[2] * 100:.1f}% from 2024")
@@ -282,13 +285,13 @@ def main() -> int:
             h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
             lo, hi = (c - h) / d, (c + h) / d
             held = n1 > 0 and n2 > 0 and k1 / n1 > dirb(B[0], B[1]) and k2 / n2 > dirb(B[2], B[3])
-            tier = ("low" if n < 100 else "strong" if n >= 200 and lo > base and held
-                    else "moderate" if p > base else "low")
+            verdict = ("too few" if n < 100 else "above the market" if lo > base and held
+                       else "above, within the noise" if p > base else "not above the market")
             halves = (f"  [{k1 / n1 * 100 if n1 else 0:4.1f}% · {k2 / n2 * 100 if n2 else 0:4.1f}% by half"
                       f"{'' if held else ', did not beat the market in both'}]")
-            print(f"   {key:<18} n={n:>5}  right way first {p * 100:5.1f}%  [{lo * 100:4.1f}–{hi * 100:4.1f}]  vs {base * 100:4.1f}%  → {tier:<8}{halves}")
+            print(f"   {key:<18} n={n:>5}  right way first {p * 100:5.1f}%  [{lo * 100:4.1f}–{hi * 100:4.1f}]  vs {base * 100:4.1f}%  → {verdict:<23}{halves}")
         else:
-            print(f"   {key:<18} n=    0  (never called on this tape) → low")
+            print(f"   {key:<18} n=    0  (never called on this tape)")
     stale = [kk for kk in cal["setups"] if cal["setups"][kk] != emb["setups"].get(kk)] + (["base"] if cal["base"] != emb["base"] else [])
     print("   the engines' CALIBRATION table is " + ("CURRENT" if not stale else
           "STALE for " + ", ".join(stale) + " — re-run with --calibrate and paste the blocks into both engines"))
@@ -325,6 +328,7 @@ def main() -> int:
         return 1
 
     print("CAVEATS: 40 symbols picked in 2026 are survivors; five years is one (mostly rising) regime;")
+    print("a kind above the market here still has to pass TW/signal-test on prices the engine never saw;")
     print("samples every few bars against 20/60-bar horizons overlap, so the ± understates the noise;")
     print("closes only, no costs, no slippage. A difference smaller than ~2 s.e. is not a finding.")
     return 0

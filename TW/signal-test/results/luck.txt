@@ -1,0 +1,13 @@
+1000 draws of 40 stocks and 5 years: at least one Strong label in 56%, two or more in 14%
+with every setup's own panel-wide edge taken off, so only luck is left: at least one in 56%
+(the draws overlap: 25 years hold only about five separate five-year stretches)
+  abc long           Strong in 15.8%   edge seen, middle 95%: -4.7 to +6.6 points
+  wave2 short        Strong in  8.1%   edge seen, middle 95%: -6.5 to +6.1 points
+  complete long      Strong in  4.1%   edge seen, middle 95%: -16.4 to +7.1 points
+  complete short     Strong in  8.8%   edge seen, middle 95%: -8.9 to +7.2 points
+  abc short          Strong in  3.7%   edge seen, middle 95%: -5.2 to +2.9 points
+  wave2 long         Strong in 26.7%   edge seen, middle 95%: -3.4 to +6.5 points
+  approaching long   Strong in  5.6%   edge seen, middle 95%: -10.2 to +6.3 points
+  approaching short  Strong in  0.0%   edge seen, middle 95%: -20.3 to +10.6 points
+  impulse long       Strong in  0.0%   edge seen, middle 95%: -30.6 to +40.8 points
+  impulse short      Strong in  0.0%   edge seen, middle 95%: -19.2 to +23.6 points

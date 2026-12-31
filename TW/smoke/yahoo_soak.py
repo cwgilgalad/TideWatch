@@ -133,10 +133,9 @@ INVARIANTS = r"""
   // only the last pivot may be provisional — anything earlier is confirmed by definition
   r.pivots.forEach((p, k) => { if (p.provisional && k !== r.pivots.length - 1) bad(`provisional pivot at position ${k} of ${r.pivots.length}`); });
 
-  // --- the conviction number and its label can never disagree
+  // --- the fit score stays in its range, and the record shown is the one for this kind of call
   if (!fin(r.confidence) || r.confidence < 0.1 || r.confidence > 0.95) bad(`confidence ${r.confidence} outside 0.10..0.95`);
-  // Since v1.20.0 the tier comes from the measured evidence for the call's setup type, not from
-  // confidence. Both the type and the rule are re-derived here, independently of the engine.
+  // The setup type is re-derived here, independently of the engine.
   const ev = r.evidence;
   if ((ev == null) !== (r.signal === 'HOLD')) bad(`evidence ${ev ? ev.setup : 'missing'} on a ${r.signal}`);
   if (ev) {
@@ -146,8 +145,6 @@ INVARIANTS = r"""
     if (ev.setup !== want) bad(`evidence for "${ev.setup}" on a call that is "${want}"`);
     if (ev.n > 0 && !(ev.lo >= 0 && ev.lo <= ev.rate && ev.rate <= ev.hi && ev.hi <= 1)) bad(`evidence interval ${ev.lo}..${ev.hi} around ${ev.rate}`);
   }
-  const expect = !ev || ev.n < 100 ? 'low' : (ev.n >= 200 && ev.lo > ev.base && ev.held) ? 'strong' : ev.rate > ev.base ? 'moderate' : 'low';
-  if (r.strength !== expect) bad(`strength "${r.strength}" but the evidence (${ev ? ev.setup + ' n=' + ev.n : 'none'}) says "${expect}"`);
   if (!['BUY','SELL','HOLD'].includes(r.signal)) bad(`signal "${r.signal}"`);
   // Any HOLD, approaching included: since the engine audit of 2026-11-20 an approaching setup whose
   // own target is already behind price is a HOLD, and it must not keep setup-grade confidence.

@@ -10,7 +10,8 @@ CLAUDE.md's standard for the HTML app is "measure the layout, don't eyeball it",
   - search finds, marks and brings the first match into view;
   - "Run a demo scan now" fills the grid, and Escape over the detail panel closes only the guide;
   - the page's icons open at the sizes they claim, and the rail ends with the author's name;
-  - the cards and the detail panel fit with momentum on them, and its filter redraws in place;
+  - the cards and the detail panel fit with momentum and the pattern's record on them, and the momentum
+    filter redraws in place;
   - the self-check has green Guide and Momentum rows, and nothing reached the console or the network.
 
   python TW/smoke/guide_layout.py [folder for screenshots]
@@ -127,11 +128,11 @@ def run(browser, name, w, h, shots):
         ok(m["page"] <= w, f"the page scrolls sideways at '{cid}'")
         ok(m["box"][0] >= 0 and m["box"][1] >= 0 and m["box"][2] <= w and m["box"][3] <= h, f"the guide is bigger than the screen at '{cid}': {m['box']}")
         wide += m["wide"]
-        if cid in ("impulse", "strength", "sources", "invalidation"):
+        if cid in ("impulse", "record", "sources", "invalidation"):
             shot(f"2-{cid}")
-        if cid == "strength":
-            page.evaluate("() => [...document.querySelectorAll('#guideart h4')].find(e => e.textContent.includes('What the test found')).scrollIntoView()")
-            shot("2-strength-findings")
+        if cid == "record":
+            page.evaluate("() => [...document.querySelectorAll('#guideart h4')].find(e => e.textContent.includes('What the tests found')).scrollIntoView()")
+            shot("2-record-findings")
         if i < count - 1:
             page.click("#guidenext")
     ok(page.locator("#guidenext").is_disabled(), "Next is still offered on the last chapter")
@@ -182,13 +183,26 @@ def run(browser, name, w, h, shots):
     ok("by momentum" in page.locator("#scanmeta").inner_text(), "the scan line does not count what the momentum filter hid")
     page.evaluate("""() => { const c = document.querySelector('#momchips input[value=middle]'); c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); }""")
     notes.append(f"{len(cards)} cards, momentum lines {sorted({c['h'] for c in cards})}px tall")
+    # the record of each kind of pattern (since HTML v1.30.0): on every card with a pattern, in full
+    rec = page.evaluate("""() => [...document.querySelectorAll('.card')].map(c => { const m = c.querySelector('.record'), C = c.getBoundingClientRect();
+        return { sym: c.querySelector('.sym').textContent, word: c.querySelector('.badge').textContent, rec: m ? m.innerText : null,
+                 out: m ? [...m.children].some(e => e.getBoundingClientRect().right > C.right - 4 || e.scrollWidth > e.clientWidth + 1) : false }; })""")
+    ok(all(c["word"] in ("Bullish", "Bearish", "No setup") for c in rec), f"a card's badge says something else: {[c['word'] for c in rec]}")
+    ok(any(c["rec"] for c in rec) and all((c["rec"] is None) == (c["word"] == "No setup") for c in rec), f"a pattern has no record, or a card without one has it: {rec[:3]}")
+    ok(not any(c["out"] for c in rec), f"the record runs past its card: {[c for c in rec if c['out']][:3]}")
+    ok(all("1990–2015" in c["rec"] and "Surviving stocks only" in c["rec"] for c in rec if c["rec"]), "a record is missing its longer test or its limit")
     page.locator(".card").first.click()
     page.wait_for_selector("#drawer.open")
     page.wait_for_timeout(400)   # the panel slides in
     over = page.evaluate("""() => { const d = document.querySelector('#drawer'), R = d.getBoundingClientRect().left + d.clientWidth;
         return [...d.querySelectorAll('.half, .mhead, .mhead *, .sidebyside, .momt, .still svg, .badge')].filter(e => e.getBoundingClientRect().right > R + 1).map(e => e.className || e.tagName).slice(0, 3); }""")
     ok(not over and page.locator("#drawer .still svg").count() == 1, f"momentum in the detail panel runs past its edge: {over}")
+    titles = page.evaluate("() => [...document.querySelectorAll('#drawer .section-t')].map(e => e.textContent)")
+    ok("Track record of this kind of pattern" in titles and "Background: the 200-day trend" in titles, f"the detail panel has no record or no trend: {titles}")
     shot("6-detail")
+    page.evaluate("() => [...document.querySelectorAll('#drawer .section-t')].find(e => e.textContent.startsWith('Track record')).scrollIntoView()")
+    shot("7-detail-record")
+    page.evaluate("() => { document.querySelector('#drawer').scrollTop = 0; }")
     page.click("#drawer [data-guide=detail]")
     ok(is_open() and page.evaluate("() => GUIDE[GUIDE_AT].id") == "detail", "'How to read this view' does not open its chapter")
     shot("4-over-detail")

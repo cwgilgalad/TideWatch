@@ -43,9 +43,15 @@ Get both files from the [Releases](../../releases) page.
   latest month, ranked against the 1,000 most-traded US common stocks at $5 or more, or within the
   scan. It has its own filter and sort, and *Momentum leaders* scans the top fifth of the market. It
   never changes a wave count.
-- **Strength is measured, not asserted.** *Strong*, *Moderate* and *Low* come from what each kind
-  of setup actually did next on years of real prices, beside what the market did by itself. The
-  pattern-fit score is shown, but it decides nothing.
+- **A track record on every pattern, good or bad.** Each kind of wave pattern was tested twice: on 40
+  US stocks from 2021 to 2026, and on 466 large US stocks from 1990 to 2015 that the engine had never
+  seen. The cards show both beside what the market did by itself. In the longer test **no kind of
+  pattern showed an edge worth trading**, and the cards say so. Every stock tested had survived, so
+  companies that failed are missing. The rules, the tools and the results are in
+  [`TW/signal-test`](TW/signal-test).
+- **Patterns, not buys and sells.** A count reads as Bullish, Bearish or No setup: the way the pattern
+  points in wave theory. The 200-day trend is given as background. The pattern-fit score is shown, and
+  it decides nothing.
 - **A practitioner's view of each setup.**
   - a thesis stop and the price at which the count is invalid, as separate levels;
   - Fibonacci levels as prices;

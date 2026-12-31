@@ -22,7 +22,25 @@ public static class AppInfo
 
     public static readonly Release[] Changelog =
     {
-        new("1.25.0", "2026-12-30", true, new[]
+        new("1.26.0", "2026-12-30", true, new[]
+        {
+            "Strong, Moderate and Low are gone. They said some kinds of setup did better than the market. That came from 40 " +
+            "stocks over five years. On 466 large US stocks from 1990 to 2015, which the engine had never seen, none of those " +
+            "edges held up.",
+            "Every pattern shows both tests. A card gives how often its kind of pattern went the way it points, beside the " +
+            "market, for 2021-26 and for 1990-2015, and says what the longer test found. The detail window adds the ranges, " +
+            "the number of examples and the limits. Every stock in both tests survived, so companies that failed are missing. " +
+            "Cards are 262px tall where they were 196px.",
+            "Patterns, not buys and sells. Buy, Sell and Hold now read Bullish, Bearish and No setup, and the explanations " +
+            "say what wave theory expects next, not what to do about it.",
+            "The 200-day trend, as background. The detail window says whether the last close is above or below its average " +
+            "over the last 200 trading days. It changes nothing: patterns that agreed with it were tested too, and showed no edge.",
+            "What this does to your settings: the Show strength filter is gone, so patterns you had hidden with it come back. " +
+            "The Track record vs market sort is gone, and if it was your choice, the sort goes back to the first one. In the CSV " +
+            "the strength column is now pattern, signal keeps its old values, and six columns are added at the end.",
+            "No wave count has changed. The guide is rewritten to match, with the full table of both tests.",
+        }),
+        new("1.25.0", "2026-12-30", false, new[]
         {
             "Momentum, beside the wave count. Tidewatch now ranks stocks by momentum and counts their Elliott waves, so " +
             "you can study both readings together. Momentum is the price change over the past year, leaving out the latest " +

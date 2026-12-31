@@ -205,7 +205,7 @@ static class MomentumSuite
             static string Call(List<SeriesPoint> s)
             {
                 var a = Engine.Analyze(s, 6, 2);
-                return $"{a.Stage} {a.Signal} {a.Strength} {a.Confidence:R} {a.WavePosition} {string.Join(",", a.Pivots.Select(p => p.I))}";
+                return $"{a.Stage} {a.Signal} {a.Confidence:R} {a.WavePosition} {string.Join(",", a.Pivots.Select(p => p.I))}";
             }
             Same(Call(Providers.WaveBars("twelvedata", loaded, false)), Call(before), $"{sym}: the count with 260 sessions loaded");
         }

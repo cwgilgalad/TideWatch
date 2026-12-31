@@ -201,7 +201,7 @@ public class SourcesForm : Form
                 var s = Engine.GenerateDemoSeries("AAPL");
                 var a = Engine.Analyze(s, 6, 1);
                 if (!string.IsNullOrEmpty(a.Signal) && s.Count > 20)
-                    Push("Analysis engine", "ok", $"working — sample run produced a {a.Signal} ({a.Strength}) signal");
+                    Push("Analysis engine", "ok", $"working — sample run read a {PatternRecord.Word(a.Signal).ToLowerInvariant()} pattern");
                 else Push("Analysis engine", "warn", "ran but produced an unexpected result");
             }
             catch (Exception ex) { Push("Analysis engine", "fail", $"error: {ex.Message}"); }

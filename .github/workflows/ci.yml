@@ -45,7 +45,8 @@ jobs:
           python TW/smoke/make_practitioner_fixtures.py
           python TW/smoke/make_tape_fixtures.py
           python TW/smoke/make_momentum_fixtures.py
-          git diff --exit-code -- TW/smoke/fixtures.json TW/smoke/fuzz_fixtures.json TW/smoke/practitioner_fixtures.json TW/smoke/tape_fixtures.json TW/smoke/momentum_fixtures.json
+          python TW/smoke/make_record_fixtures.py
+          git diff --exit-code -- TW/smoke/fixtures.json TW/smoke/fuzz_fixtures.json TW/smoke/practitioner_fixtures.json TW/smoke/tape_fixtures.json TW/smoke/momentum_fixtures.json TW/smoke/record_fixtures.json
 
       # The in-app guide is generated into both apps from docs/guide/guide.md (since HTML v1.27.0 /
       # Windows v1.23.0). An edit to the source that was never regenerated shows here.
@@ -71,7 +72,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: C# suites — parity, invariants, practitioner, planted, price format, data checks, momentum, guide
+      - name: C# suites — parity, invariants, practitioner, planted, price format, data checks, momentum, records, guide
         run: dotnet run --project TW/smoke -c Release
 
       # The pinned tape (TW/smoke/.yahoo_cache) is Yahoo's data. It is tracked in the private archive
@@ -82,7 +83,14 @@ jobs:
           if [ -d TW/smoke/.yahoo_cache ]; then python TW/smoke/yahoo_soak.py --cache-only
           else echo "::notice title=Real-tape soak skipped::TW/smoke/.yahoo_cache is not in this repository"; fi
 
-      # Strength is measured, never tuned (since v1.20.0). Any engine change makes the counts stale.
+      # The two-round test a new idea has to pass before the app may claim it (CLAUDE.md, "How I like to
+      # work"). Real prices are not in the repository, so this runs the tools on made-up ones.
+      - name: The signal test still runs
+        run: |
+          python TW/signal-test/tests/test_kit.py
+          python TW/signal-test/tests/test_overnight.py
+
+      # The 2021-26 record is measured, never tuned. Any engine change makes the counts stale.
       - name: Calibration table is current
         run: |
           if [ -d TW/smoke/.yahoo_cache ]; then python TW/smoke/engine_study.py --check

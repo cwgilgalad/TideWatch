@@ -122,17 +122,17 @@ static class PlantedSuite
                     }
 
                     // Scale invariance on the same planted chart. The DECISIONS must be identical —
-                    // pivots, stage, signal, tier. Confidence is compared to 1e-12, not bit-for-bit:
+                    // pivots, stage, signal. Confidence is compared to 1e-12, not bit-for-bit:
                     // it is built from ratios of scaled differences, and (k·a − k·b)/(k·c − k·d) is
                     // not guaranteed to round the same as (a − b)/(c − d) in the last place.
-                    string Key(Analysis x) => $"{x.Stage}|{x.Signal}|{x.Strength}|" +
+                    string Key(Analysis x) => $"{x.Stage}|{x.Signal}|" +
                                               string.Join(",", x.Pivots.Select(p => $"{p.I}{p.Type}"));
                     string baseKey = Key(a);
                     foreach (double k in new[] { 0.0001, 0.0137, 7.3, 1000 })
                     {
                         var scaled = series.Select(s => s with { Price = s.Price * k }).ToList();
                         var b = Engine.Analyze(scaled, 6, 1);
-                        Check(id, $"same pivots, stage, signal and tier at {k}x the price", Key(b) == baseKey,
+                        Check(id, $"same pivots, stage and signal at {k}x the price", Key(b) == baseKey,
                               $"{baseKey}  vs  {Key(b)}");
                         Check(id, $"same confidence at {k}x the price", Math.Abs(b.Confidence - a.Confidence) <= 1e-12,
                               $"{a.Confidence:R} vs {b.Confidence:R}");

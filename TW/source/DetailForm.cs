@@ -97,7 +97,7 @@ public class DetailForm : Form
         var a = r.A;
         if (r.Mom != null) BuildMomentum(r, a);
         Color sc = Theme.SignalColor(a.Signal);
-        AddText($"● {a.Signal} · {a.Strength} · fit {Math.Round(a.Confidence * 100)}", sc, 10f, bold: true);
+        AddText($"● {PatternRecord.Word(a.Signal)} · fit {Math.Round(a.Confidence * 100)}", sc, 10f, bold: true);
 
         if (a.Stage == "approaching" && a.W4Date != null)
             AddText($"Wave-4 end · {a.W4Date}" +
@@ -188,31 +188,18 @@ public class DetailForm : Form
         if (a.Structure?.Truncated == true) chips.Add("TRUNCATED FIFTH");
         if (chips.Count > 0) AddChips(chips);
 
-        // --- the measured track record of this kind of setup (since v1.16.0) ---
-        // What the strength tier is read from. Worded exactly as the HTML drawer words it.
+        // --- the record of this kind of pattern, from both tests: the HTML drawer's section, in its words ---
         if (a.Evidence is { } ev)
         {
-            AddSection("Track record");
-            string name = SetupNames.TryGetValue(ev.Setup, out var nm) ? nm : ev.Setup;
-            string Name = name.Length > 0 ? char.ToUpperInvariant(name[0]) + name[1..] : name;
-            static string Pct(double v) => Fmt.ToFixed(v * 100, 1) + "%";
-            if (ev.N == 0 || ev.Rate == null)
-                AddText($"{Name} never appeared in the test data, so this call carries no measured edge and its strength is low.", Theme.Muted, 9f);
-            else
-            {
-                string verdict = a.Strength == "strong" ? "measurably better than the market by itself, in 2021–23 and in 2024–26 alike"
-                               : a.Strength == "moderate" ? (ev.Lo > ev.Base && !ev.Held
-                                   ? "better than the market overall, but not in both periods tested (2021–23 and 2024–26)"
-                                   : "better than the market by itself, but within the noise")
-                               : ev.N < 100 ? "too few to say anything" : "no better than the market by itself";
-                AddText($"{Name} moved one swing the right way before one swing against them {Pct(ev.Rate.Value)} of the time " +
-                        $"(95% range {Pct(ev.Lo!.Value)}–{Pct(ev.Hi!.Value)}, {ev.N} setups). The market did that by itself " +
-                        $"{Pct(ev.Base!.Value)} of the time. That is {verdict}, so this call's strength is {a.Strength}.", Theme.Txt, 9f);
-                AddText("Measured walk-forward on 40 US stocks, 2021–26, at the default wave degree. They are survivors and it was a " +
-                        "mostly rising market, so treat this as a guide rather than a promise. The fit score says how clean the " +
-                        "pattern is; it does not predict the outcome, so it no longer sets the strength.", Theme.Muted, 8.5f);
-            }
+            AddSection("Track record of this kind of pattern");
+            AddText(PatternRecord.Recent(ev), Theme.Txt, 9f);
+            AddText(PatternRecord.LongText(ev.Setup), Theme.Txt, 9f);
+            AddText(PatternRecord.Limits, Theme.Muted, 8.5f);
         }
+
+        // --- the 200-day trend (since v1.26.0): background, never an input ---
+        AddSection("Background: the 200-day trend");
+        AddText(PatternRecord.TrendSentence(TrendOf(r), TapeWords.Adjusted(r.Src) == false), Theme.Muted, 9f);
 
         // --- data check (since v1.18.0): the HTML drawer's facts, in its words ---
         if (r.Tape is { } t)
@@ -255,7 +242,7 @@ public class DetailForm : Form
         var k = a.Risk;
         if (k == null)
         {
-            AddText("Levels are read off an actionable setup — waves 1–4 with a fifth pending, or a " +
+            AddText("Levels are read off a labeled pattern: waves 1–4 with a fifth pending, or a " +
                     "finished five. Neither is labeled here, so there is no level to defend.", Theme.Faint, 8.5f);
         }
         else
@@ -390,7 +377,7 @@ public class DetailForm : Form
             AddText("Every projection for this count lands at or below zero, so there is no price to quote. " +
                     "The stop and the invalidation above are real traded levels and still hold.", Theme.Faint, 8.5f);
         else
-            AddText("Price projections are read off an actionable setup; none is active here.", Theme.Faint, 8.5f);
+            AddText("Price projections are read off a labeled pattern; there is none here.", Theme.Faint, 8.5f);
 
         AddText(
             $"Sub-wave count: {a.Subwaves.Count} group(s) found at finer degree. Recursion depth controls how many " +
@@ -430,14 +417,10 @@ public class DetailForm : Form
         Add(row);
     }
 
-    static readonly Dictionary<string, string> SetupNames = new()
-    {
-        ["approaching long"] = "approaching-wave-5 longs", ["approaching short"] = "approaching-wave-5 shorts",
-        ["complete long"] = "longs after a completed five-wave decline", ["complete short"] = "shorts after a completed five-wave advance",
-        ["impulse long"] = "unconfirmed end-of-impulse longs", ["impulse short"] = "unconfirmed end-of-impulse shorts",
-        ["wave2 long"] = "wave-2-into-3 longs", ["wave2 short"] = "wave-2-into-3 shorts",
-        ["abc long"] = "A-B-C pullback longs", ["abc short"] = "A-B-C bounce shorts",
-    };
+    /// <summary>The 200-day trend of the closes on hand, or nothing when the source does not adjust for splits.</summary>
+    internal static TrendRead TrendOf(ScanResult r) => TapeWords.Adjusted(r.Src) == false || r.Series == null
+        ? new TrendRead(0, null, null, null, null)
+        : PatternRecord.Trend(r.Series.Select(p => p.Price).ToList());
 
     void AddSection(string title)
     {

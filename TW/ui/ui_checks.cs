@@ -90,15 +90,16 @@ try
     var srcItems = srcCombo != null ? itemsOf[srcCombo] : new List<string>();
     Check("the source list has Massive", srcItems.Any(n => n.Contains("Massive")), string.Join(" | ", srcItems));
     Check("a fresh profile starts on Demo", srcCombo != null && valueAtLaunch[srcCombo].StartsWith("Demo"), srcCombo != null ? valueAtLaunch[srcCombo] : "no source field");
-    var sortCombo = combos.FirstOrDefault(c => itemsOf[c].Any(n => n.StartsWith("Track record vs market")));
+    var sortCombo = combos.FirstOrDefault(c => itemsOf[c].Any(n => n.StartsWith("Risk / reward")));
     var sortItems = sortCombo != null ? itemsOf[sortCombo] : new List<string>();
-    Check("Sort's fifth item is 'Track record vs market (best first)'",
-        sortItems.Count >= 5 && sortItems[4] == "Track record vs market (best first)", string.Join(" | ", sortItems));
+    Check("Sort has five items, direction first and no track record",
+        sortItems.Count == 5 && sortItems[0] == "Direction, then pattern fit" && !sortItems.Any(n => n.StartsWith("Track record")), string.Join(" | ", sortItems));
     var liqCombo = combos.FirstOrDefault(c => itemsOf[c].Contains("$250k a day or more"));
     Check("liquidity reads '$250k a day or more'", liqCombo != null && valueAtLaunch[liqCombo] == "$250k a day or more", liqCombo != null ? valueAtLaunch[liqCombo] : "no liquidity field");
     if (srcCombo != null && !U.Val(srcCombo).StartsWith("Demo")) { Note($"source reads '{U.Val(srcCombo)}' before the first scan; setting Demo"); U.Pick(srcCombo, "Demo"); }
-    var low = U.ByName(main, "Low", ControlType.CheckBox);
-    Check("the Low strength chip is ticked", low != null && U.Toggle(low) == ToggleState.On, low == null ? "no Low chip" : U.Toggle(low).ToString());
+    Check("the pattern chips are Bullish, Bearish and No setup, and there are no strength chips",
+        new[] { "Bullish", "Bearish", "No setup" }.All(n => U.ByName(main, n, ControlType.CheckBox) != null)
+        && new[] { "Strong", "Moderate", "Low" }.All(n => U.ByName(main, n, ControlType.CheckBox) == null));
     var jumps = U.ByName(main, "Hide charts with a one-day jump", ControlType.CheckBox);
     Check("'Hide charts with a one-day jump' is unticked", jumps != null && U.Toggle(jumps) == ToggleState.Off, jumps == null ? "missing" : U.Toggle(jumps).ToString());
     var live = U.ByName(main, "Live quote on each card", ControlType.CheckBox);
@@ -128,7 +129,7 @@ try
     string meta1 = ScanMeta();
     var cards1 = Cards();
     Check("Demo watchlist scan renders cards", cards1.Count > 0, $"{cards1.Count} cards; scan line: {meta1}");
-    Check("the scan line ends '· 3 hidden by your filters (3 by signal)'", meta1.EndsWith("· 3 hidden by your filters (3 by signal)"), meta1);
+    Check("the scan line ends '· 3 hidden by your filters (3 by direction)'", meta1.EndsWith("· 3 hidden by your filters (3 by direction)"), meta1);
     Check("no card says CHANGED on the first scan", cards1.All(c => !c.Current.Name.ToLowerInvariant().Contains("changed")));
     Note("card names: " + string.Join(" || ", cards1.Take(3).Select(c => c.Current.Name)));
     U.Shot(hMain, Path.Combine(outDir, "02-scan1.png"));
@@ -147,9 +148,9 @@ try
         Thread.Sleep(900);
         string dt = U.Texts(detail);
         Check("a card's detail view has a Track record section", dt.ToLowerInvariant().Contains("track record"), detail.Current.Name);
-        // the numbers are the measured calibration (Demo AMZN read 52.9% vs 45.7% on 2026-12-02), so check the
-        // sentence DetailForm writes, not the values: "... {rate} of the time (95% range ...). The market did that by itself {base} of the time."
-        var trm = Regex.Match(dt, @"(\d+\.\d)% of the time \(95% range (\d+\.\d)%–(\d+\.\d)%, (\d+) setups\)\. The market did that by itself (\d+\.\d)% of the time");
+        // the numbers are the measured records, so check the sentences DetailForm writes, not the values
+        var trm = Regex.Match(dt, @"(\d+\.\d)% of the time \(95% range (\d+\.\d)% to (\d+\.\d)%, (\d+) setups on 40 US stocks\)\. The market did that by itself (\d+\.\d)% of the time");
+        Check("the detail gives the 1990 to 2015 test and the 200-day trend", dt.Contains("1990 to 2015: The same test on") && dt.Contains("last 200 closes"));
         Check("the track record gives the setup's rate, its 95% range, the setups and the market's rate", trm.Success,
             trm.Success ? $"{trm.Groups[1].Value}% ({trm.Groups[2].Value}–{trm.Groups[3].Value}%, {trm.Groups[4].Value} setups) vs the market's {trm.Groups[5].Value}%" : "sentence not found");
         Note("detail texts: " + U.Trim(dt, 600));
@@ -221,10 +222,11 @@ try
         byte[] raw = File.ReadAllBytes(csv);
         var rows = U.Csv(Encoding.UTF8.GetString(raw).TrimStart('﻿'));
         var head = rows[0]; var body = rows.Skip(1).Where(r => r.Count > 1).ToList();
-        Check("the CSV has 30 columns, live_vs_levels then the four for momentum",
-            head.Count == 30 && head.Skip(25).SequenceEqual(new[] { "live_vs_levels", "momentum_return_pct", "momentum_rank", "momentum_fifth", "momentum_ranked_against" }),
-            $"{head.Count} columns, last five {string.Join(", ", head.Skip(Math.Max(0, head.Count - 5)))}");
-        Check("a CSV row per card, each with 30 cells", body.Count == cards3.Count && body.All(r => r.Count == 30), $"{body.Count} rows for {cards3.Count} cards");
+        Check("the CSV has 36 columns: four for momentum, then the records and the trend",
+            head.Count == 36 && head[4] == "pattern" && head.Skip(25).SequenceEqual(new[] { "live_vs_levels", "momentum_return_pct", "momentum_rank", "momentum_fifth", "momentum_ranked_against",
+                "right_first_2021_2026_pct", "market_2021_2026_pct", "right_first_1990_2015_pct", "market_1990_2015_pct", "record_1990_2015", "trend_200d" }),
+            $"{head.Count} columns, last eleven {string.Join(", ", head.Skip(Math.Max(0, head.Count - 11)))}");
+        Check("a CSV row per card, each with 36 cells", body.Count == cards3.Count && body.All(r => r.Count == 36), $"{body.Count} rows for {cards3.Count} cards");
         Check("the CSV's live_price is filled on every row", body.Count > 0 && body.All(r => r[24].Length > 0), $"{body.Count(r => r[24].Length > 0)}/{body.Count}");
         Check("the CSV's momentum_rank is filled on every row (Demo always has a market)", body.Count > 0 && body.All(r => r[27].Length > 0), $"{body.Count(r => r[27].Length > 0)}/{body.Count}");
         Check("the CSV is UTF-8 with a byte-order mark (Excel reads it ungarbled)", raw.Length > 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF);
@@ -313,7 +315,7 @@ try
     Thread.Sleep(700);
     AutomationElement Ticker() => U.All(main, ControlType.Edit).FirstOrDefault(e => !e.Current.IsPassword && !e.Current.IsOffscreen);
     string CallLine() => string.Join(" | ", U.All(main, ControlType.Text).Select(t => t.Current.Name)
-        .Where(n => Regex.IsMatch(n, @"^● (BUY|SELL|HOLD)\b")));
+        .Where(n => Regex.IsMatch(n, @"^● (Bullish|Bearish|No setup)\b")));
     bool Load(string sym)
     {
         var t = Ticker();

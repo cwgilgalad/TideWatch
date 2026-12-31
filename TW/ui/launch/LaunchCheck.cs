@@ -91,6 +91,8 @@ static class LaunchCheck
                 Momentum.View(ret, false, null, new double[3], true), Momentum.View(new MomentumFacts { Have = 252 }, true, null, null, false),
                 Momentum.View(new MomentumFacts { Have = 100, Unadjusted = true }, true, null, null, false),
             };
+            foreach (string k in Engine.Calibration.Setups.Keys)
+                Check($"the record fits a card at {dpi} dpi: {k}", CardControl.DrawRecord(g, new Analysis { Evidence = Engine.EvidenceFor(k) }, 16, 1, 318));
             foreach (var v in views)
                 Check($"the momentum strip fits a card at {dpi} dpi: {(v.Rank != null ? "rank " + v.Rank : Momentum.Note(v))}", MomentumArt.Strip(g, v, 16, 10, 302));
         }
@@ -106,8 +108,10 @@ static class LaunchCheck
         run.PerformClick();
         Check("a Demo watchlist scan finishes", await Until(() => Idle() && Cards().Count > 0, 60));
         var cards = Cards();
-        Check("every card is 330x196 and has a momentum rank", cards.Count > 0 && cards.All(c => c.Size == new Size(330, 196) && c.Result.View.Rank != null),
+        Check("every card is 330x262 and has a momentum rank", cards.Count > 0 && cards.All(c => c.Size == new Size(330, 262) && c.Result.View.Rank != null),
               string.Join(" ", cards.Select(c => $"{c.Result.Sym}:{c.Result.View.Rank}")));
+        Check("every card reads as a pattern, with the longer test beside it", cards.All(c => c.AccessibleName!.Contains(PatternRecord.Word(c.Result.A!.Signal).ToLowerInvariant())
+              && c.AccessibleName.Contains("1990 to 2015") == (c.Result.A.Evidence != null)), cards[0].AccessibleName ?? "");
         Shoot(main, "scan");
 
         var against = All(main).OfType<ComboBox>().Single(c => c.Items.Contains("This scan only"));
@@ -140,6 +144,9 @@ static class LaunchCheck
                 // MomentumHead is as wide as its longest name; what matters is that it starts inside the pane
                 wide.RemoveAll(c => c is MomentumHead);
                 Check($"{r.Sym}'s detail fits {width} px", wide.Count == 0 && All(d).OfType<YearChart>().Any(), string.Join("; ", wide.Take(3).Select(c => $"{c.GetType().Name} “{c.Text}”")));
+                var said = All(d).OfType<Label>().Select(l => l.Text).ToList();
+                Check($"{r.Sym}'s detail gives the record and the 200-day trend", said.Any(t => t.StartsWith("1990 to 2015: ")) == (r.A!.Evidence != null)
+                      && said.Any(t => t.Contains("200-day") || t.Contains("last 200 closes")));
                 if (shot++ < 4) Shoot(d, $"detail-{r.Sym}-{width}");
                 d.Close();
             }

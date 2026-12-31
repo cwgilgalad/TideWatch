@@ -1,0 +1,50 @@
+Panel A: 466 stocks (2 stopped trading before the data ends), 459,015 samples, 1990-12-12 to 2015-12-21, halves split at 2003-06-18
+engine 1.26.2 8aa3e3b0dff780c4, prices at least $2
+
+setup                   n   right market  edge (95% range)       claim  Holm p  same-day edge       vs plain swing      halves        verdict
+abc long           35,438    57.3   56.7  +0.6 (-0.7 to +1.9)     +5.2   0.741  +0.9 (+0.2 to +1.6) +0.3 (-0.3 to +1.0) +0.7 / +0.5  not confirmed, claimed size ruled out
+wave2 short        31,593    43.2   43.2  +0.0 (-1.6 to +1.6)     +6.7   1.000  -0.1 (-0.9 to +0.7) -0.5 (-1.4 to +0.4) -1.4 / +1.0  not confirmed, claimed size ruled out
+complete long      10,954    52.9   56.7  -3.9 (-7.0 to -0.8)     +4.0   1.000  -2.4 (-4.0 to -0.9) -1.8 (-3.5 to -0.2) -0.4 / -6.7  not confirmed, claimed size ruled out
+complete short     18,357    41.9   43.2  -1.3 (-3.4 to +0.9)     +7.2   1.000  -0.3 (-1.4 to +0.9) +0.1 (-1.0 to +1.2) +0.6 / -2.4  not confirmed, claimed size ruled out
+abc short          72,078    41.8   43.2  -1.4 (-2.6 to -0.1)     -2.4          -0.9 (-1.7 to -0.1) -1.1 (-1.8 to -0.4) -2.3 / -0.7  no edge shown (exploratory)
+wave2 long         36,651    59.0   56.7  +2.3 (+1.0 to +3.6)     -1.7          +1.7 (+0.8 to +2.5) +1.1 (+0.3 to +1.9) +3.0 / +1.8  looks positive (exploratory)
+approaching long   21,897    55.6   56.7  -1.1 (-3.0 to +0.8)     -2.6          -0.6 (-1.9 to +0.6) -0.3 (-1.5 to +0.8) +0.8 / -2.4  no edge shown (exploratory)
+approaching short   5,151    41.6   43.2  -1.5 (-5.3 to +2.2)     -1.3          -2.5 (-4.9 to -0.0) -1.6 (-3.8 to +0.7) -3.9 / +0.3  no edge shown (exploratory)
+impulse long          704    58.7   56.7  +1.9 (-3.3 to +7.1)     -7.4          +4.1 (+0.5 to +7.7) +3.3 (-0.3 to +6.8) +3.4 / +0.9  no edge shown (exploratory)
+impulse short       2,713    42.1   43.2  -1.1 (-5.0 to +2.9)     +6.0          +0.0 (-3.2 to +3.3) -0.1 (-3.2 to +3.1) +0.2 / -1.6  no edge shown (exploratory)
+
+Per trade, after costs (20 bp; 50 bp in brackets). Longs: above the same trade on the average stock that day. Shorts: above zero.
+  abc long          -0.14% (-0.23 to -0.05)   [-0.44%]   survives: no
+  wave2 short       -1.15% (-1.62 to -0.68)   [-1.45%]   survives: no
+  complete long     -0.39% (-0.61 to -0.18)   [-0.69%]   survives: no
+  complete short    -1.38% (-1.85 to -0.91)   [-1.68%]   survives: no
+  abc short         -1.24% (-1.63 to -0.85)   [-1.54%]   survives: no
+  wave2 long        -0.09% (-0.20 to +0.02)   [-0.39%]   survives: no
+  approaching long  -0.30% (-0.46 to -0.14)   [-0.60%]   survives: no
+  approaching short -1.79% (-2.56 to -1.02)   [-2.09%]   survives: no
+  impulse long      +0.77% (+0.07 to +1.46)   [+0.47%]   survives: yes
+  impulse short     -1.29% (-1.88 to -0.70)   [-1.59%]   survives: no
+
+Per trade before costs, against the same trade on the average stock that day (longs and shorts alike).
+  abc long          +0.06% (-0.03 to +0.15)
+  wave2 short       +0.05% (-0.06 to +0.15)
+  complete long     -0.19% (-0.41 to +0.02)
+  complete short    -0.08% (-0.24 to +0.07)
+  abc short         +0.02% (-0.09 to +0.13)
+  wave2 long        +0.11% (+0.00 to +0.22)
+  approaching long  -0.10% (-0.26 to +0.06)
+  approaching short -0.61% (-1.05 to -0.18)
+  impulse long      +0.97% (+0.27 to +1.66)
+  impulse short     +0.03% (-0.42 to +0.48)
+
+Checks on the edge: yearly clusters · half-year bootstrap · entry one day later
+  abc long          -0.9 to +2.1 · -0.6 to +1.9 · +0.6
+  wave2 short       -1.6 to +1.7 · -1.4 to +1.5 · -0.0
+  complete long     -6.9 to -0.8 · -6.8 to -1.0 · -3.7
+  complete short    -3.5 to +1.0 · -3.2 to +0.8 · -1.6
+  abc short         -2.6 to -0.1 · -2.5 to -0.2 · -1.5
+  wave2 long        +1.0 to +3.6 · +1.1 to +3.5 · +1.9
+  approaching long  -3.3 to +1.1 · -3.0 to +0.6 · -1.0
+  approaching short -4.9 to +1.8 · -5.2 to +1.8 · -0.8
+  impulse long      -2.9 to +6.7 · -3.1 to +7.1 · +1.0
+  impulse short     -5.4 to +3.2 · -4.8 to +2.9 · -1.1

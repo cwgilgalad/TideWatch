@@ -79,8 +79,6 @@ foreach (var fx in fixtures.EnumerateArray())
     Check(sym, "stage", a.Stage == fxStage, $"got {a.Stage}, want {fxStage}");
     Check(sym, "signal", a.Signal == fx.GetProperty("signal").GetString(),
         $"got {a.Signal}, want {fx.GetProperty("signal").GetString()}");
-    Check(sym, "strength", a.Strength == fx.GetProperty("strength").GetString(),
-        $"got {a.Strength}, want {fx.GetProperty("strength").GetString()}");
     if (fx.TryGetProperty("evidenceSetup", out var evs))
         Check(sym, "evidence setup", a.Evidence?.Setup == (evs.ValueKind == JsonValueKind.String ? evs.GetString() : null),
             $"got {a.Evidence?.Setup}, want {evs}");
@@ -179,6 +177,10 @@ Console.WriteLine(TapeSuite.TapeSkipped
 
 // Momentum (since v1.25.0): beside the count, never in it; both apps must read it alike.
 if (!MomentumSuite.Run(Path.Combine(smokeDir, "momentum_fixtures.json"))) return 1;
+
+// What the app says about a kind of pattern (since v1.26.0): both test records and the 200-day trend, word
+// for word, and the longer record against the test's own results file.
+if (!RecordSuite.Run(Path.Combine(smokeDir, "record_fixtures.json"), Path.Combine(smokeDir, "..", "signal-test", "results", "panel-a.json"))) return 1;
 
 // The in-app guide (since v1.23.0): well formed, the same chapters in both apps, and a worked example
 // whose prices are the ones the engine and the formatter would print.

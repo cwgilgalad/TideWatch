@@ -21,7 +21,9 @@ public class CardControl : Control
         // 22px taller again for the risk line: a triage card that shows the fit but
         // not what the setup pays made you open every one anyway.
         // 24px taller again (v1.25.0) for the momentum strip: which stocks, above where this one stands.
-        Size = new Size(330, 196);
+        // 66px taller again (v1.26.0) for the record: both tests of this kind of pattern, and what the
+        // longer one found. It used to be one figure squeezed beside the badge, or dropped.
+        Size = new Size(330, 262);
         Cursor = Cursors.Hand;
         Margin = new Padding(6);
         TabStop = true;
@@ -36,10 +38,11 @@ public class CardControl : Control
 
     static string NameOf(ScanResult r) => r.Error != null
             ? $"{r.Sym}: error, {r.Error}"
-            : $"{r.Sym}, {r.A!.Signal} {r.A.Strength}, pattern fit {Math.Round(r.A.Confidence * 100)}. {r.A.WavePosition}"
+            : $"{r.Sym}, {PatternRecord.Word(r.A!.Signal).ToLowerInvariant()}, pattern fit {Math.Round(r.A.Confidence * 100)}. {r.A.WavePosition}"
               + (r.Mom != null ? "." + MomentumArt.Spoken(r.View) : "")
               + (r.A.Risk is { Live: true, Rr: not null } k
                  ? $" Stop {Fmt.Num(k.Stop)}, target {Fmt.Num(k.Target!.Value)}, reward to risk {Fmt.ToFixed(k.Rr!.Value, 1)} to 1." : "")
+              + (r.A.Evidence is { } ev ? $" {PatternRecord.Found(ev.Setup)}, 1990 to 2015." : "")
               + (Flags(r) is { Count: > 0 } fl ? $" Data check: {string.Join(", ", fl.Select(f => f.Text.ToLowerInvariant()))}." : "");
 
     /// <summary>The card's flags, in the order the HTML card shows them: CHANGED since the last scan
@@ -183,9 +186,9 @@ public class CardControl : Control
         MomentumArt.Strip(g, r.View, x, y + 26, Width - x - 12);
         using (var rule = new Pen(Theme.Hair)) g.DrawLine(rule, x, y + 46, Width - 12, y + 46);
 
-        // signal badge
+        // which way the pattern points
         Color sc = Theme.SignalColor(a.Signal);
-        string badge = $"{a.Signal} · {a.Strength}";
+        string badge = PatternRecord.Word(a.Signal);
         var badgeFont = Theme.Disp(8.5f, FontStyle.Bold);
         var bs = g.MeasureString(badge, badgeFont);
         var brect = new RectangleF(x, y + 50, bs.Width + 22, 20);
@@ -200,37 +203,18 @@ public class CardControl : Control
             g.DrawString(badge, badgeFont, bbrush, brect.X + 16, brect.Y + 3);
         }
 
-        // stage chip, next to the signal badge
+        // stage chip, next to the badge
         string? stage = a.Stage == "approaching" ? "approaching W5" : a.Stage == "complete" ? "W5 complete" : null;
-        float rowRight = brect.Right;
         if (stage != null)
         {
             var chipFont = Theme.Mono(7.5f);
             var cs = g.MeasureString(stage, chipFont);
             var crect = new RectangleF(brect.Right + 6, y + 51, cs.Width + 12, 18);
-            rowRight = crect.Right;
             using var cpath = Theme.RoundedRect(crect, 9);
             using var cpen = new Pen(Theme.Hair);
             using var cbrush = new SolidBrush(Theme.Muted);
             g.DrawPath(cpen, cpath);
             g.DrawString(stage, chipFont, cbrush, crect.X + 6, crect.Y + 2);
-        }
-
-        // The measured track record of this kind of setup — what the strength tier is read from
-        // since v1.16.0 — right-aligned on the badge row: "59.5% vs 54.3%" means it moved the right
-        // way first 59.5% of the time, against the market's own 54.3%. The readable colour when it
-        // beats the market and muted when it does not; never a neon on a number (the palette rule).
-        // Dropped rather than squeezed when the row has no room for it; the detail view has it all.
-        if (a.Evidence is { N: > 0, Rate: double evRate, Base: double evBase })
-        {
-            string evTxt = $"{Fmt.ToFixed(evRate * 100, 1)}% vs {Fmt.ToFixed(evBase * 100, 1)}%";
-            var evFont = Theme.Mono(7.5f);
-            float evW = g.MeasureString(evTxt, evFont).Width, evX = Width - 12 - evW;
-            if (evX >= rowRight + 8)
-            {
-                using var evBrush = new SolidBrush(evRate > evBase ? Theme.Txt : Theme.Muted);
-                g.DrawString(evTxt, evFont, evBrush, evX, y + 54);
-            }
         }
 
         // wave position + stage date
@@ -242,10 +226,11 @@ public class CardControl : Control
 
         // sparkline — the last stretch of closes, in the signal's colour, drawn
         // from the series the result already carries for the detail chart
-        // y+112 clears the wave-position block (y+76, 34 tall) and ends at 144, which
-        // leaves the risk line (Height-44 = 152) and the fit bar (Height-22 = 174)
-        // their own rooms — the five do not overlap at 196px.
+        // y+112 clears the wave-position block (y+76, 34 tall) and ends at 144. The record takes
+        // 149 to 209, which leaves the risk line (Height-44 = 218) and the fit bar (Height-22 = 240)
+        // their own rooms — the six do not overlap at 262px.
         DrawSpark(g, r, sc, x, y + 112, Width - x - 12, 22);
+        DrawRecord(g, a, x, y + 139, Width - 12);
 
         // Risk line — only for a live setup that has a ratio, matching the HTML card
         // exactly. A stop and a target are the two numbers that decide whether a match
@@ -284,28 +269,66 @@ public class CardControl : Control
         }
 
         // pattern-fit bar (structural fit score, not a probability), coloured by how clean the
-        // FIT is. It used to borrow the strength tier's colour, which worked while strength was
-        // read off the fit; since v1.16.0 strength is the setup type's measured track record.
+        // FIT is and by nothing else.
         int conf = (int)Math.Round(a.Confidence * 100);
         float barY = Height - 22, barW = Width - x - 82;
-        string fitTier = conf >= 65 ? "strong" : conf >= 40 ? "moderate" : "low";
-        Color tier = TierColor(fitTier);
+        Color fit = conf >= 65 ? Theme.Trace : conf >= 40 ? Theme.Sub : Theme.Faint;
         using (var track = new SolidBrush(Theme.Hair))
             g.FillRectangle(track, x, barY, barW, 6);
-        using (var fill = new SolidBrush(tier))
+        using (var fill = new SolidBrush(fit))
             g.FillRectangle(fill, x, barY, barW * conf / 100f, 6);
-        using (var tierBrush = new SolidBrush(fitTier == "low" ? Theme.Muted : tier))
-            g.DrawString("Fit " + conf, monoFont, tierBrush, x + barW + 8, barY - 5);
+        using (var fitBrush = new SolidBrush(conf < 40 ? Theme.Muted : fit))
+            g.DrawString("Fit " + conf, monoFont, fitBrush, x + barW + 8, barY - 5);
     }
 
-    /// <summary>The fit tier's own colour — the same three the strength chips use,
-    /// so the bar, the number and the filter chips all say the same thing.</summary>
-    internal static Color TierColor(string? strength) => (strength ?? "").ToLowerInvariant() switch
+    /// <summary>The record of this kind of pattern (since v1.26.0): how often it went the way it points
+    /// first, beside the market, in both tests, and what the longer one found. Plain ink, never a signal
+    /// colour. The HTML card's block, in its words. False when something did not fit (the launch check
+    /// asks, at every scaling).</summary>
+    internal static bool DrawRecord(Graphics g, Analysis a, float x, float y, float right)
     {
-        "strong"   => Theme.Trace,
-        "moderate" => Theme.Sub,
-        _          => Theme.Faint,
-    };
+        using var rule = new Pen(Theme.Hair);
+        g.DrawLine(rule, x, y - 1, right, y - 1);
+        using var txt = new SolidBrush(Theme.Txt);
+        using var muted = new SolidBrush(Theme.Muted);
+        using var faint = new SolidBrush(Theme.Faint);
+        var head = Theme.Mono(7f); var body = Theme.Mono(8f); var bold = Theme.Mono(8f, FontStyle.Bold);
+        if (a.Evidence is not { } ev)
+        {
+            g.DrawString("No setup, so there is no record to show.", Theme.Disp(8f), faint, x, y + 2);
+            return true;
+        }
+        var lr = PatternRecord.Long[ev.Setup];
+        float mid = right - 74;
+        bool fits = true;
+        void Row(float ry, string label, string pattern, string market, Font lf, Font pf, Brush lb, Brush pb)
+        {
+            fits &= g.MeasureString(label, lf).Width + g.MeasureString(pattern, pf).Width <= mid - x
+                    && g.MeasureString(market, lf).Width <= right - mid;
+            g.DrawString(label, lf, lb, x, ry);
+            g.DrawString(pattern, pf, pb, new RectangleF(x, ry, mid - x, 16), Theme.Right);
+            g.DrawString(market, lf, lb, new RectangleF(mid, ry, right - mid, 16), Theme.Right);
+        }
+        Row(y + 1, "Right way first", "pattern", "market", head, head, faint, faint);
+        Row(y + 15, "2021–26", ev.N > 0 ? PatternRecord.Pct(ev.Rate!.Value) : "none seen", ev.N > 0 ? PatternRecord.Pct(ev.Base!.Value) : "", body, bold, muted, txt);
+        Row(y + 29, "1990–2015", Fmt.ToFixed(lr.Right, 1) + "%", Fmt.ToFixed(lr.Market, 1) + "%", body, bold, muted, txt);
+        // the verdict and its limit on one line: it steps down a size rather than lose its end at 125%, and
+        // below 7 pt it says the limit in fewer words before it gets any smaller (150%, the longest verdict)
+        string found = PatternRecord.Found(ev.Setup) + ", 1990–2015.";
+        foreach (var (pt, limit) in new[] { (8f, "Surviving stocks only."), (7.5f, "Surviving stocks only."),
+                     (7f, "Surviving stocks only."), (7f, "Survivors only."), (6.5f, "Survivors only."), (6f, "Survivors only.") })
+        {
+            var f = Theme.Disp(pt);
+            float fw = g.MeasureString(found, f).Width;
+            bool room = fw + g.MeasureString(limit, f).Width <= right - x;
+            if (!room && pt > 6f) continue;
+            fits &= room;
+            g.DrawString(found, f, txt, x, y + 44);
+            g.DrawString(limit, f, muted, x + fw, y + 44);
+            break;
+        }
+        return fits;
+    }
 
     /// <summary>The last ~64 closes as a plain polyline. Silent on a result with no
     /// series or a series too short to make a line, which is what an errored fetch

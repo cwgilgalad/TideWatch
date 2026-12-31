@@ -1,0 +1,18 @@
+Final exam: fresh US 262,096 samples, 1334 stocks; abroad 160,102 samples, 213 stocks. Dropped for file errors: {'uk': 247, 'euro': 322, 'hk': 0, 'uk_late': 0}
+
+W8 Unconfirmed impulse, long, as it is: FAILED (not above zero after costs, not in both parts, not right more often, adds nothing to plain signals)   Holm p 0.131, size in Panel A +3.20%
+  main  avg     +0.94% (-0.74 to +2.62), p 0.131, 1,211 trades
+  main  us      -1.07% (-3.62 to +1.48), p 0.820, 961 trades
+  main  abroad  +2.95% (+0.50 to +5.40), p 0.010, 250 trades
+  gross avg     +1.29% (-0.39 to +2.97), p 0.063, 1,211 trades
+  gross us      -0.57% (-3.12 to +1.98), p 0.690, 961 trades
+  gross abroad  +3.15% (+0.70 to +5.60), p 0.007, 250 trades
+  hit   avg     -0.44% (-4.02 to +3.14), p 0.598, 1,211 trades
+  hit   us      -2.17% (-6.75 to +2.41), p 0.846, 961 trades
+  hit   abroad  +1.28% (-4.68 to +7.24), p 0.332, 250 trades
+  trade avg     -0.00% (-0.77 to +0.76), p 0.505, 1,211 trades
+  trade us      -0.79% (-1.91 to +0.34), p 0.927, 961 trades
+  trade abroad  +0.78% (-0.38 to +1.93), p 0.090, 250 trades
+  plain avg     +0.69% (-0.88 to +2.26), p 0.187, 1,201 trades
+  plain us      -0.23% (-2.75 to +2.29), p 0.579, 961 trades
+  plain abroad  +1.60% (-0.55 to +3.76), p 0.070, 240 trades
